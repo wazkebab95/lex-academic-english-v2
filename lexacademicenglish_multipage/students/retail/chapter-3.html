@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 3: Fuel Retail & Forecourt Operations | Fex Retail Exercise Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-alt: #F1F5F9;
+    --navy: #0F172A;
+    --slate: #334155;
+    --muted: #64748B;
+    --accent: #0284C7;
+    --accent-soft: #E0F2FE;
+    --gold: #B45309;
+    --gold-soft: #FEF3C7;
+    --success: #15803D;
+    --success-soft: #DCFCE7;
+    --error: #B91C1C;
+    --error-soft: #FEE2E2;
+    --border: #E2E8F0;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg);
+    color: var(--navy);
+    line-height: 1.6;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Header Banner */
+  .module-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .module-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--navy), var(--accent));
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    color: var(--slate);
+  }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .badge.gold { background: var(--gold-soft); color: var(--gold); }
+
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+  .subtitle {
+    color: var(--slate);
+    font-size: 0.98rem;
+  }
+
+  /* Scoreboard Bar */
+  .score-bar {
+    position: sticky;
+    top: 12px;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+  .score-pill {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--navy);
+  }
+  .score-pill span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .btn-reset {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--slate);
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-reset:hover { background: var(--surface-alt); color: var(--navy); }
+
+  /* Card Sections */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .section-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.4rem;
+  }
+  .instruction {
+    color: var(--slate);
+    font-size: 0.92rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Flashcard Grid */
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+  .flashcard {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .flashcard:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 6px 14px rgba(2, 132, 199, 0.08);
+  }
+  .flashcard .term {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--navy);
+  }
+  .flashcard .def {
+    font-size: 0.86rem;
+    color: var(--slate);
+    display: none;
+    margin-top: 0.5rem;
+  }
+  .flashcard.flipped {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .flashcard.flipped .def { display: block; }
+  .flashcard .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Activity 1: Matching */
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .match-row:last-child { border-bottom: none; }
+  .match-term { font-weight: 600; font-size: 0.92rem; }
+  select.form-select {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    background: var(--bg);
+    color: var(--navy);
+  }
+  select.form-select.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); font-weight: 600; }
+  select.form-select.incorrect { border-color: var(--error); background: var(--error-soft); color: var(--error); }
+
+  /* Activity 2: Gap Fill */
+  .word-bank {
+    background: var(--surface-alt);
+    border: 1px dashed #CBD5E1;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.88rem;
+    color: var(--navy);
+  }
+  .word-bank strong { color: var(--accent); }
+  .gap-item {
+    margin-bottom: 0.95rem;
+    font-size: 0.94rem;
+    color: var(--slate);
+  }
+  .gap-select {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: #fff;
+    margin: 0 0.25rem;
+  }
+  .gap-select.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .gap-select.incorrect { border-color: var(--error); background: var(--error-soft); color: var(--error); }
+
+  /* Activity 3: Jury Pitch Upgrade (MCQ) */
+  .quiz-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.15rem;
+    margin-bottom: 1rem;
+  }
+  .raw-note {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 0.65rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--gold);
+  }
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.45rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: border-color 0.15s;
+  }
+  .option-label:hover { border-color: var(--accent); }
+  .option-label input { margin-top: 0.25rem; }
+  .option-label.correct-opt { border-color: var(--success); background: var(--success-soft); }
+  .option-label.wrong-opt { border-color: var(--error); background: var(--error-soft); }
+
+  /* Activity 4: HSSE Decision Simulator */
+  .scenario-box {
+    background: var(--gold-soft);
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+    color: #78350F;
+  }
+  .feedback-msg {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .feedback-msg.show { display: block; }
+  .feedback-msg.pass { background: var(--success-soft); color: var(--success); border: 1px solid #BBF7D0; }
+  .feedback-msg.fail { background: var(--error-soft); color: var(--error); border: 1px solid #FECACA; }
+
+  /* Buttons */
+  .btn-primary {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1.25rem;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.75rem;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent); }
+
+  @media (max-width: 640px) {
+    .match-row { grid-template-columns: 1fr; gap: 0.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header class="module-header">
+    <div class="badge-row">
+      <span class="badge accent">Chapter 3 • Fuel &amp; Convenience Retail</span>
+      <span class="badge gold">Executive &amp; Area Manager Track</span>
+      <span class="badge">British English</span>
+    </div>
+    <h1>Fuel Retail &amp; Forecourt Operations</h1>
+    <p class="subtitle">Interactive vocabulary flashcards, terminology matching, contextual gap-fills, jury pitch upgrades, and HSSE decision drills for retail management candidates.</p>
+  </header>
+
+  <!-- Sticky Scoreboard -->
+  <div class="score-bar">
+    <div class="score-pill">Module Progress Score: <span id="total-score">0</span> / <span id="max-score">18</span></div>
+    <button class="btn-reset" onclick="resetAll()">Reset All Exercises</button>
+  </div>
+
+  <!-- Section 0: Interactive Flashcards -->
+  <section class="card">
+    <div class="section-tag">Reference Deck</div>
+    <h2>Key Forecourt &amp; Commercial Terminology</h2>
+    <p class="instruction">Click any card to reveal its executive definition before starting the graded exercises.</p>
+    <div class="flashcard-grid" id="flashcard-grid"></div>
+  </section>
+
+  <!-- Exercise 1: Terminology Matching -->
+  <section class="card">
+    <div class="section-tag">Exercise 1 • 6 Points</div>
+    <h2>Retail Operating Models &amp; Metrics Matching</h2>
+    <p class="instruction">Select the accurate operational definition for each fuel retail term.</p>
+    <div id="matching-container"></div>
+    <button class="btn-primary" onclick="checkMatching()">Check Exercise 1</button>
+  </section>
+
+  <!-- Exercise 2: Contextual Gap-Fill -->
+  <section class="card">
+    <div class="section-tag">Exercise 2 • 6 Points</div>
+    <h2>Contextual Gap-Fill: Station Operations</h2>
+    <p class="instruction">Complete each management statement using the most appropriate term from the word bank.</p>
+    <div class="word-bank">
+      <strong>Word Bank:</strong> fuel-to-shop conversion &nbsp;•&nbsp; HSSE &nbsp;•&nbsp; wet stock &nbsp;•&nbsp; basket size &nbsp;•&nbsp; seasonal attrition &nbsp;•&nbsp; SOPs
+    </div>
+    <div id="gapfill-container"></div>
+    <button class="btn-primary" onclick="checkGapFill()">Check Exercise 2</button>
+  </section>
+
+  <!-- Exercise 3: Jury Pitch Upgrade -->
+  <section class="card">
+    <div class="section-tag">Exercise 3 • 3 Points</div>
+    <h2>Executive Framing: Jury Pitch Upgrades</h2>
+    <p class="instruction">Choose the most polished, executive-level statement suitable for a senior assessment panel.</p>
+    <div id="upgrade-container"></div>
+    <button class="btn-primary" onclick="checkUpgrades()">Check Exercise 3</button>
+  </section>
+
+  <!-- Exercise 4: HSSE & Jury Decision Simulator -->
+  <section class="card">
+    <div class="section-tag">Exercise 4 • 3 Points</div>
+    <h2>Assessment Centre Scenario Simulator</h2>
+    <p class="instruction">Apply the <strong>HSSE-first</strong> rule and commercial retail logic to resolve these three jury scenarios.</p>
+    <div id="scenario-container"></div>
+    <button class="btn-primary" onclick="checkScenarios()">Check Exercise 4</button>
+  </section>
+</div>
+
+<script>
+const flashcardsData = [
+  { term: "Forecourt", def: "The outdoor area of a service station where fuel dispensers (pumps) and vehicle lanes are situated." },
+  { term: "Wet Stock vs. Dry Stock", def: "Wet stock is liquid fuel in underground tanks; dry stock is convenience store merchandise, food-service, and lubricants." },
+  { term: "Fuel-to-Shop Conversion", def: "The percentage of forecourt fuel customers who enter the convenience store to buy high-margin dry stock." },
+  { term: "HSSE Compliance", def: "Health, Safety, Security, and Environment protocols—the non-negotiable top priority in every operational decision." },
+  { term: "COCO / CODO / DODO", def: "Station ownership/operation models: Company-Owned Company-Operated, Company-Owned Dealer-Operated, and Dealer-Owned Dealer-Operated." },
+  { term: "Seasonal Attrition", def: "High blue-collar staff turnover occurring when temporary or peak-season workers resign after summer or holiday periods." },
+  { term: "Basket Size (ATV)", def: "Average Transaction Value—the mean monetary spend per customer visit, boosted via cross-merchandising." },
+  { term: "Duty of Care", def: "An employer's legal and ethical obligation to protect staff wellbeing, particularly during overnight forecourt shifts." },
+  { term: "Margin Mix", def: "The revenue balance between low-margin regulated fuel sales and high-margin convenience store or coffee sales." }
+];
+
+const matchingData = [
+  { id: "m1", term: "1. COCO Model", answer: "B", options: [
+    { val: "", text: "-- Select definition --" },
+    { val: "A", text: "A discounted item sold near cost to attract forecourt footfall into the store." },
+    { val: "B", text: "A station directly owned and managed by the parent energy company under strict corporate governance." },
+    { val: "C", text: "When a motorist refuels on the forecourt and drives away without paying." },
+    { val: "D", text: "Mandatory step-by-step procedures ensuring uniform service across sites." },
+    { val: "E", text: "Linking fuel purchases with in-store offers (e.g., buy 30L V-Power, get a free coffee)." },
+    { val: "F", text: "The proportion of total fuel volume sold as higher-margin premium grades." }
+  ]},
+  { id: "m2", term: "2. Cross-Merchandising", answer: "E", options: [] },
+  { id: "m3", term: "3. Drive-Off (Bilking)", answer: "C", options: [] },
+  { id: "m4", term: "4. Loss Leader", answer: "A", options: [] },
+  { id: "m5", term: "5. Premium Penetration", answer: "F", options: [] },
+  { id: "m6", term: "6. Standard Operating Procedures", answer: "D", options: [] }
+];
+// Share options across all matching dropdowns
+matchingData.forEach((item, idx) => { if (idx > 0) item.options = matchingData[0].options; });
+
+const gapFillData = [
+  { id: "g1", before: "1. Although petrol volumes remain steady, our low ", after: " indicates that drivers are paying at the pump and leaving without entering the store.", answer: "fuel-to-shop conversion" },
+  { id: "g2", before: "2. When managing two stations with contrasting shift cultures, the territory manager must enforce unified ", after: " so customer standards remain identical.", answer: "SOPs" },
+  { id: "g3", before: "3. High ", after: " among blue-collar forecourt attendants makes it essential to cross-train permanent staff before summer begins.", answer: "seasonal attrition" },
+  { id: "g4", before: "4. Bundling a fresh coffee with a V-Power refuel is an effective tactic to increase overall ", after: ".", answer: "basket size" },
+  { id: "g5", before: "5. Discrepancies in underground tank readings require an immediate ", after: " reconciliation audit.", answer: "wet stock" },
+  { id: "g6", before: "6. Regardless of commercial targets, ", after: " protocols always take precedence over sales volume.", answer: "HSSE" }
+];
+const gapWords = ["basket size", "fuel-to-shop conversion", "HSSE", "seasonal attrition", "SOPs", "wet stock"];
+
+const upgradeData = [
+  {
+    id: "u1",
+    raw: "Raw note: 'You make 1,000 procedures with Team X, and Team Y is different.'",
+    answer: 1,
+    choices: [
+      "Team X follows all rules properly, whereas Team Y does whatever they want during their shifts.",
+      "There is a lack of operational standardisation between Site X and Site Y; while Site X adheres strictly to corporate SOPs, Site Y relies on informal habits, creating service inconsistency.",
+      "We need to tell Team Y to stop making their own procedures and copy Team X immediately."
+    ]
+  },
+  {
+    id: "u2",
+    raw: "Raw note: 'Many campaign: if you buy X, you get X. More promotions can be parallel to your campaign.'",
+    answer: 2,
+    choices: [
+      "If customers buy fuel, we can give them free items and run lots of extra discounts at the same time.",
+      "Parallel campaigns are good because customers like getting free things when they buy petrol.",
+      "We should deploy targeted cross-promotional bundling—linking premium fuel purchases with high-margin convenience items—to boost footfall and optimise our overall margin mix."
+    ]
+  },
+  {
+    id: "u3",
+    raw: "Raw note: 'Bonus can be allocated differently.'",
+    answer: 0,
+    choices: [
+      "Replacing flat attendance payouts with a variable, KPI-linked incentive structure will drive individual accountability around upselling and zero-incident safety compliance.",
+      "Instead of giving everyone the same bonus money, we can split it differently each month.",
+      "Bonuses should be changed so workers stay loyal and do not leave for another job."
+    ]
+  }
+];
+
+const scenarioData = [
+  {
+    id: "s1",
+    prompt: "<strong>Scenario 1 (Night-Shift Staffing):</strong> Female convenience store staff report feeling unsafe working alone on overnight shifts at a suburban station. What is your immediate managerial action?",
+    answer: 1,
+    explanation: "Correct: Under Shell's HSSE and duty-of-care standards, lone-working risks must be eliminated immediately via double-staffing, secure night-pay hatches, and safe transport—never by cutting corners on safety.",
+    choices: [
+      "Offer a 15% night-shift cash bonus to encourage female staff to continue working solo shifts.",
+      "Eliminate solo overnight shifts by pairing staff, enforcing locked-door night-pay window protocols after midnight, and arranging employer-funded safe transport.",
+      "Keep solo shifts unchanged on weekdays and only add a second attendant on busy Friday nights."
+    ]
+  },
+  {
+    id: "s2",
+    prompt: "<strong>Scenario 2 (Multi-Site Turnaround Priority):</strong> You review 6 reports across 3 shops: Shop 1 has an unlogged fuel spill hazard on the forecourt; Shop 2 has low coffee conversion; Shop 3 has messy shelf merchandising. Which action comes first?",
+    answer: 0,
+    explanation: "Correct: HSSE hazards (such as an unlogged forecourt spill) always take absolute priority over commercial conversion or visual merchandising.",
+    choices: [
+      "Halt operations in the affected lane at Shop 1 immediately to contain the spill and complete an HSSE incident audit before addressing commercial KPIs at Shops 2 and 3.",
+      "Launch a coffee-and-fuel bundle at Shop 2 first because convenience margins generate the highest net profit.",
+      "Reorganise the promotional displays at Shop 3 so all three stores look uniform before the regional director visits."
+    ]
+  },
+  {
+    id: "s3",
+    prompt: "<strong>Scenario 3 (Blue-Collar Retention Under Budget Caps):</strong> Head office freezes base hourly wages, yet seasonal forecourt turnover is 45%. Which intervention best builds retention?",
+    answer: 2,
+    explanation: "Correct: Linking variable bonuses to clear team KPIs alongside a transparent promotion ladder (Attendant to Shift Supervisor) improves retention without breaching base-wage caps.",
+    choices: [
+      "Reduce training hours for new hires so they can be replaced faster whenever someone resigns.",
+      "Require all seasonal workers to sign a penalty clause if they leave before six months.",
+      "Introduce team-based KPI incentives (V-Power upsells, mystery-shopper scores, zero HSSE incidents) paired with a clear Attendant-to-Shift-Supervisor progression pathway."
+    ]
+  }
+];
+
+// Render Flashcards
+const fcGrid = document.getElementById('flashcard-grid');
+flashcardsData.forEach(item => {
+  const div = document.createElement('div');
+  div.className = 'flashcard';
+  div.innerHTML = `<div><div class="term">${item.term}</div><div class="def">${item.def}</div></div><div class="hint">Click to flip</div>`;
+  div.onclick = () => {
+    div.classList.toggle('flipped');
+    div.querySelector('.hint').textContent = div.classList.contains('flipped') ? 'Click to hide' : 'Click to flip';
+  };
+  fcGrid.appendChild(div);
+});
+
+// Render Matching
+const matchContainer = document.getElementById('matching-container');
+matchingData.forEach(item => {
+  const row = document.createElement('div');
+  row.className = 'match-row';
+  const optsHtml = item.options.map(o => `<option value="${o.val}">${o.text}</option>`).join('');
+  row.innerHTML = `<div class="match-term">${item.term}</div><div><select class="form-select" id="${item.id}">${optsHtml}</select></div>`;
+  matchContainer.appendChild(row);
+});
+
+// Render Gap-Fill
+const gapContainer = document.getElementById('gapfill-container');
+gapFillData.forEach(item => {
+  const p = document.createElement('div');
+  p.className = 'gap-item';
+  const optsHtml = `<option value="">-- choose term --</option>` + gapWords.map(w => `<option value="${w}">${w}</option>`).join('');
+  p.innerHTML = `${item.before}<select class="gap-select" id="${item.id}">${optsHtml}</select>${item.after}`;
+  gapContainer.appendChild(p);
+});
+
+// Render Upgrades
+const upgContainer = document.getElementById('upgrade-container');
+upgradeData.forEach((item, qIdx) => {
+  const block = document.createElement('div');
+  block.className = 'quiz-block';
+  const choicesHtml = item.choices.map((c, cIdx) => `
+    <label class="option-label" id="${item.id}_lbl_${cIdx}">
+      <input type="radio" name="${item.id}" value="${cIdx}">
+      <span>${c}</span>
+    </label>
+  `).join('');
+  block.innerHTML = `<div class="raw-note">${item.raw}</div>${choicesHtml}`;
+  upgContainer.appendChild(block);
+});
+
+// Render Scenarios
+const scenContainer = document.getElementById('scenario-container');
+scenarioData.forEach((item, qIdx) => {
+  const block = document.createElement('div');
+  block.className = 'quiz-block';
+  const choicesHtml = item.choices.map((c, cIdx) => `
+    <label class="option-label" id="${item.id}_lbl_${cIdx}">
+      <input type="radio" name="${item.id}" value="${cIdx}">
+      <span>${c}</span>
+    </label>
+  `).join('');
+  block.innerHTML = `<div class="scenario-box">${item.prompt}</div>${choicesHtml}<div class="feedback-msg" id="${item.id}_fb"></div>`;
+  scenContainer.appendChild(block);
+});
+
+let scores = { match: 0, gap: 0, upg: 0, scen: 0 };
+
+function updateTotalScore() {
+  const total = scores.match + scores.gap + scores.upg + scores.scen;
+  document.getElementById('total-score').textContent = total;
+}
+
+function checkMatching() {
+  let s = 0;
+  matchingData.forEach(item => {
+    const sel = document.getElementById(item.id);
+    sel.classList.remove('correct', 'incorrect');
+    if (sel.value === item.answer) {
+      sel.classList.add('correct');
+      s++;
+    } else if (sel.value !== "") {
+      sel.classList.add('incorrect');
+    }
+  });
+  scores.match = s;
+  updateTotalScore();
+}
+
+function checkGapFill() {
+  let s = 0;
+  gapFillData.forEach(item => {
+    const sel = document.getElementById(item.id);
+    sel.classList.remove('correct', 'incorrect');
+    if (sel.value === item.answer) {
+      sel.classList.add('correct');
+      s++;
+    } else if (sel.value !== "") {
+      sel.classList.add('incorrect');
+    }
+  });
+  scores.gap = s;
+  updateTotalScore();
+}
+
+function checkUpgrades() {
+  let s = 0;
+  upgradeData.forEach(item => {
+    const selected = document.querySelector(`input[name="${item.id}"]:checked`);
+    item.choices.forEach((_, idx) => {
+      document.getElementById(`${item.id}_lbl_${idx}`).classList.remove('correct-opt', 'wrong-opt');
+    });
+    if (selected) {
+      const val = parseInt(selected.value, 10);
+      const lbl = document.getElementById(`${item.id}_lbl_${val}`);
+      if (val === item.answer) {
+        lbl.classList.add('correct-opt');
+        s++;
+      } else {
+        lbl.classList.add('wrong-opt');
+        document.getElementById(`${item.id}_lbl_${item.answer}`).classList.add('correct-opt');
+      }
+    }
+  });
+  scores.upg = s;
+  updateTotalScore();
+}
+
+function checkScenarios() {
+  let s = 0;
+  scenarioData.forEach(item => {
+    const selected = document.querySelector(`input[name="${item.id}"]:checked`);
+    const fb = document.getElementById(`${item.id}_fb`);
+    fb.className = 'feedback-msg';
+    item.choices.forEach((_, idx) => {
+      document.getElementById(`${item.id}_lbl_${idx}`).classList.remove('correct-opt', 'wrong-opt');
+    });
+    if (selected) {
+      const val = parseInt(selected.value, 10);
+      const lbl = document.getElementById(`${item.id}_lbl_${val}`);
+      if (val === item.answer) {
+        lbl.classList.add('correct-opt');
+        fb.textContent = item.explanation;
+        fb.classList.add('show', 'pass');
+        s++;
+      } else {
+        lbl.classList.add('wrong-opt');
+        document.getElementById(`${item.id}_lbl_${item.answer}`).classList.add('correct-opt');
+        fb.textContent = "Review HSSE & operational priority: " + item.explanation.replace("Correct: ", "");
+        fb.classList.add('show', 'fail');
+      }
+    }
+  });
+  scores.scen = s;
+  updateTotalScore();
+}
+
+function resetAll() {
+  scores = { match: 0, gap: 0, upg: 0, scen: 0 };
+  updateTotalScore();
+  document.querySelectorAll('select').forEach(s => { s.value = ""; s.classList.remove('correct', 'incorrect'); });
+  document.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+  document.querySelectorAll('.option-label').forEach(l => l.classList.remove('correct-opt', 'wrong-opt'));
+  document.querySelectorAll('.feedback-msg').forEach(f => { f.className = 'feedback-msg'; f.textContent = ''; });
+}
+</script>
+</body>
+</html>
