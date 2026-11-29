@@ -200,6 +200,45 @@ async function fetchTeacherSheetData(webhookUrl) {
   throw new AuthError(502, "Teacher data is temporarily unavailable.");
 }
 
+function formatAssessmentResponse(prompt, responseText) {
+  let answers;
+  try { answers = JSON.parse(responseText || ""); } catch { answers = null; }
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
+    return "Prompt:\n" + (prompt || "Assessment") + "\n\nStudent response:\n" + (responseText || "No response recorded.");
+  }
+
+  const labels = {
+    matching: "Exercise 1 — Terminology matching",
+    gapFill: "Exercise 2 — Contextual gap-fill",
+    upgrades: "Exercise 3 — Executive statement upgrades",
+    scenarios: "Exercise 4 — HSSE decision scenarios"
+  };
+  const sections = [];
+  for (const key of ["matching", "gapFill", "upgrades", "scenarios"]) {
+    const items = Array.isArray(answers[key]) ? answers[key] : [];
+    if (!items.length) continue;
+    const lines = items.map((item, index) => {
+      const question = item.term || item.prompt || ("Question " + (index + 1));
+      let selected = item.selected;
+      let expected = item.correct;
+      if (Array.isArray(item.choices)) {
+        const selectedIndex = selected === null || selected === undefined || selected === "" ? -1 : Number(selected);
+        selected = Number.isInteger(selectedIndex) && selectedIndex >= 0 ? item.choices[selectedIndex] : "Not answered";
+        expected = Number.isInteger(Number(expected)) && item.choices[Number(expected)] !== undefined ? item.choices[Number(expected)] : expected;
+      }
+      return [
+        (index + 1) + ". " + question,
+        "Student answer: " + (selected === null || selected === undefined || selected === "" ? "Not answered" : selected),
+        "Expected answer: " + (expected === null || expected === undefined ? "Not available" : expected),
+        "Result: " + (item.isCorrect ? "Correct" : "Incorrect")
+      ].concat(item.explanation ? ["Explanation: " + item.explanation] : []).join("\n");
+    });
+    sections.push(labels[key] + "\n" + lines.join("\n\n"));
+  }
+  return "Assessment: " + (prompt || "Retail assessment") + "\n\n" +
+    (sections.length ? sections.join("\n\n——————————\n\n") : "Recorded response:\n" + responseText);
+}
+
 export async function onRequestGet({ request, env }) {
   try {
     const identity = await verifyTeacherIdentity(request, env);
@@ -228,7 +267,7 @@ export async function onRequestGet({ request, env }) {
         "Student Email": item.email, "Category": item.title, "Raw Score": item.score,
         "Band Estimate": item.result_label, "Time Taken": item.time_spent, "Backup Status": item.backup_status, "Backup Synced At": item.backup_synced_at, "Backup Error": item.backup_error,
         "Diagnostic Focus": (() => { try { const answers = JSON.parse(item.metadata_json || "{}").diagnosticAnswers || []; return answers.map(answer => [answer.topic, "Selected: " + (answer.selectedAnswer || "Not answered"), "Correct: " + answer.correctAnswer, answer.isCorrect ? "Correct" : "Incorrect"].join(" · ")).join("\n"); } catch { return ""; } })(),
-        "Detailed Responses": "Prompt:\n" + item.prompt + "\n\nStudent response:\n" + item.response_text
+        "Detailed Responses": formatAssessmentResponse(item.prompt, item.response_text)
       }));
       // Best-effort legacy archive read keeps historic records visible during migration.
       // Reuse the resilient Sheets reader, but never let an archive outage block D1.
