@@ -195,7 +195,8 @@ test("successful teacher API responses are non-cacheable and nosniff", async () 
   assert.equal(result.status, 200);
   assert.equal(result.headers.cacheControl, "no-store");
   assert.equal(result.headers.nosniff, "nosniff");
-  assert.match(result.headers.contentType, /^application\\/json\\s*;\\s*charset=utf-8$/i);
+  assert.ok(result.headers.contentType.startsWith("application/json;"));
+  assert.match(result.headers.contentType, /charset=utf-8/i);
 });
 
 test("authorisation and upstream error responses remain non-cacheable", async () => {
