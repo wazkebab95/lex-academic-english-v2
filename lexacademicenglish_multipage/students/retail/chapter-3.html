@@ -671,6 +671,12 @@ function resetAll() {
   document.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
   document.querySelectorAll('.option-label').forEach(l => l.classList.remove('correct-opt', 'wrong-opt'));
   document.querySelectorAll('.feedback-msg').forEach(f => { f.className = 'feedback-msg'; f.textContent = ''; });
+  // Return every reference flashcard to its front-facing state as part of a full reset.
+  document.querySelectorAll('.flashcard').forEach(card => {
+    card.classList.remove('flipped');
+    const hint = card.querySelector('.hint');
+    if (hint) hint.textContent = 'Click to flip';
+  });
 }
 </script>
 </body>
