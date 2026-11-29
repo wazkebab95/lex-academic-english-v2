@@ -397,6 +397,8 @@
     <div id="scenario-container"></div>
     <button class="btn-primary" onclick="checkScenarios()">Check Exercise 4</button>
   </section>
+
+<section class="card" id="submit-results-card"><div class="section-tag">Record Results</div><h2>Submit your Chapter 3 results</h2><p class="instruction">Once all four exercises have been checked, submit your results to your instructor. Your answers and feedback will be recorded.</p><button class="btn-primary" id="submitResultsBtn" type="button">Submit Results to Teacher</button><p id="submissionStatus" role="status" aria-live="polite" style="margin-top:1rem"></p></section>
 </div>
 
 <script>
@@ -678,6 +680,7 @@ function resetAll() {
     if (hint) hint.textContent = 'Click to flip';
   });
 }
+async function submitChapter3Results(){const btn=document.getElementById('submitResultsBtn'),status=document.getElementById('submissionStatus');btn.disabled=true;btn.textContent='Submitting…';status.textContent='';const answers={matching:matchingData.map(x=>({term:x.term,selected:document.getElementById(x.id).value,correct:x.answer,isCorrect:document.getElementById(x.id).value===x.answer})),gapFill:gapFillData.map(x=>({prompt:x.before+x.after,selected:document.getElementById(x.id).value,correct:x.answer,isCorrect:document.getElementById(x.id).value===x.answer})),upgrades:upgradeData.map(x=>({prompt:x.raw,selected:(document.querySelector('input[name="'+x.id+'"]:checked')||{}).value??null,correct:x.answer,isCorrect:!!document.querySelector('input[name="'+x.id+'"]:checked')&&Number(document.querySelector('input[name="'+x.id+'"]:checked').value)===x.answer,choices:x.choices})),scenarios:scenarioData.map(x=>({prompt:x.prompt.replace(/<[^>]*>/g,''),selected:(document.querySelector('input[name="'+x.id+'"]:checked')||{}).value??null,correct:x.answer,isCorrect:!!document.querySelector('input[name="'+x.id+'"]:checked')&&Number(document.querySelector('input[name="'+x.id+'"]:checked').value)===x.answer,choices:x.choices,explanation:x.explanation}))};const total=answers.matching.filter(x=>x.isCorrect).length+answers.gapFill.filter(x=>x.isCorrect).length+answers.upgrades.filter(x=>x.isCorrect).length+answers.scenarios.filter(x=>x.isCorrect).length;try{const res=await fetch('/api/chapter-3-submit',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({answers,total,maximum:18})});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||'Submission failed');status.textContent='Results submitted successfully. Your teacher can now view your answers and score.';btn.textContent='Results Submitted';}catch(e){status.textContent=e.message||'Could not submit. Please try again.';btn.disabled=false;btn.textContent='Submit Results to Teacher';}}document.getElementById('submitResultsBtn').addEventListener('click',submitChapter3Results);
 </script>
 </body>
 </html>
