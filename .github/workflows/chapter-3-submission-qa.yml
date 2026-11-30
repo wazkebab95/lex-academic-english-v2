@@ -1,0 +1,30 @@
+name: Chapter 3 Access and submission QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "functions/api/chapter-3-submit.js"
+      - "functions/students/api/chapter-3-submit.js"
+      - "lexacademicenglish_multipage/functions/api/chapter-3-submit.js"
+      - "lexacademicenglish_multipage/functions/students/api/chapter-3-submit.js"
+      - "lexacademicenglish_multipage/students/retail/chapter-3.html"
+      - "scripts/test-chapter-3-submit-runtime.mjs"
+      - ".github/workflows/chapter-3-submission-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chapter3-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run synthetic Access and D1 tests
+        run: node --test scripts/test-chapter-3-submit-runtime.mjs
