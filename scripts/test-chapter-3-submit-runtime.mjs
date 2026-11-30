@@ -17,7 +17,12 @@ Object.assign(jwk, { kid: "chapter3-test-key", alg: "RS256", use: "sig" });
 function b64(value) {
   const bytes = typeof value === "string" ? encoder.encode(value) : new Uint8Array(value);
   let binary = ""; for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+function decode64(value) {
+  const normalised = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalised + "=".repeat((4 - normalised.length % 4) % 4);
+  return Uint8Array.from(atob(padded), character => character.charCodeAt(0));
 }
 async function token(overrides = {}) {
   const now = Math.floor(Date.now() / 1000);
@@ -92,7 +97,7 @@ for (const handler of handlers) {
   });
   test(handler.name + ": rejects an invalid JWT signature", async () => {
     const valid = await token(); const parts = valid.split(".");
-    parts[2] = parts[2].slice(0, -1) + (parts[2].endsWith("A") ? "B" : "A");
+    const signature = decode64(parts[2]); signature[0] ^= 1; parts[2] = b64(signature);
     const r = await invoke(handler, { jwt: parts.join(".") });
     assert.equal(r.status, 401);
   });
@@ -173,6 +178,6 @@ test("mirrored Pages Functions files remain identical", async () => {
 });
 test("Chapter 3 page submits to the student-protected route", async () => {
   const page = await readFile(new URL("../lexacademicenglish_multipage/students/retail/chapter-3.html", import.meta.url), "utf8");
-  assert.match(page, /\/students\/api\/chapter-3-submit/);
-  assert.doesNotMatch(page, /fetch\('\/api\/chapter-3-submit'/);
+  assert.ok(page.includes("/students/api/chapter-3-submit"));
+  assert.ok(!page.includes("fetch('/api/chapter-3-submit'"));
 });
