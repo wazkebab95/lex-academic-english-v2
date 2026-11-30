@@ -1,6 +1,6 @@
 const COURSE_ID = "retail-business-english";
 const encoder = new TextEncoder();
-const EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 class AuthError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -24,7 +24,7 @@ function normaliseTeamOrigin(value) {
   const input = String(value || "").trim();
   if (!input) throw new AuthError(503, "Student sign-in is not configured.");
   let url;
-  try { url = new URL(/^https:\\/\\/i.test(input) ? input : "https://" + input); }
+  try { url = new URL(input.includes("://") ? input : "https://" + input); }
   catch { throw new AuthError(503, "Student sign-in is not configured."); }
   if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash || url.username || url.password)
     throw new AuthError(503, "Student sign-in is not configured.");
@@ -75,7 +75,8 @@ async function verifyStudentEmail(request, env) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("Content-Type") || ""))
+    const mediaType = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (mediaType !== "application/json")
       return json(415, { ok: false, error: "Submit JSON data." });
     const origin = request.headers.get("Origin");
     if (origin && origin !== new URL(request.url).origin)
