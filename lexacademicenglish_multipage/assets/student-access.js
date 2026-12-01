@@ -2,11 +2,14 @@
   "use strict";
   var storageKey = "fex_student_access_token_v1";
   var currentUrl = new URL(window.location.href);
-  var supplied = currentUrl.searchParams.get("access");
+  var fragment = new URLSearchParams(currentUrl.hash.replace(/^#/, ""));
+  var supplied = fragment.get("access") || currentUrl.searchParams.get("access");
   if (supplied && /^[a-f0-9]{64}$/i.test(supplied)) {
     try { window.sessionStorage.setItem(storageKey, supplied.toLowerCase()); } catch (_) {}
+    fragment.delete("access");
     currentUrl.searchParams.delete("access");
-    window.history.replaceState({}, document.title, currentUrl.pathname + currentUrl.search + currentUrl.hash);
+    var cleanHash = fragment.toString();
+    window.history.replaceState({}, document.title, currentUrl.pathname + currentUrl.search + (cleanHash ? "#" + cleanHash : ""));
   }
   var nativeFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {

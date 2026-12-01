@@ -67,7 +67,8 @@ export async function onRequestPost({request,env}){
     ).run();
 
     return json(200,{ok:true,submissionId:id,score:payload.total,maximum:18});
-  }catch{
+  }catch(error){
+    if(Number.isInteger(error?.status))return json(error.status,{ok:false,error:error.message});
     return json(500,{ok:false,error:"Results could not be saved. Please try again."});
   }
 }
