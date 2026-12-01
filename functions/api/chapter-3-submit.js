@@ -1,3 +1,4 @@
+import { verifyStudentAccess } from "../_shared/student-access.js";
 const COURSE_ID="retail-business-english";
 const encoder=new TextEncoder();
 
@@ -27,10 +28,7 @@ export async function onRequestPost({request,env}){
       return json(503,{ok:false,error:"Results storage unavailable."});
     }
 
-    const email=(request.headers.get("Cf-Access-Authenticated-User-Email")||"").trim().toLowerCase();
-    if(!email){
-      return json(401,{ok:false,error:"Please sign in through student access to submit results."});
-    }
+    const identity=await verifyStudentAccess(request,env,{courseId:COURSE_ID});
 
     const raw=await request.text();
     if(encoder.encode(raw).byteLength>16000){
@@ -47,7 +45,7 @@ export async function onRequestPost({request,env}){
 
     const learner=await env.FEX_DB.prepare(
       "SELECT l.learner_id,l.email FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id WHERE lower(l.email)=? AND e.course_id=? AND e.status='active'"
-    ).bind(email,COURSE_ID).first();
+    ).bind(identity.email,COURSE_ID).first();
 
     if(!learner){
       return json(403,{ok:false,error:"This account is not enrolled in the Retail Business English course."});

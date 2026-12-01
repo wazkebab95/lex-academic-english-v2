@@ -1,3 +1,4 @@
+import { verifyStudentAccess } from "../../_shared/student-access.js";
 const encoder = new TextEncoder();
 const COURSE_ID = "retail-business-english";
 const MODULE_KEYS = {
@@ -11,37 +12,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 class HttpError extends Error { constructor(status,message){super(message);this.status=status;} }
 function json(status,payload){return new Response(JSON.stringify(payload),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
-function decodeBase64Url(value){const normalised=value.replace(/-/g,"+").replace(/_/g,"/");const padded=normalised+"=".repeat((4-normalised.length%4)%4);const binary=atob(padded);return Uint8Array.from(binary,c=>c.charCodeAt(0));}
-function decodeJsonSegment(value){return JSON.parse(new TextDecoder().decode(decodeBase64Url(value)));}
-function teamOrigin(value){const input=String(value||"").trim();if(!input)throw new HttpError(503,"Student sign-in is not configured.");let url;try{url=new URL(/^https:\/\//i.test(input)?input:"https://"+input);}catch{throw new HttpError(503,"Student sign-in is not configured.");}if(url.protocol!=="https:"||url.pathname!=="/"||url.search||url.hash||url.username||url.password)throw new HttpError(503,"Student sign-in is not configured.");return url.origin;}
-async function verifyStudent(request,env){
-  const issuer=teamOrigin(env.CF_ACCESS_TEAM_DOMAIN);
-  const audience=String(env.RETAIL_ACCESS_AUD||"").trim();
-  const allowlist=String(env.RETAIL_ALLOWED_EMAILS||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
-  if(!audience||!allowlist.length)throw new HttpError(503,"Student sign-in is not configured.");
-  const token=request.headers.get("Cf-Access-Jwt-Assertion");
-  if(!token)throw new HttpError(401,"Please sign in through the student portal.");
-  const parts=token.split(".");if(parts.length!==3)throw new HttpError(401,"Student sign-in could not be verified.");
-  let header,claims;try{header=decodeJsonSegment(parts[0]);claims=decodeJsonSegment(parts[1]);}catch{throw new HttpError(401,"Student sign-in could not be verified.");}
-  if(header.alg!=="RS256"||typeof header.kid!=="string"||!header.kid)throw new HttpError(401,"Student sign-in could not be verified.");
-  let keysResponse;try{keysResponse=await fetch(issuer+"/cdn-cgi/access/certs",{headers:{Accept:"application/json"}});}catch{throw new HttpError(503,"Student sign-in verification is temporarily unavailable.");}
-  if(!keysResponse.ok)throw new HttpError(503,"Student sign-in verification is temporarily unavailable.");
-  let keys;try{keys=await keysResponse.json();}catch{throw new HttpError(503,"Student sign-in verification is temporarily unavailable.");}
-  const jwk=Array.isArray(keys.keys)?keys.keys.find(k=>k.kid===header.kid&&k.kty==="RSA"):null;
-  if(!jwk||(jwk.use&&jwk.use!=="sig")||(jwk.alg&&jwk.alg!=="RS256"))throw new HttpError(401,"Student sign-in could not be verified.");
-  let valid=false;try{const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);valid=await crypto.subtle.verify({name:"RSASSA-PKCS1-v1_5"},key,decodeBase64Url(parts[2]),encoder.encode(parts[0]+"."+parts[1]));}catch{throw new HttpError(401,"Student sign-in could not be verified.");}
-  if(!valid)throw new HttpError(401,"Student sign-in could not be verified.");
-  const now=Math.floor(Date.now()/1000),audiences=Array.isArray(claims.aud)?claims.aud:[claims.aud];
-  if(claims.iss!==issuer||!audiences.includes(audience)||!Number.isFinite(claims.exp)||claims.exp<=now||(claims.nbf!==undefined&&(!Number.isFinite(claims.nbf)||claims.nbf>now+60))||(claims.iat!==undefined&&(!Number.isFinite(claims.iat)||claims.iat>now+60)))throw new HttpError(401,"Student sign-in could not be verified.");
-  const email=typeof claims.email==="string"?claims.email.trim().toLowerCase():"";
-  if(!EMAIL_PATTERN.test(email))throw new HttpError(401,"Student sign-in has no valid learner identity.");
-  if(!allowlist.includes(email))throw new HttpError(403,"This account is not authorised for this learning path.");
-  const accessEmail=request.headers.get("Cf-Access-Authenticated-User-Email");
-  if(accessEmail&&accessEmail.trim().toLowerCase()!==email)throw new HttpError(401,"Student sign-in could not be verified.");
-  const digest=await crypto.subtle.digest("SHA-256",encoder.encode(issuer+"|"+email));
-  const learnerId=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-  return {email,learnerId};
-}
 function requireDb(env){if(!env.FEX_DB)throw new HttpError(503,"Your learning record is not configured yet. Please contact your tutor.");return env.FEX_DB;}
 async function ensureLearner(db,identity){
   await db.prepare("INSERT INTO learners (learner_id,email) VALUES (?,?) ON CONFLICT(learner_id) DO UPDATE SET last_seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(identity.learnerId,identity.email).run();
@@ -107,8 +77,8 @@ async function saveVocabularyReview(db,identity,payload){
   await db.prepare("INSERT INTO vocabulary_reviews (learner_id,course_id,item_id,repetitions,interval_days,ease_factor,due_at,last_reviewed_at,last_rating) VALUES (?,?,?,?,?,?,datetime('now',?),strftime('%Y-%m-%dT%H:%M:%fZ','now'),?) ON CONFLICT(learner_id,course_id,item_id) DO UPDATE SET repetitions=excluded.repetitions,interval_days=excluded.interval_days,ease_factor=excluded.ease_factor,due_at=excluded.due_at,last_reviewed_at=excluded.last_reviewed_at,last_rating=excluded.last_rating").bind(identity.learnerId,COURSE_ID,itemId,repetitions,interval,ease,"+"+interval+" days",rating).run();
 }
 export async function onRequestGet({request,env}){
-  try{const identity=await verifyStudent(request,env);const db=requireDb(env);return json(200,await getProgress(db,identity));}
-  catch(error){if(error instanceof HttpError)return json(error.status,{ok:false,error:error.message});return json(500,{ok:false,error:"Your learning record could not be loaded."});}
+  try{const identity=await verifyStudentAccess(request,env,{courseId:COURSE_ID});const db=requireDb(env);return json(200,await getProgress(db,identity));}
+  catch(error){if(Number.isInteger(error?.status))return json(error.status,{ok:false,error:error.message});return json(500,{ok:false,error:"Your learning record could not be loaded."});}
 }
 export async function onRequestPost({request,env}){
   try{

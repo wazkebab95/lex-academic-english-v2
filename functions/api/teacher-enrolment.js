@@ -1,3 +1,4 @@
+import { issueStudentAccessToken } from "../_shared/student-access.js";
 import { verifyTeacherIdentity } from "./teacher-data.js";
 
 const COURSE_ID = "retail-business-english";
@@ -80,12 +81,10 @@ export async function onRequestPost({ request, env }) {
     ).bind(learner.learner_id, COURSE_ID).first();
 
     if (existingEnrolment?.status === "active") {
-      return json(200, {
-        ok: true,
-        alreadyEnrolled: true,
-        email: learner.email,
-        message: learner.email + " is already actively enrolled in Retail Business English."
-      });
+      const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id);
+      return json(200, { ok: true, alreadyEnrolled: true, email: learner.email,
+        studentAccessUrl: new URL("/students/?access=" + accessToken, request.url).toString(),
+        message: learner.email + " is already enrolled. A fresh password-free learner link has been issued." });
     }
 
     if (existingEnrolment) {
@@ -107,12 +106,10 @@ export async function onRequestPost({ request, env }) {
       return json(500, { ok: false, error: "The learner record exists, but the course enrolment could not be confirmed." });
     }
 
-    return json(201, {
-      ok: true,
-      alreadyEnrolled: false,
-      email: learner.email,
-      message: learner.email + " has been added to Retail Business English."
-    });
+    const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id);
+    return json(201, { ok: true, alreadyEnrolled: false, email: learner.email,
+      studentAccessUrl: new URL("/students/?access=" + accessToken, request.url).toString(),
+      message: learner.email + " has been enrolled and a password-free learner link has been issued." });
   } catch (error) {
     if (Number.isInteger(error?.status)) {
       return json(error.status, { ok: false, error: error.message });

@@ -1,3 +1,4 @@
+import { verifyStudentAccess } from "../../_shared/student-access.js";
 const encoder = new TextEncoder();
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -10,67 +11,6 @@ function json(status, body) {
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff"
   }});
-}
-function decode64(value) {
-  const normalised = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = normalised + "=".repeat((4 - normalised.length % 4) % 4);
-  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
-}
-function decodeSegment(value) {
-  return JSON.parse(new TextDecoder().decode(decode64(value)));
-}
-function issuerOrigin(value) {
-  const input = String(value || "").trim();
-  if (!input) throw new SubmissionError(503, "Student sign-in is not configured.");
-  let url;
-  try { url = new URL(/^https:\/\//i.test(input) ? input : "https://" + input); }
-  catch { throw new SubmissionError(503, "Student sign-in is not configured."); }
-  if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash || url.username || url.password)
-    throw new SubmissionError(503, "Student sign-in is not configured.");
-  return url.origin;
-}
-async function verifyStudent(request, env) {
-  const issuer = issuerOrigin(env.CF_ACCESS_TEAM_DOMAIN);
-  const audience = String(env.RETAIL_ACCESS_AUD || "").trim();
-  if (!audience) throw new SubmissionError(503, "Student sign-in is not configured.");
-  const token = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (!token) throw new SubmissionError(401, "Please sign in through the student portal.");
-  const parts = token.split(".");
-  if (parts.length !== 3) throw new SubmissionError(401, "Student sign-in could not be verified.");
-  let header, claims;
-  try { header = decodeSegment(parts[0]); claims = decodeSegment(parts[1]); }
-  catch { throw new SubmissionError(401, "Student sign-in could not be verified."); }
-  if (header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid)
-    throw new SubmissionError(401, "Student sign-in could not be verified.");
-  let response;
-  try { response = await fetch(issuer + "/cdn-cgi/access/certs", { headers: { Accept: "application/json" } }); }
-  catch { throw new SubmissionError(503, "Student sign-in verification is temporarily unavailable."); }
-  if (!response.ok) throw new SubmissionError(503, "Student sign-in verification is temporarily unavailable.");
-  let jwks;
-  try { jwks = await response.json(); } catch { throw new SubmissionError(503, "Student sign-in verification is temporarily unavailable."); }
-  const jwk = Array.isArray(jwks.keys) ? jwks.keys.find(key => key.kid === header.kid && key.kty === "RSA") : null;
-  if (!jwk || (jwk.use && jwk.use !== "sig") || (jwk.alg && jwk.alg !== "RS256"))
-    throw new SubmissionError(401, "Student sign-in could not be verified.");
-  let valid = false;
-  try {
-    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    valid = await crypto.subtle.verify({ name: "RSASSA-PKCS1-v1_5" }, key, decode64(parts[2]), encoder.encode(parts[0] + "." + parts[1]));
-  } catch { throw new SubmissionError(401, "Student sign-in could not be verified."); }
-  if (!valid) throw new SubmissionError(401, "Student sign-in could not be verified.");
-  const now = Math.floor(Date.now() / 1000);
-  const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (claims.iss !== issuer || !audiences.includes(audience) || !Number.isFinite(claims.exp) || claims.exp <= now ||
-      (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) ||
-      (claims.iat !== undefined && (!Number.isFinite(claims.iat) || claims.iat > now + 60)))
-    throw new SubmissionError(401, "Student sign-in could not be verified.");
-  const email = typeof claims.email === "string" ? claims.email.trim().toLowerCase() : "";
-  if (!EMAIL.test(email)) throw new SubmissionError(401, "Student sign-in has no valid learner identity.");
-  const accessEmail = request.headers.get("Cf-Access-Authenticated-User-Email");
-  if (accessEmail && accessEmail.trim().toLowerCase() !== email)
-    throw new SubmissionError(401, "Student sign-in could not be verified.");
-  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(issuer + "|" + email));
-  const learnerId = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-  return { email, learnerId };
 }
 function escapeHtml(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -156,7 +96,7 @@ export async function onRequestPost({ request, env }) {
     let body;
     try { body = JSON.parse(raw); } catch { throw new SubmissionError(400, "The submission is not valid JSON."); }
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new SubmissionError(400, "The submission payload is invalid.");
-    const identity = await verifyStudent(request, env);
+    const identity = await verifyStudentAccess(request, env);
     if (!env.FEX_DB) throw new SubmissionError(503, "Submission storage is not configured yet. Please contact your tutor.");
     const type = String(body.type || "");
     if (!["writing", "ielts"].includes(type)) throw new SubmissionError(400, "The submission type is not supported.");
@@ -218,7 +158,7 @@ export async function onRequestPost({ request, env }) {
     }
     return json(200, { ok: true, submissionId, wordCount, recorded: true, instructorNotified: notified, backupStatus });
   } catch (error) {
-    if (error instanceof SubmissionError) return json(error.status, { ok: false, error: error.message });
+    if (Number.isInteger(error?.status)) return json(error.status, { ok: false, error: error.message });
     return json(500, { ok: false, error: "Your submission could not be recorded. Please try again." });
   }
 }
