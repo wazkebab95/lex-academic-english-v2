@@ -1,0 +1,20 @@
+name: Chapter 3 protected route QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "functions/students/api/chapter-3-submit.js"
+      - "lexacademicenglish_multipage/students/retail/chapter-3.html"
+      - "scripts/test-chapter-3-protected-route.mjs"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test scripts/test-chapter-3-protected-route.mjs
