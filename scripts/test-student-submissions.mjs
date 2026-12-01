@@ -112,7 +112,8 @@ test("all student submission pages attach the learner token and use the D1-backe
     "lexacademicenglish_multipage/students/ielts/grammar/index.html",
     "lexacademicenglish_multipage/students/ielts/sentences/index.html",
     "lexacademicenglish_multipage/students/ielts/vocabulary/index.html",
-    "lexacademicenglish_multipage/students/ielts/writing/index.html"
+    "lexacademicenglish_multipage/students/ielts/writing/index.html",
+    "lexacademicenglish_multipage/students/resources/index.html"
   ];
   for (const path of pages) {
     const page = readFileSync(path, "utf8");
@@ -143,7 +144,16 @@ test("all student submission pages attach the learner token and use the D1-backe
   const teacherApi = read("functions/api/teacher-enrolment.js");
   assert.match(teacherApi, /issueStudentAccessToken/);
   assert.match(teacherApi, /studentAccessUrl/);
+  assert.match(teacherApi, /ielts-academic/);
   assert.match(read("lexacademicenglish_multipage/teacher/index.html"), /studentAccessLink/);
+  assert.match(read("lexacademicenglish_multipage/teacher/index.html"), /enrolCourse/);
+  assert.doesNotMatch(read("functions/students/api/submissions.js"), /INSERT INTO course_enrolments/);
+  assert.doesNotMatch(read("functions/students/api/homework.js"), /INSERT INTO course_enrolments/);
+  assert.match(read("functions/students/api/submissions.js"), /verifyStudentAccess\(request, env, \{ courseId \}\)/);
+  assert.match(read("functions/students/api/homework.js"), /verifyStudentAccess\(request, env, \{ courseId \}\)/);
+  for (const legacy of ["functions/api/submit-ielts.js","functions/api/submit-writing.js","functions/functions/api/submit-homework.js"]) {
+    assert.match(read(legacy), /status = 410/);
+  }
 });
 test("keeps the D1 record when the Google Sheets backup is unavailable", async () => {
   const db = fakeDb(); const sheetCalls = [];
