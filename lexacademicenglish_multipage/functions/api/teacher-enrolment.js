@@ -13,6 +13,15 @@ function json(status, payload) {
   });
 }
 
+// A browser visit uses GET. Return an explicit method response so route
+// registration can be checked without attempting an enrolment.
+export async function onRequestGet() {
+  return json(405, {
+    ok: false,
+    error: "Method not allowed. Submit a POST request to enrol a learner."
+  });
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     await verifyTeacherIdentity(request, env);
