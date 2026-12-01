@@ -20,6 +20,7 @@
     .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}.kpi{background:var(--surface);border:1px solid var(--line);padding:17px 18px;border-radius:3px}.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.kpi-value{font:600 34px/1.15 var(--serif);margin-top:7px}.kpi-note{font-size:11px;color:var(--muted);margin-top:3px}
     .panel{background:var(--surface);border:1px solid var(--line);border-radius:3px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 18px;border-bottom:1px solid var(--line)}.panel-head h2{font:600 25px var(--serif);margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
     .controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}.tabs{display:flex;gap:5px}.tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 11px;font:600 12px var(--sans);cursor:pointer;border-radius:3px}.tab.active{background:var(--blue-soft);border-color:#dce5f0;color:var(--blue)}.search{width:min(100%,310px);padding:9px 11px;border:1px solid var(--line);border-radius:3px;font:12px var(--sans);background:white}.search:focus{outline:2px solid #b7c8df;outline-offset:1px}
+    .enrol-panel{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:18px;margin-bottom:18px}.enrol-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:13px}.enrol-head h2{font:600 25px var(--serif);margin:0}.enrol-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.enrol-form{display:flex;gap:9px;flex-wrap:wrap}.enrol-form input{flex:1;min-width:230px;padding:10px 11px;border:1px solid var(--line);border-radius:3px;font:12px var(--sans)}.enrol-status{font-size:11px;color:var(--muted);margin:10px 0 0;min-height:17px}.enrol-status.error{color:var(--red)}.enrol-status.success{color:var(--green)}
     .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:680px}th{background:#f7f6f3;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:11px 15px;border-bottom:1px solid var(--line);font-weight:700}td{padding:13px 15px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:12px}tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:#fcfbf9}.primary{font-weight:700}.secondary-text{display:block;font-size:10px;color:var(--muted);overflow-wrap:anywhere}.pill{display:inline-block;padding:3px 7px;border-radius:2px;font-size:9px;font-weight:700;letter-spacing:.03em;background:var(--blue-soft);color:var(--blue)}.pill.green{background:var(--green-soft);color:var(--green)}.pill.amber{background:var(--amber-soft);color:var(--amber)}.table-action{border:1px solid var(--line);background:white;padding:6px 9px;border-radius:3px;font:600 10px var(--sans);cursor:pointer}.empty{padding:38px 18px;text-align:center;color:var(--muted);font-size:12px}
     .drawer-backdrop{display:none;position:fixed;inset:0;background:rgba(20,22,25,.38);z-index:30;justify-content:flex-end}.drawer-backdrop.open{display:flex}.drawer{height:100%;width:min(620px,100%);overflow:auto;background:var(--canvas);padding:25px;box-shadow:-10px 0 35px #00000012}.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;border-bottom:1px solid var(--line);padding-bottom:16px}.drawer h2{font:600 30px/1.1 var(--serif);margin:5px 0}.drawer-section{margin-top:20px}.drawer-section h3{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 9px}.detail-box{background:white;border:1px solid var(--line);padding:15px;border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.8}.drawer-meta{font-size:11px;color:var(--muted)}
     @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.page-head{align-items:flex-start;flex-direction:column}.sync{max-width:100%}}@media(max-width:520px){.topbar-inner,main{padding-left:15px;padding-right:15px}.topbar-inner{min-height:62px}.brand strong{font-size:23px}.brand span{display:none}.top-actions a{display:none}.page-head h1{font-size:36px}.kpis{gap:8px}.kpi{padding:13px}.kpi-value{font-size:29px}.panel-head,.controls{padding-left:13px;padding-right:13px}.controls{align-items:stretch}.tabs{overflow-x:auto}.search{width:100%}.drawer{padding:18px}}
@@ -35,10 +36,18 @@
     <section class="page-head"><div><div class="eyebrow">Lex Academic English · Instructor area</div><h1>Teacher Dashboard</h1><p>Review learner activity and inspect submitted work in one place.</p></div><div id="syncStatus" class="sync" role="status" aria-live="polite">Connecting securely…</div></section>
     <div id="notice" class="notice" role="status" aria-live="polite"></div>
     <section class="kpis" aria-label="Activity overview">
-      <article class="kpi"><div class="kpi-label">Learners with activity</div><div class="kpi-value" id="kpiStudents">—</div><div class="kpi-note">Distinct learner records</div></article>
+      <article class="kpi"><div class="kpi-label">Enrolled learners</div><div class="kpi-value" id="kpiStudents">—</div><div class="kpi-note">Active course accounts</div></article>
       <article class="kpi"><div class="kpi-label">Total submissions</div><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-note">Writing and portal activity</div></article>
       <article class="kpi"><div class="kpi-label">Writing submissions</div><div class="kpi-value" id="kpiWriting">—</div><div class="kpi-note">Scripts submitted for review</div></article>
       <article class="kpi"><div class="kpi-label">Portal assessments</div><div class="kpi-value" id="kpiAssessments">—</div><div class="kpi-note">Practice and diagnostic logs</div></article>
+    </section>
+    <section class="enrol-panel" aria-labelledby="enrolTitle">
+      <div class="enrol-head"><div><h2 id="enrolTitle">Enrol a learner</h2><p>Add an email address to the Retail Business English course.</p></div></div>
+      <form class="enrol-form" id="enrolForm">
+        <input id="enrolEmail" type="email" autocomplete="email" placeholder="student@example.com" aria-label="Learner email address" required maxlength="320" />
+        <button class="btn" id="enrolBtn" type="submit">Add student</button>
+      </form>
+      <p class="enrol-status" id="enrolStatus" role="status" aria-live="polite">New learners are added to the course immediately. Student sign-in access is managed separately in Cloudflare Access.</p>
     </section>
     <section class="panel">
       <div class="panel-head"><div><h2 id="panelTitle">Learner directory</h2><p id="panelDescription">A summary derived from recorded learner activity.</p></div><span class="pill" id="recordCount">0 records</span></div>
@@ -61,7 +70,7 @@
   </aside></div>
   <script>
     'use strict';
-    const state={records:[],learners:[],progressLearners:[],vocabularyReviews:[],assessmentAttempts:[],teacherFeedback:[],view:'learners',selectedRecord:null,selectedProgressLearner:null};
+    const state={records:[],learners:[],enrolledLearners:[],progressLearners:[],vocabularyReviews:[],assessmentAttempts:[],teacherFeedback:[],view:'learners',selectedRecord:null,selectedProgressLearner:null};
     const el=id=>document.getElementById(id);
     const text=(value,fallback='—')=>value===null||value===undefined||String(value).trim()===''?fallback:String(value);
     function dateLabel(value){if(!value)return '—';const date=new Date(value);return Number.isNaN(date.getTime())?String(value):date.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
@@ -96,6 +105,17 @@
         if((new Date(record.timestamp).getTime()||0)>(new Date(learner.lastActive).getTime()||0))learner.lastActive=record.timestamp;
       });
       return [...groups.values()].sort((a,b)=>(new Date(b.lastActive).getTime()||0)-(new Date(a.lastActive).getTime()||0));
+    }
+    function mergeLearnerDirectory(enrolled,records){
+      const activity=groupLearners(records);
+      const byEmail=new Map(activity.map(item=>[studentKey(item),item]));
+      (Array.isArray(enrolled)?enrolled:[]).forEach(item=>{
+        const key=String(item.email||'').trim().toLowerCase();
+        if(!key)return;
+        const existing=byEmail.get(key);
+        byEmail.set(key,{key,name:existing?.name||key,email:key,records:existing?.records||[],writing:existing?.writing||0,assessments:existing?.assessments||0,lastActive:existing?.lastActive||item.created_at||'' ,enrolmentStatus:item.status||'active'});
+      });
+      return [...byEmail.values()].sort((a,b)=>a.email.localeCompare(b.email));
     }
     function cell(row,value,className){const td=document.createElement('td');if(className)td.className=className;td.textContent=value;row.appendChild(td);return td;}
     function button(label,handler){const b=document.createElement('button');b.type='button';b.className='table-action';b.textContent=label;b.addEventListener('click',handler);return b;}
@@ -135,7 +155,7 @@
       el('submissionView').hidden=state.view!=='submissions';
       el('progressView').hidden=state.view!=='progress';
       if(state.view==='learners'){
-        el('panelTitle').textContent='Learner directory';el('panelDescription').textContent='A summary derived from recorded learner activity.';
+        el('panelTitle').textContent='Learner directory';el('panelDescription').textContent='All enrolled learners, including those who have not submitted work yet.';
         const body=el('learnerBody');body.replaceChildren();
         if(!learners.length){emptyRow(body,6,state.records.length?'No learners match this search.':'No learner activity has been recorded yet.');return;}
         learners.forEach(learner=>{const row=document.createElement('tr');const td=cell(row,learner.name,'primary');const sub=document.createElement('span');sub.className='secondary-text';sub.textContent=learner.email||'Email not provided';td.appendChild(sub);
@@ -194,7 +214,7 @@
         if(response.status===403)throw new Error('This account is not authorised for the teacher dashboard.');
         if(!response.ok||!data.ok)throw new Error(data.error||'The teacher data service could not load your records.');
         loadedSuccessfully=true;dashboardRetryDelay=60*1000;
-        state.records=normalise(data);state.learners=groupLearners(state.records);
+        state.records=normalise(data);state.enrolledLearners=Array.isArray(data.enrolledLearners)?data.enrolledLearners:[];state.learners=mergeLearnerDirectory(state.enrolledLearners,state.records);
         state.vocabularyReviews=Array.isArray(data.vocabularyReviews)?data.vocabularyReviews:[];
         state.assessmentAttempts=Array.isArray(data.assessmentAttempts)?data.assessmentAttempts:[];
         state.teacherFeedback=Array.isArray(data.teacherFeedback)?data.teacherFeedback:[];
@@ -222,6 +242,19 @@
         scheduleDashboardRefresh(loadedSuccessfully?DASHBOARD_REFRESH_INTERVAL:dashboardRetryDelay);
       }
     }
+    el('enrolForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const email=el('enrolEmail').value.trim().toLowerCase();
+      if(!email)return;
+      const submit=el('enrolBtn');const status=el('enrolStatus');submit.disabled=true;submit.textContent='Adding…';status.className='enrol-status';status.textContent='Checking the learner record…';
+      try{
+        const response=await fetch('/api/teacher-enrolment',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({email})});
+        const result=await response.json();
+        if(!response.ok||!result.ok)throw new Error(result.error||'The learner could not be enrolled.');
+        status.className='enrol-status success';status.textContent=result.message||'Learner enrolled successfully.';el('enrolEmail').value='';await loadDashboard();
+      }catch(error){status.className='enrol-status error';status.textContent=error.message||'The learner could not be enrolled.';}
+      finally{submit.disabled=false;submit.textContent='Add student';}
+    });
     document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>setView(tab.dataset.view)));
     el('searchInput').addEventListener('input',render);el('refreshBtn').addEventListener('click',loadDashboard);
     el('closeDrawerBtn').addEventListener('click',()=>{el('drawerBackdrop').classList.remove('open');el('drawerBackdrop').setAttribute('aria-hidden','true');});
