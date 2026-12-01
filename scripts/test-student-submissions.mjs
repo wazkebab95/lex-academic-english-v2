@@ -62,9 +62,11 @@ test("requires a personal learner access token", async () => {
   const r = await invoke({ accessToken: null, payload: writingPayload() });
   assert.equal(r.status, 401);
 });
-test("rejects a supplied email that differs from the learner token identity", async () => {
-  const r = await invoke({ payload: writingPayload({ studentEmail:"other@example.test" }) });
-  assert.equal(r.status, 400);
+test("uses the learner token identity even if a form supplies a different email", async () => {
+  const db = fakeDb();
+  const r = await invoke({ db, payload:writingPayload({ studentEmail:"other@example.test" }) });
+  assert.equal(r.status, 200);
+  assert.equal(db.submissions.get("submission-1234").learner_id, "learner-1");
 });
 test("stores the complete writing response in the learner-scoped D1 record", async () => {
   const db = fakeDb(); const sheetCalls = [];
