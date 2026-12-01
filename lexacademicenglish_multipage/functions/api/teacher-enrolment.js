@@ -15,9 +15,9 @@ function json(status, payload) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const identity = await verifyTeacherIdentity(request, env);
+    await verifyTeacherIdentity(request, env);
 
-    if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("Content-Type") || "")) {
+    if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) {
       return json(415, { ok: false, error: "Send the learner email as JSON." });
     }
 
@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const email = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
-    if (email.length > 320 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json(400, { ok: false, error: "Enter a valid learner email address." });
     }
 
