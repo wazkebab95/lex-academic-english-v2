@@ -114,8 +114,11 @@ test("all student submission pages attach the learner token and use the D1-backe
   for (const path of pages) {
     const page = readFileSync(path, "utf8");
     assert.match(page, /student-access\.js/, path + " must load the learner token bootstrap");
-    const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].map(match => match[1].includes("src=") ? "" : match[2]).filter(code => code.trim() && !/application\/json/i.test(code));
-    for (const code of scripts) new vm.Script(code, { filename:path });
+    const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    for (const match of scripts) {
+      if (/\bsrc\s*=|application\/json/i.test(match[1])) continue;
+      if (match[2].trim()) new vm.Script(match[2], { filename:path });
+    }
   }
   const access = readFileSync("lexacademicenglish_multipage/assets/student-access.js", "utf8");
   assert.match(access, /X-Student-Access-Token/);
