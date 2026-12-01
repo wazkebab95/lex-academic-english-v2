@@ -47,14 +47,20 @@ export async function onRequestPost({ request, env }) {
       return json(400, { ok: false, error: "Enter a valid learner email address." });
     }
 
-    // Create a learner only when the email is not already present.
-    await env.FEX_DB.prepare(
-      "INSERT INTO learners (learner_id, email) VALUES (?, ?) ON CONFLICT(email) DO NOTHING"
-    ).bind(crypto.randomUUID(), email).run();
-
-    const learner = await env.FEX_DB.prepare(
+    // Match email addresses case-insensitively before creating a new learner.
+    let learner = await env.FEX_DB.prepare(
       "SELECT learner_id, email FROM learners WHERE lower(email)=? LIMIT 1"
     ).bind(email).first();
+
+    if (!learner) {
+      await env.FEX_DB.prepare(
+        "INSERT INTO learners (learner_id, email) VALUES (?, ?) ON CONFLICT(email) DO NOTHING"
+      ).bind(crypto.randomUUID(), email).run();
+
+      learner = await env.FEX_DB.prepare(
+        "SELECT learner_id, email FROM learners WHERE lower(email)=? LIMIT 1"
+      ).bind(email).first();
+    }
 
     if (!learner) {
       return json(500, { ok: false, error: "The learner record could not be created." });
