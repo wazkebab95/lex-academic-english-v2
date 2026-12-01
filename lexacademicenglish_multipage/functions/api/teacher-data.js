@@ -44,7 +44,7 @@ function normaliseTeamOrigin(value) {
   return url.origin;
 }
 
-async function verifyTeacherIdentity(request, env) {
+export async function verifyTeacherIdentity(request, env) {
   const teamOrigin = normaliseTeamOrigin(env.CF_ACCESS_TEAM_DOMAIN);
   const audience = String(env.TEACHER_ACCESS_AUD || "").trim();
   const allowedEmails = String(env.TEACHER_ALLOWED_EMAILS || "")
@@ -247,12 +247,13 @@ export async function onRequestGet({ request, env }) {
     let generatedAt = new Date().toISOString();
 
     if (env.FEX_DB) {
-      const [submissionRows, progressRows, reviewRows, attemptRows, feedbackRows] = await Promise.all([
+      const [submissionRows, progressRows, reviewRows, attemptRows, feedbackRows, learnerRows] = await Promise.all([
         env.FEX_DB.prepare("SELECT s.submission_id,s.learner_id,l.email,s.course_id,s.submission_type,s.title,s.prompt,s.response_text,s.score,s.result_label,s.word_count,s.time_spent,s.metadata_json,s.backup_status,s.backup_synced_at,s.backup_error,s.submitted_at FROM student_submissions s JOIN learners l ON l.learner_id=s.learner_id ORDER BY s.submitted_at DESC LIMIT 1000").all(),
         env.FEX_DB.prepare("SELECT l.learner_id,l.email,mp.module_id,mp.status,mp.correct_answers,mp.total_questions,mp.attempts,mp.completed_at,mp.updated_at FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id AND e.course_id=? AND e.status='active' LEFT JOIN module_progress mp ON mp.learner_id=l.learner_id AND mp.course_id=e.course_id ORDER BY l.email,mp.module_id").bind("retail-business-english").all(),
         env.FEX_DB.prepare("SELECT learner_id,item_id,repetitions,interval_days,due_at,last_reviewed_at,last_rating FROM vocabulary_reviews WHERE course_id=?").bind("retail-business-english").all(),
         env.FEX_DB.prepare("SELECT attempt_id,learner_id,assessment_id,score,total,submitted_at FROM assessment_attempts WHERE course_id=? ORDER BY submitted_at DESC LIMIT 500").bind("retail-business-english").all(),
-        env.FEX_DB.prepare("SELECT feedback_id,learner_id,module_id,teacher_email,feedback,created_at FROM teacher_feedback WHERE course_id=? ORDER BY created_at DESC LIMIT 500").bind("retail-business-english").all()
+        env.FEX_DB.prepare("SELECT feedback_id,learner_id,module_id,teacher_email,feedback,created_at FROM teacher_feedback WHERE course_id=? ORDER BY created_at DESC LIMIT 500").bind("retail-business-english").all(),
+        env.FEX_DB.prepare("SELECT l.learner_id,l.email,l.created_at,e.status,e.assigned_at FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id WHERE e.course_id=? AND e.status='active' ORDER BY lower(l.email)").bind("retail-business-english").all()
       ]);
       const submissions = submissionRows.results || [];
       writingSubmissions = submissions.filter(item => item.submission_type === "writing").map(item => ({
@@ -290,6 +291,7 @@ export async function onRequestGet({ request, env }) {
       return json(200, {
         ok: true, instructor: identity.email, generatedAt, dataSource: legacyData ? "fex_d1_legacy" : "fex_d1",
         ieltsResults, writingSubmissions,
+        enrolledLearners: learnerRows.results || [],
         learnerProgress: progressRows.results || [],
         vocabularyReviews: reviewRows.results || [],
         assessmentAttempts: attemptRows.results || [],
