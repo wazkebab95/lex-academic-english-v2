@@ -44,7 +44,7 @@ function normaliseTeamOrigin(value) {
   return url.origin;
 }
 
-async function verifyTeacherIdentity(request, env) {
+export async function verifyTeacherIdentity(request, env) {
   const teamOrigin = normaliseTeamOrigin(env.CF_ACCESS_TEAM_DOMAIN);
   const audience = String(env.TEACHER_ACCESS_AUD || "").trim();
   const allowedEmails = String(env.TEACHER_ALLOWED_EMAILS || "")
@@ -200,6 +200,45 @@ async function fetchTeacherSheetData(webhookUrl) {
   throw new AuthError(502, "Teacher data is temporarily unavailable.");
 }
 
+function formatAssessmentResponse(prompt, responseText) {
+  let answers;
+  try { answers = JSON.parse(responseText || ""); } catch { answers = null; }
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
+    return "Prompt:\n" + (prompt || "Assessment") + "\n\nStudent response:\n" + (responseText || "No response recorded.");
+  }
+
+  const labels = {
+    matching: "Exercise 1 — Terminology matching",
+    gapFill: "Exercise 2 — Contextual gap-fill",
+    upgrades: "Exercise 3 — Executive statement upgrades",
+    scenarios: "Exercise 4 — HSSE decision scenarios"
+  };
+  const sections = [];
+  for (const key of ["matching", "gapFill", "upgrades", "scenarios"]) {
+    const items = Array.isArray(answers[key]) ? answers[key] : [];
+    if (!items.length) continue;
+    const lines = items.map((item, index) => {
+      const question = item.term || item.prompt || ("Question " + (index + 1));
+      let selected = item.selected;
+      let expected = item.correct;
+      if (Array.isArray(item.choices)) {
+        const selectedIndex = selected === null || selected === undefined || selected === "" ? -1 : Number(selected);
+        selected = Number.isInteger(selectedIndex) && selectedIndex >= 0 ? item.choices[selectedIndex] : "Not answered";
+        expected = Number.isInteger(Number(expected)) && item.choices[Number(expected)] !== undefined ? item.choices[Number(expected)] : expected;
+      }
+      return [
+        (index + 1) + ". " + question,
+        "Student answer: " + (selected === null || selected === undefined || selected === "" ? "Not answered" : selected),
+        "Expected answer: " + (expected === null || expected === undefined ? "Not available" : expected),
+        "Result: " + (item.isCorrect ? "Correct" : "Incorrect")
+      ].concat(item.explanation ? ["Explanation: " + item.explanation] : []).join("\n");
+    });
+    sections.push(labels[key] + "\n" + lines.join("\n\n"));
+  }
+  return "Assessment: " + (prompt || "Retail assessment") + "\n\n" +
+    (sections.length ? sections.join("\n\n——————————\n\n") : "Recorded response:\n" + responseText);
+}
+
 export async function onRequestGet({ request, env }) {
   try {
     const identity = await verifyTeacherIdentity(request, env);
@@ -208,12 +247,13 @@ export async function onRequestGet({ request, env }) {
     let generatedAt = new Date().toISOString();
 
     if (env.FEX_DB) {
-      const [submissionRows, progressRows, reviewRows, attemptRows, feedbackRows] = await Promise.all([
+      const [submissionRows, progressRows, reviewRows, attemptRows, feedbackRows, learnerRows] = await Promise.all([
         env.FEX_DB.prepare("SELECT s.submission_id,s.learner_id,l.email,s.course_id,s.submission_type,s.title,s.prompt,s.response_text,s.score,s.result_label,s.word_count,s.time_spent,s.metadata_json,s.backup_status,s.backup_synced_at,s.backup_error,s.submitted_at FROM student_submissions s JOIN learners l ON l.learner_id=s.learner_id ORDER BY s.submitted_at DESC LIMIT 1000").all(),
         env.FEX_DB.prepare("SELECT l.learner_id,l.email,mp.module_id,mp.status,mp.correct_answers,mp.total_questions,mp.attempts,mp.completed_at,mp.updated_at FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id AND e.course_id=? AND e.status='active' LEFT JOIN module_progress mp ON mp.learner_id=l.learner_id AND mp.course_id=e.course_id ORDER BY l.email,mp.module_id").bind("retail-business-english").all(),
         env.FEX_DB.prepare("SELECT learner_id,item_id,repetitions,interval_days,due_at,last_reviewed_at,last_rating FROM vocabulary_reviews WHERE course_id=?").bind("retail-business-english").all(),
         env.FEX_DB.prepare("SELECT attempt_id,learner_id,assessment_id,score,total,submitted_at FROM assessment_attempts WHERE course_id=? ORDER BY submitted_at DESC LIMIT 500").bind("retail-business-english").all(),
-        env.FEX_DB.prepare("SELECT feedback_id,learner_id,module_id,teacher_email,feedback,created_at FROM teacher_feedback WHERE course_id=? ORDER BY created_at DESC LIMIT 500").bind("retail-business-english").all()
+        env.FEX_DB.prepare("SELECT feedback_id,learner_id,module_id,teacher_email,feedback,created_at FROM teacher_feedback WHERE course_id=? ORDER BY created_at DESC LIMIT 500").bind("retail-business-english").all(),
+        env.FEX_DB.prepare("SELECT l.learner_id,l.email,l.created_at,e.status,e.assigned_at FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id WHERE e.course_id=? AND e.status='active' ORDER BY lower(l.email)").bind("retail-business-english").all()
       ]);
       const submissions = submissionRows.results || [];
       writingSubmissions = submissions.filter(item => item.submission_type === "writing").map(item => ({
@@ -228,7 +268,7 @@ export async function onRequestGet({ request, env }) {
         "Student Email": item.email, "Category": item.title, "Raw Score": item.score,
         "Band Estimate": item.result_label, "Time Taken": item.time_spent, "Backup Status": item.backup_status, "Backup Synced At": item.backup_synced_at, "Backup Error": item.backup_error,
         "Diagnostic Focus": (() => { try { const answers = JSON.parse(item.metadata_json || "{}").diagnosticAnswers || []; return answers.map(answer => [answer.topic, "Selected: " + (answer.selectedAnswer || "Not answered"), "Correct: " + answer.correctAnswer, answer.isCorrect ? "Correct" : "Incorrect"].join(" · ")).join("\n"); } catch { return ""; } })(),
-        "Detailed Responses": "Prompt:\n" + item.prompt + "\n\nStudent response:\n" + item.response_text
+        "Detailed Responses": formatAssessmentResponse(item.prompt, item.response_text)
       }));
       // Best-effort legacy archive read keeps historic records visible during migration.
       // Reuse the resilient Sheets reader, but never let an archive outage block D1.
@@ -251,6 +291,7 @@ export async function onRequestGet({ request, env }) {
       return json(200, {
         ok: true, instructor: identity.email, generatedAt, dataSource: legacyData ? "fex_d1_legacy" : "fex_d1",
         ieltsResults, writingSubmissions,
+        enrolledLearners: learnerRows.results || [],
         learnerProgress: progressRows.results || [],
         vocabularyReviews: reviewRows.results || [],
         assessmentAttempts: attemptRows.results || [],

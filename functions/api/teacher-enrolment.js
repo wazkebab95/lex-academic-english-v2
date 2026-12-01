@@ -1,4 +1,4 @@
-import { verifyTeacherIdentity } from "../../lexacademicenglish_multipage/functions/api/teacher-data.js";
+import { verifyTeacherIdentity } from "./teacher-data.js";
 
 const COURSE_ID = "retail-business-english";
 
