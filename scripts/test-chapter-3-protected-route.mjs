@@ -6,7 +6,7 @@ const page = await readFile(new URL("../lexacademicenglish_multipage/students/re
 const access = await readFile(new URL("../functions/_shared/student-access.js", import.meta.url), "utf8");
 test("Chapter 3 handler verifies the password-free learner token through D1", () => {
   assert.match(handler, /verifyStudentAccess/);
-  assert.match(handler, /X-Student-Access-Token/, "shared token verifier must read the learner token header");
+  assert.match(access, /X-Student-Access-Token/, "shared token verifier must read the learner token header");
   assert.match(access, /student_access_tokens/);
   assert.doesNotMatch(handler, /Cf-Access-Jwt-Assertion/);
 });
