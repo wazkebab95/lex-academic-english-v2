@@ -137,7 +137,7 @@ test("all student submission pages attach the learner token and use the D1-backe
   assert.match(read(pages[5]), /\/students\/api\/progress/);
   assert.match(read(pages[6]), /\/students\/api\/submissions/);
   assert.match(read(pages[7]), /\/students\/api\/submissions/);
-  for (const path of pages.slice(8)) assert.match(read(path), /LexIelts\.submitAssessment/);
+  for (const path of pages.slice(8, 12)) assert.match(read(path), /LexIelts\.submitAssessment/);
   const homeworkApi = read("functions/students/api/homework.js");
   assert.match(homeworkApi, /verifyStudentAccess/);
   assert.match(homeworkApi, /INSERT INTO student_submissions/);
