@@ -582,7 +582,8 @@ const engSubmitBtn = document.getElementById("eng-submit-hw-btn");
           engSubmitBtn.textContent = "Sending...";
           engSubmitStatus.textContent = "";
 
-          const response = await fetch("/students/api/homework", {
+          try {
+            const response = await fetch("/students/api/homework", {
               method: "POST",
               headers: { "Content-Type": "application/json", "Accept": "application/json" },
               body: JSON.stringify({ department: "Electrical & Electronics Engineering", chapter: "Chapter 01", score, answers: [writing[0] || "", writing[1] || "", writing[2] || ""] })
