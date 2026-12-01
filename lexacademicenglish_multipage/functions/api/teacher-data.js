@@ -253,7 +253,7 @@ export async function onRequestGet({ request, env }) {
         env.FEX_DB.prepare("SELECT learner_id,item_id,repetitions,interval_days,due_at,last_reviewed_at,last_rating FROM vocabulary_reviews WHERE course_id=?").bind("retail-business-english").all(),
         env.FEX_DB.prepare("SELECT attempt_id,learner_id,assessment_id,score,total,submitted_at FROM assessment_attempts WHERE course_id=? ORDER BY submitted_at DESC LIMIT 500").bind("retail-business-english").all(),
         env.FEX_DB.prepare("SELECT feedback_id,learner_id,module_id,teacher_email,feedback,created_at FROM teacher_feedback WHERE course_id=? ORDER BY created_at DESC LIMIT 500").bind("retail-business-english").all(),
-        env.FEX_DB.prepare("SELECT l.learner_id,l.email,l.created_at,e.status,e.assigned_at FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id WHERE e.course_id=? ORDER BY lower(l.email)").bind("retail-business-english").all()
+        env.FEX_DB.prepare("SELECT l.learner_id,l.email,l.created_at,e.status,e.assigned_at FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id WHERE e.course_id=? AND e.status='active' ORDER BY lower(l.email)").bind("retail-business-english").all()
       ]);
       const submissions = submissionRows.results || [];
       writingSubmissions = submissions.filter(item => item.submission_type === "writing").map(item => ({
