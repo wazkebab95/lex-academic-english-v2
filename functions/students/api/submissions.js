@@ -1,6 +1,5 @@
 import { verifyStudentAccess } from "../../_shared/student-access.js";
 const encoder = new TextEncoder();
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 class SubmissionError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -96,10 +95,11 @@ export async function onRequestPost({ request, env }) {
     let body;
     try { body = JSON.parse(raw); } catch { throw new SubmissionError(400, "The submission is not valid JSON."); }
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new SubmissionError(400, "The submission payload is invalid.");
-    const identity = await verifyStudentAccess(request, env);
     if (!env.FEX_DB) throw new SubmissionError(503, "Submission storage is not configured yet. Please contact your tutor.");
     const type = String(body.type || "");
     if (!["writing", "ielts"].includes(type)) throw new SubmissionError(400, "The submission type is not supported.");
+    const courseId = type === "writing" ? "fex-writing" : "ielts-academic";
+    const identity = await verifyStudentAccess(request, env, { courseId });
     const name = String(body.studentName || body.name || "").trim();
     if (!name || name.length > 160)
       throw new SubmissionError(400, "Please provide your name before submitting.");
@@ -119,16 +119,13 @@ export async function onRequestPost({ request, env }) {
         throw new SubmissionError(400, "Your " + title + " response must contain at least " + minimumWords + " words. Current count: " + wordCount + ".");
       }
     }
-    const courseId = type === "writing" ? "fex-writing" : "ielts-academic";
     const submissionId = String(body.submissionId || "").trim() || crypto.randomUUID();
     if (!/^[A-Za-z0-9_-]{8,100}$/.test(submissionId)) throw new SubmissionError(400, "The submission reference is invalid.");
     const score = String(body.score || "").slice(0, 80);
     const resultLabel = String(body.bandEstimate || body.resultLabel || "").slice(0, 120);
     const timeSpent = String(body.timeSpent || body.timeTaken || "Untimed").slice(0, 80);
-    await env.FEX_DB.prepare("INSERT INTO learners (learner_id,email) VALUES (?,?) ON CONFLICT(learner_id) DO UPDATE SET last_seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')")
-      .bind(identity.learnerId, identity.email).run();
-    await env.FEX_DB.prepare("INSERT INTO course_enrolments (learner_id,course_id,status) VALUES (?,?,'active') ON CONFLICT(learner_id,course_id) DO NOTHING")
-      .bind(identity.learnerId, courseId).run();
+    await env.FEX_DB.prepare("UPDATE learners SET last_seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE learner_id=?")
+      .bind(identity.learnerId).run();
     const insert = await env.FEX_DB.prepare("INSERT OR IGNORE INTO student_submissions (submission_id,learner_id,course_id,submission_type,title,prompt,response_text,score,result_label,word_count,time_spent,metadata_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
       .bind(submissionId, identity.learnerId, courseId, type, title, prompt, responseText, score, resultLabel, wordCount, timeSpent,
         JSON.stringify({ targetBand: body.targetBand || null, category: body.category || null, submittedName: name, diagnosticAnswers: Array.isArray(body.diagnosticAnswers) ? body.diagnosticAnswers.slice(0, 30) : [] })).run();

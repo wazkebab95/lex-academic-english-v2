@@ -14,10 +14,7 @@ class HttpError extends Error { constructor(status,message){super(message);this.
 function json(status,payload){return new Response(JSON.stringify(payload),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
 function requireDb(env){if(!env.FEX_DB)throw new HttpError(503,"Your learning record is not configured yet. Please contact your tutor.");return env.FEX_DB;}
 async function ensureLearner(db,identity){
-  await db.prepare("INSERT INTO learners (learner_id,email) VALUES (?,?) ON CONFLICT(learner_id) DO UPDATE SET last_seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(identity.learnerId,identity.email).run();
-  await db.prepare("INSERT INTO course_enrolments (learner_id,course_id,status) VALUES (?,?,'active') ON CONFLICT(learner_id,course_id) DO NOTHING").bind(identity.learnerId,COURSE_ID).run();
-  const enrolment=await db.prepare("SELECT status FROM course_enrolments WHERE learner_id=? AND course_id=?").bind(identity.learnerId,COURSE_ID).first();
-  if(!enrolment||enrolment.status!=="active")throw new HttpError(403,"This learning path is not currently available to your account.");
+  await db.prepare("UPDATE learners SET last_seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE learner_id=?").bind(identity.learnerId).run();
 }
 async function getProgress(db,identity){
   await ensureLearner(db,identity);
