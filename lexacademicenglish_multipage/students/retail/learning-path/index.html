@@ -96,7 +96,7 @@
         <div class="prompt-block"><label for="case-priority">1. Priorities and immediate actions</label><textarea id="case-priority" placeholder="Explain what you would check first, who needs an update and why."></textarea></div>
         <div class="prompt-block"><label for="case-supplier">2. Supplier message</label><textarea id="case-supplier" placeholder="Draft a concise, professional message requesting the missing information and a recovery proposal."></textarea></div>
         <div class="prompt-block"><label for="case-internal">3. Internal update</label><textarea id="case-internal" placeholder="Write a short update for the relevant store or e-commerce colleagues."></textarea></div>
-        <div class="case-warning">Privacy: written responses remain in this page session only. They are not submitted, stored or sent to your tutor. Copy your work before leaving if you need to keep it.</div>
+        <div class="case-warning">Your three written responses are submitted securely to your tutor when you complete the case study. They are saved to your private learner record.</div>
         <h3>Self-review checklist</h3>
         <div class="checklist">
           <label class="checkline"><input type="checkbox" class="case-check"> I used the confirmed figures and separated facts from assumptions.</label>
@@ -113,7 +113,7 @@
     <div class="view-head"><div><div class="eyebrow">Progress report</div><h2 id="results-title">Your learning results</h2><p>Quiz scores are calculated from your answers. The written case study is self-reviewed and is not given an automatic mark.</p><p id="report-date" class="muted">Report date appears when this view is opened.</p></div><div class="top-actions"><button class="button primary" id="print-results" type="button">Print / Save PDF</button><button class="button" id="results-back" type="button">← Learning path</button></div></div>
     <div class="results-grid" id="result-summary"></div>
     <div class="result-list" id="result-list"></div>
-    <p class="privacy-note">The printable report contains module completion and quiz scores only. Written case-study responses are not included.</p>
+    <p class="privacy-note">The printable report contains module completion and quiz scores only. Written case-study responses are not included. They are submitted to your tutor for review and are not given an automatic mark.</p>
     <div class="panel" style="margin-top:18px"><h3>Suggested next steps</h3><p id="next-steps" class="muted">Complete a module to receive a progress summary.</p></div>
   </section>
   <p id="live-status" class="privacy-note" role="status" aria-live="polite"></p>
@@ -263,7 +263,7 @@
   async function saveModuleProgress(module){
     if(!module)return;
     var payload=module.type==="case"
-      ? {action:"module_progress",moduleId:module.id,reviewed:true}
+      ? {action:"module_progress",moduleId:module.id,reviewed:true,submissionId:window.crypto&&crypto.randomUUID?crypto.randomUUID():("case-"+Date.now()+"-"+Math.random().toString(36).slice(2)),caseStudyResponses:{priorities:byId("case-priority").value,supplierMessage:byId("case-supplier").value,internalUpdate:byId("case-internal").value}}
       : {action:"module_progress",moduleId:module.id,choices:(state.answers[module.id]||[]).map(function(answer){return answer?answer.choice:null;})};
     try{
       var response=await fetch("/students/api/progress",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify(payload)});

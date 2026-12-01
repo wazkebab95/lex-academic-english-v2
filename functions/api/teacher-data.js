@@ -207,6 +207,13 @@ function formatAssessmentResponse(prompt, responseText) {
     return "Prompt:\n" + (prompt || "Assessment") + "\n\nStudent response:\n" + (responseText || "No response recorded.");
   }
 
+  if (answers.caseStudy && typeof answers.caseStudy === "object") {
+    const caseStudy = answers.caseStudy;
+    return "Retail case study — The seasonal stock shortfall\\n\\n" +
+      "1. Priorities and immediate actions\\n" + (caseStudy.priorities || "No response recorded.") + "\\n\\n" +
+      "2. Supplier message\\n" + (caseStudy.supplierMessage || "No response recorded.") + "\\n\\n" +
+      "3. Internal update\\n" + (caseStudy.internalUpdate || "No response recorded.");
+  }
   const labels = {
     matching: "Exercise 1 — Terminology matching",
     gapFill: "Exercise 2 — Contextual gap-fill",

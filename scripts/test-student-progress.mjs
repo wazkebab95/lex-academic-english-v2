@@ -47,3 +47,27 @@ test("server calculates module scores from its own answer key",()=>{
  assert.deepEqual(partial,{status:"in_progress",correct:2,total:6});
  assert.throws(()=>validateChoices("vocabulary",[0,99,1,0,0,0]),/selected answers are invalid/);
 });
+
+test("submits all three Retail case-study responses as a durable D1 submission",async()=>{
+ const db=fakeDb();
+ const payload={action:"module_progress",moduleId:"case-study",reviewed:true,submissionId:"retail-case-study-1234",caseStudyResponses:{priorities:"Check the purchase order, delivery note and stock count.",supplierMessage:"Please confirm the missing quantity and provide a recovery schedule.",internalUpdate:"We received 420 of 600 units and are checking the impact."}};
+ const r=await invoke({jwt:await token(),method:"POST",payload,db});
+ assert.equal(r.status,200);
+ const insert=db.calls.find(call=>call.sql.includes("INSERT INTO student_submissions"));
+ assert.ok(insert,"case-study submission should be inserted into D1");
+ assert.equal(insert.values[0],"retail-case-study-1234");
+ assert.equal(insert.values[3],"Retail case study");
+ const saved=JSON.parse(insert.values[5]);
+ assert.equal(saved.caseStudy.priorities,payload.caseStudyResponses.priorities);
+ assert.ok(db.calls.some(call=>call.sql.includes("INSERT INTO module_progress")));
+});
+test("rejects a Retail case study with missing written responses",async()=>{
+ const db=fakeDb();
+ const r=await invoke({jwt:await token(),method:"POST",payload:{action:"module_progress",moduleId:"case-study",reviewed:true,caseStudyResponses:{priorities:"Only one answer."}},db});
+ assert.equal(r.status,400);
+});
+test("teacher data formatter recognises Retail case-study response records",()=>{
+ const teacher=readFileSync("functions/api/teacher-data.js","utf8");
+ assert.match(teacher,/answers\.caseStudy/);
+ assert.match(teacher,/Retail case study — The seasonal stock shortfall/);
+});
