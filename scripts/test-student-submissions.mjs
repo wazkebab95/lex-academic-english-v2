@@ -106,6 +106,7 @@ test("all student submission pages attach the learner token and use the D1-backe
     "lexacademicenglish_multipage/students/retail/chapter-3.html",
     "lexacademicenglish_multipage/students/retail/index.html",
     "lexacademicenglish_multipage/students/retail/learning-path/index.html",
+    "lexacademicenglish_multipage/students/progress/index.html",
     "lexacademicenglish_multipage/students/writing/index.html",
     "lexacademicenglish_multipage/students/ielts/index.html",
     "lexacademicenglish_multipage/students/ielts/grammar/index.html",
@@ -125,7 +126,24 @@ test("all student submission pages attach the learner token and use the D1-backe
   const access = readFileSync("lexacademicenglish_multipage/assets/student-access.js", "utf8");
   assert.match(access, /X-Student-Access-Token/);
   assert.doesNotMatch(readFileSync(pages[0], "utf8"), /script\.google\.com\/macros/);
-  assert.doesNotMatch(readFileSync(pages[1], "utf8"), /script\.google\.com\/macros/);
+  assert.doesNotMatch(readFileSync(pages[1], "utf8"), /script\\.google\\.com\\/macros/);
+  const read = path => readFileSync(path, "utf8");
+  assert.match(read(pages[0]), /\\/students\\/api\\/homework/);
+  assert.match(read(pages[1]), /\\/students\\/api\\/homework/);
+  assert.match(read(pages[2]), /\\/students\\/api\\/chapter-3-submit/);
+  assert.match(read(pages[3]), /\\/students\\/retail\\/submit/);
+  assert.match(read(pages[4]), /\\/students\\/api\\/progress/);
+  assert.match(read("lexacademicenglish_multipage/students/progress/index.html"), /\\/students\\/api\\/progress/);
+  assert.match(read(pages[5]), /\\/students\\/api\\/submissions/);
+  assert.match(read(pages[6]), /\\/students\\/api\\/submissions/);
+  for (const path of pages.slice(8)) assert.match(read(path), /LexIelts\\.submitAssessment/);
+  const homeworkApi = read("functions/students/api/homework.js");
+  assert.match(homeworkApi, /verifyStudentAccess/);
+  assert.match(homeworkApi, /INSERT INTO student_submissions/);
+  const teacherApi = read("functions/api/teacher-enrolment.js");
+  assert.match(teacherApi, /issueStudentAccessToken/);
+  assert.match(teacherApi, /studentAccessUrl/);
+  assert.match(read("lexacademicenglish_multipage/teacher/index.html"), /studentAccessLink/);
 });
 test("keeps the D1 record when the Google Sheets backup is unavailable", async () => {
   const db = fakeDb(); const sheetCalls = [];
