@@ -101,7 +101,6 @@ export async function onRequestPost({ request, env }) {
     const type = String(body.type || "");
     if (!["writing", "ielts"].includes(type)) throw new SubmissionError(400, "The submission type is not supported.");
     const name = String(body.studentName || body.name || "").trim();
-    const suppliedEmail = String(body.studentEmail || body.email || identity.email).trim().toLowerCase();
     if (!name || name.length > 160)
       throw new SubmissionError(400, "Please provide your name before submitting.");
     const title = String(type === "writing" ? body.taskType || "Writing" : body.category || body.module || "IELTS assessment").trim();
