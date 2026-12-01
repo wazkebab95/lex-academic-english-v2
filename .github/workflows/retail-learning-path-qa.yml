@@ -6,7 +6,8 @@ on:
       - main
       - feature/lex-practice-learning-path-integration
       - integration/retail-secure-submissions
-      - feat/fex-d1-submission-records\n      - feat/unified-retail-submissions-dashboard
+      - feat/fex-d1-submission-records
+      - feat/unified-retail-submissions-dashboard
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
       - "lexacademicenglish_multipage/students/retail/index.html"
@@ -19,7 +20,8 @@ on:
       - "lexacademicenglish_multipage/teacher/index.html"
       - "scripts/test-teacher-progress.mjs"
       - "scripts/test-teacher-dashboard.mjs"
-      - "functions/students/api/progress.js"\n      - "functions/students/api/chapter-3-submit.js"
+      - "functions/students/api/progress.js"
+      - "functions/students/api/chapter-3-submit.js"
       - "migrations/0001_fex_learner_progress.sql"
       - "lexacademicenglish_multipage/students/progress/index.html"
       - "scripts/test-student-progress.mjs"
