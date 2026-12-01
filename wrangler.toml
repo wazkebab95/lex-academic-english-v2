@@ -1,0 +1,3 @@
+name = "lex-academic-english-v2"
+pages_build_output_dir = "./lexacademicenglish_multipage"
+compatibility_date = "2026-12-01"
