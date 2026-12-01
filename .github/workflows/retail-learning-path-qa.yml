@@ -19,7 +19,7 @@ on:
       - "lexacademicenglish_multipage/teacher/index.html"
       - "scripts/test-teacher-progress.mjs"
       - "scripts/test-teacher-dashboard.mjs"
-      - "functions/students/api/progress.js"
+      - "functions/students/api/progress.js"\n      - "functions/students/api/chapter-3-submit.js"
       - "migrations/0001_fex_learner_progress.sql"
       - "lexacademicenglish_multipage/students/progress/index.html"
       - "scripts/test-student-progress.mjs"
