@@ -57,7 +57,7 @@ test("submits all three Retail case-study responses as a durable D1 submission",
  assert.ok(insert,"case-study submission should be inserted into D1");
  assert.equal(insert.values[0],"retail-case-study-1234");
  assert.equal(insert.values[3],"Retail case study");
- const saved=JSON.parse(insert.values[6]);
+ const saved=JSON.parse(insert.values[5]);
  assert.equal(saved.caseStudy.priorities,payload.caseStudyResponses.priorities);
  assert.ok(db.calls.some(call=>call.sql.includes("INSERT INTO module_progress")));
 });
