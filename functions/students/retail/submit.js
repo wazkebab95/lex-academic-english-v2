@@ -86,6 +86,8 @@ export async function onRequestPost({ request, env }) {
       throw new HttpError(400, "The written response is empty or too long.");
     }
 
+    const percentage = Math.round((correct / total) * 100);
+    const scoreLabel = correct + " / " + total + " (" + percentage + "%)";
     if (!env.FEX_DB) throw new HttpError(503, "Submission storage is not configured.");
     const submissionId = crypto.randomUUID();
     const responseText = includeWrittenResponse ? writtenResponse : JSON.stringify({ role, missedTopics, score: scoreLabel });
@@ -102,8 +104,6 @@ export async function onRequestPost({ request, env }) {
       dateStyle: "medium",
       timeStyle: "short"
     });
-    const percentage = Math.round((correct / total) * 100);
-    const scoreLabel = correct + " / " + total + " (" + percentage + "%)";
     const safeWrittenResponse = includeWrittenResponse
       ? '<h2>Written response (student opted in)</h2><pre style="white-space:pre-wrap;font:14px/1.6 sans-serif;background:#f6f8fa;padding:16px;border:1px solid #dce3e9;">' + escapeHtml(writtenResponse) + "</pre>"
       : "<p>The student did not opt in to sharing the written response.</p>";
