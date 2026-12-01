@@ -95,9 +95,7 @@ export async function onRequestPost({ request, env }) {
 
     const instructorEmail = String(env.INSTRUCTOR_EMAIL || "").trim();
     const resendKey = String(env.RESEND_API_KEY || "").trim();
-    if (!EMAIL_PATTERN.test(instructorEmail) || !resendKey) {
-      throw new HttpError(503, "The assessment delivery service is not configured.");
-    }
+    let instructorNotified = false;
 
     const timestamp = new Date().toLocaleString("en-GB", {
       timeZone: "Europe/Istanbul",
@@ -122,6 +120,7 @@ export async function onRequestPost({ request, env }) {
       "</div>"
     ].join("");
 
+    if (EMAIL_PATTERN.test(instructorEmail) && resendKey) {
     let delivery;
     try {
       delivery = await fetch("https://api.resend.com/emails", {
@@ -138,17 +137,17 @@ export async function onRequestPost({ request, env }) {
         })
       });
     } catch {
-      throw new HttpError(502, "The assessment could not be delivered. Please try again later.");
+      delivery = null;
     }
-    if (!delivery.ok) {
-      throw new HttpError(502, "The assessment could not be delivered. Please try again later.");
+    instructorNotified = Boolean(delivery && delivery.ok);
     }
 
     return json(200, {
       success: true,
       submissionId,
       recorded: true,
-      message: "Your assessment has been saved and sent to your tutor.",
+      instructorNotified,
+      message: "Your assessment has been saved for tutor review.",
       writtenResponseIncluded: includeWrittenResponse
     });
   } catch (error) {

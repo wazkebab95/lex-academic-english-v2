@@ -47,7 +47,8 @@
         <input id="enrolEmail" type="email" autocomplete="email" placeholder="student@example.com" aria-label="Learner email address" required maxlength="320" />
         <button class="btn" id="enrolBtn" type="submit">Add student</button>
       </form>
-      <p class="enrol-status" id="enrolStatus" role="status" aria-live="polite">New learners are added to the course immediately. Student sign-in access is managed separately in Cloudflare Access.</p>
+      <p class="enrol-status" id="enrolStatus" role="status" aria-live="polite">New learners are added to the course immediately. A personal password-free link is issued for student access.</p>
+<p id="studentAccessLinkWrap" hidden style="margin-top:10px"><a id="studentAccessLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;overflow-wrap:anywhere">Open password-free learner link</a></p>
     </section>
     <section class="panel">
       <div class="panel-head"><div><h2 id="panelTitle">Learner directory</h2><p id="panelDescription">A summary derived from recorded learner activity.</p></div><span class="pill" id="recordCount">0 records</span></div>
@@ -251,7 +252,7 @@
         const response=await fetch('/api/teacher-enrolment',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({email})});
         const result=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||'The learner could not be enrolled.');
-        status.className='enrol-status success';status.textContent=result.message||'Learner enrolled successfully.';el('enrolEmail').value='';await loadDashboard();
+        status.className='enrol-status success';status.textContent=result.message||'Learner enrolled successfully.';const linkWrap=el('studentAccessLinkWrap');const link=el('studentAccessLink');if(result.studentAccessUrl){link.href=result.studentAccessUrl;link.textContent='Open or copy the personal learner link for '+email;linkWrap.hidden=false;}else{linkWrap.hidden=true;}el('enrolEmail').value='';await loadDashboard();
       }catch(error){status.className='enrol-status error';status.textContent=error.message||'The learner could not be enrolled.';}
       finally{submit.disabled=false;submit.textContent='Add student';}
     });

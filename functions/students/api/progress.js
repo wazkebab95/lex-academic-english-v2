@@ -87,10 +87,10 @@ export async function onRequestPost({request,env}){
     const raw=await request.text();if(encoder.encode(raw).byteLength>12000)throw new HttpError(413,"This progress update is too large.");
     let payload;try{payload=JSON.parse(raw);}catch{throw new HttpError(400,"The progress update is not valid JSON.");}
     if(!payload||typeof payload!=="object"||Array.isArray(payload))throw new HttpError(400,"The progress update is invalid.");
-    const identity=await verifyStudent(request,env);const db=requireDb(env);await ensureLearner(db,identity);
+    const identity=await verifyStudentAccess(request,env,{courseId:COURSE_ID});const db=requireDb(env);await ensureLearner(db,identity);
     if(payload.action==="module_progress")await saveModule(db,identity,payload);
     else if(payload.action==="vocabulary_review")await saveVocabularyReview(db,identity,payload);
     else throw new HttpError(400,"The progress action is not supported.");
     return json(200,await getProgress(db,identity));
-  }catch(error){if(error instanceof HttpError)return json(error.status,{ok:false,error:error.message});return json(500,{ok:false,error:"Your progress could not be saved."});}
+  }catch(error){if(Number.isInteger(error?.status))return json(error.status,{ok:false,error:error.message});return json(500,{ok:false,error:"Your progress could not be saved."});}
 }
