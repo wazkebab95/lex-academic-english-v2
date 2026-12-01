@@ -24,9 +24,9 @@ function decode64(value) {
   const padded = normalised + "=".repeat((4 - normalised.length % 4) % 4);
   return Uint8Array.from(atob(padded), character => character.charCodeAt(0));
 }
-async function token(overrides = {}) {
+async function token(overrides = {}, headerOverrides = {}) {
   const now = Math.floor(Date.now() / 1000);
-  const header = b64(JSON.stringify({ alg: "RS256", kid: "chapter3-test-key" }));
+  const header = b64(JSON.stringify({ alg: "RS256", kid: "chapter3-test-key", ...headerOverrides }));
   const claims = b64(JSON.stringify({ iss: issuer, aud: [audience], email, exp: now + 3600, nbf: now - 5, iat: now, ...overrides }));
   const unsigned = header + "." + claims;
   const signature = await webcrypto.subtle.sign({ name: "RSASSA-PKCS1-v1_5" }, pair.privateKey, encoder.encode(unsigned));
@@ -57,10 +57,10 @@ function fakeDb({ enrolled = true, failInsert = false } = {}) {
   };
 }
 const validPayload = { answers: { q1: { selected: "A", correct: true } }, total: 8, maximum: 18 };
-async function invoke(handler, { db = fakeDb(), jwt, payload = validPayload, settings = {}, accessEmail, origin = "https://lexacademicenglish.co.uk", contentType = "application/json", rawBody } = {}) {
+async function invoke(handler, { db = fakeDb(), jwt, payload = validPayload, settings = {}, accessEmail, origin = "https://lexacademicenglish.co.uk", contentType = "application/json", rawBody, jwksPayload = { keys: [jwk] }, certsStatus = 200 } = {}) {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async url => {
-    if (String(url) === issuer + "/cdn-cgi/access/certs") return new Response(JSON.stringify({ keys: [jwk] }), { status: 200 });
+    if (String(url) === issuer + "/cdn-cgi/access/certs") return new Response(JSON.stringify(jwksPayload), { status: certsStatus });
     throw new Error("Unexpected network request");
   };
   try {
@@ -108,6 +108,42 @@ for (const handler of handlers) {
   test(handler.name + ": rejects expired tokens", async () => {
     const r = await invoke(handler, { jwt: await token({ exp: Math.floor(Date.now() / 1000) - 1 }) });
     assert.equal(r.status, 401);
+  });
+  test(handler.name + ": rejects a token from a different issuer", async () => {
+    const r = await invoke(handler, { jwt: await token({ iss: "https://other-team.cloudflareaccess.com" }) });
+    assert.equal(r.status, 401);
+  });
+  test(handler.name + ": rejects not-before claims more than 60 seconds in the future", async () => {
+    const r = await invoke(handler, { jwt: await token({ nbf: Math.floor(Date.now() / 1000) + 120 }) });
+    assert.equal(r.status, 401);
+  });
+  test(handler.name + ": rejects issued-at claims more than 60 seconds in the future", async () => {
+    const r = await invoke(handler, { jwt: await token({ iat: Math.floor(Date.now() / 1000) + 120 }) });
+    assert.equal(r.status, 401);
+  });
+  test(handler.name + ": rejects tokens without an expiry claim", async () => {
+    const r = await invoke(handler, { jwt: await token({ exp: undefined }) });
+    assert.equal(r.status, 401);
+  });
+  test(handler.name + ": rejects a non-RS256 token header", async () => {
+    const r = await invoke(handler, { jwt: await token({}, { alg: "HS256" }) });
+    assert.equal(r.status, 401);
+  });
+  test(handler.name + ": rejects a token whose signing key is not in the JWKS", async () => {
+    const r = await invoke(handler, { jwt: await token({}, { kid: "unknown-key" }) });
+    assert.equal(r.status, 401);
+  });
+  test(handler.name + ": fails closed when JWKS verification service is unavailable", async () => {
+    const r = await invoke(handler, { certsStatus: 503 });
+    assert.equal(r.status, 503);
+    assert.equal(r.db.queries.length, 0);
+  });
+  test(handler.name + ": accepts verified identity without relying on the email header", async () => {
+    const db = fakeDb();
+    const r = await invoke(handler, { db, jwt: await token() });
+    assert.equal(r.status, 200);
+    assert.equal(db.inserts.length, 1);
+    assert.equal(db.inserts[0].values[1], "synthetic-learner-id");
   });
   test(handler.name + ": rejects a mismatched Access identity header", async () => {
     const r = await invoke(handler, { accessEmail: "different@example.test" });
