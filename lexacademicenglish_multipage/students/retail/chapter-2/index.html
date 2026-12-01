@@ -612,6 +612,7 @@
           submitHwBtn.textContent = "Sending...";
           submitHwStatus.textContent = "";
 
+        try {
           const response = await fetch("/students/api/homework", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
