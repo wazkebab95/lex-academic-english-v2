@@ -3,7 +3,9 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "functions/api/chapter-3-submit.js"
       - "functions/students/api/chapter-3-submit.js"
+      - "functions/_shared/retail-chapter-3-scoring.js"
       - "lexacademicenglish_multipage/students/retail/chapter-3.html"
       - "scripts/test-chapter-3-protected-route.mjs"
   workflow_dispatch:
