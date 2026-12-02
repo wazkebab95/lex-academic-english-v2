@@ -62,7 +62,7 @@ test("private learning and specialist assessment routes remain access-protected 
  const reviewed=readFileSync("functions/students/api/submissions.js","utf8");
  assert.doesNotMatch(reviewed,/verifyStudentAccess/);
  assert.match(reviewed,/body\.studentEmail/);
- assert.match(reviewed,/e\.status='active'/);
+ assert.match(reviewed,/INSERT INTO course_enrolments/);assert.match(reviewed,/DO UPDATE SET status='active'/);
  assert.match(readFileSync("functions/api/chapter-3-submit.js","utf8"),/students\/api\/chapter-3-submit/);
 });
 test("legacy unprotected homework route is retired",()=>{
