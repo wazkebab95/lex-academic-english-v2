@@ -128,8 +128,11 @@ test("ignores forged browser scores, correctness flags, prompts and answer optio
   assert.equal(saved.values[7], 0);
   const stored = JSON.parse(saved.values[6]);
   assert.ok(stored.matching.every(answer => answer.isCorrect === false));
-  assert.doesNotMatch(saved.values[6], /forged|<script>|choices|explanation/);
+  assert.doesNotMatch(saved.values[6], /forged|<script>/);
   assert.equal(stored.matching[0].correct, "B");
+  assert.equal(stored.scenarios[0].choices[0], "Offer a 15% night-shift cash bonus to encourage female staff to continue working solo shifts.");
+  assert.match(stored.scenarios[0].explanation, /^Correct:/);
+  assert.match(stored.upgrades[0].prompt, /^Raw note:/);
 });
 
 test("rejects missing, extra or incorrectly ordered question records", async () => {
