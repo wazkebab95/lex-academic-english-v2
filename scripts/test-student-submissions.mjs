@@ -40,7 +40,7 @@ test("requires D1 and rejects cross-origin submissions",async()=>{
  const cross=await invoke({origin:"https://attacker.example"});assert.equal(cross.status,403);
 });
 test("keeps the D1 record if the Google Sheets backup fails",async()=>{
- const db=fakeDb(),sheetCalls=[];const r=await invoke({db,sheetCalls,settings:{GOOGLE_SHEET_WEBHOOK_URL:"https://script.google.test/exec"},sheetStatus:503,payload:{type:"ielts",submissionId:"ielts-12345678",studentName:"Learner",category:"IELTS diagnostic",prompt:"Question set",essay:"A complete IELTS response."}});
+ const db=fakeDb(),sheetCalls=[];const r=await invoke({db,sheetCalls,settings:{GOOGLE_SHEET_WEBHOOK_URL:"https://script.google.test/exec"},sheetStatus:503,payload:{type:"ielts",submissionId:"ielts-12345678",studentName:"Learner",studentEmail:email,category:"IELTS diagnostic",prompt:"Question set",essay:"A complete IELTS response."}});
  assert.equal(r.status,200);assert.equal(r.body.recorded,true);assert.equal(r.body.backupStatus,"failed");assert.equal(db.submissions.get("ielts-12345678").response_text,"A complete IELTS response.");
 });
 test("enforces Task 1 and Task 2 minimum word counts on the server",async()=>{
