@@ -5,7 +5,7 @@ on:
     paths:
       - "functions/api/retry-google-sheets-backups.js"
       - "lexacademicenglish_multipage/functions/api/retry-google-sheets-backups.js"
-      - "migrations/0004_fex_backup_retry_state.sql"
+      - "migrations/0005_fex_backup_retry_state.sql"
       - "apps-script/Code.gs"
       - "scripts/test-google-sheets-backup-retry.mjs"
       - "scripts/test-google-sheets-backup-retry-runtime.mjs"
