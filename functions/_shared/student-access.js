@@ -1,9 +1,9 @@
 export class StudentAccessError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
-const encoder = new TextEncoder();
+const accessEncoder = new TextEncoder();
 const hex = bytes => Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
-async function hashToken(token) { return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(token)))); }
+async function hashToken(token) { return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", accessEncoder.encode(token)))); }
 export async function verifyStudentAccess(request, env, options = {}) {
   if (!env.FEX_DB) throw new StudentAccessError(503, "Student submission storage is not configured.");
   const token = String(request.headers.get("X-Student-Access-Token") || "").trim().toLowerCase();
