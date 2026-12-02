@@ -105,7 +105,7 @@ export async function onRequestPost({ request, env }) {
     const email = String(body.studentEmail || body.email || "").trim().toLowerCase();
     if (!name || name.length > 160)
       throw new SubmissionError(400, "Please provide your name before submitting.");
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
       throw new SubmissionError(400, "Please provide a valid email address for tutor feedback.");
     const identity = await env.FEX_DB.prepare(
       "SELECT l.learner_id,l.email FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id WHERE lower(l.email)=? AND e.course_id=? AND e.status='active' LIMIT 1"
