@@ -54,7 +54,7 @@
         <button class="btn" id="enrolBtn" type="submit">Add student</button>
       </form>
       <p class="enrol-status" id="enrolStatus" role="status" aria-live="polite">The selected course enrolment is checked or created. A private password-free learner link is then issued.</p>
-<p id="studentAccessLinkWrap" hidden style="margin-top:10px"><a id="studentAccessLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;overflow-wrap:anywhere">Open password-free learner link</a></p>
+<div id="studentAccessLinkWrap" hidden style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><a id="studentAccessLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;overflow-wrap:anywhere">Open password-free learner link</a><button class="btn secondary" id="copyStudentAccessLink" type="button">Copy learner link</button></div>
     </section>
     <section class="panel">
       <div class="panel-head"><div><h2 id="panelTitle">Learner directory</h2><p id="panelDescription">A summary derived from recorded learner activity.</p></div><span class="pill" id="recordCount">0 records</span></div>
@@ -262,6 +262,7 @@
       }catch(error){status.className='enrol-status error';status.textContent=error.message||'The learner could not be enrolled.';}
       finally{submit.disabled=false;submit.textContent='Add student';}
     });
+    el('copyStudentAccessLink').addEventListener('click',async()=>{const link=el('studentAccessLink');if(!link.href||link.href==='#')return;try{await navigator.clipboard.writeText(link.href);el('copyStudentAccessLink').textContent='Copied';}catch{const field=document.createElement('textarea');field.value=link.href;document.body.appendChild(field);field.select();try{document.execCommand('copy');el('copyStudentAccessLink').textContent='Copied';}catch{el('copyStudentAccessLink').textContent='Copy unavailable';}field.remove();}});
     document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>setView(tab.dataset.view)));
     el('searchInput').addEventListener('input',render);el('refreshBtn').addEventListener('click',loadDashboard);
     el('closeDrawerBtn').addEventListener('click',()=>{el('drawerBackdrop').classList.remove('open');el('drawerBackdrop').setAttribute('aria-hidden','true');});

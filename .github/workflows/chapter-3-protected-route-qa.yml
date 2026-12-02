@@ -5,6 +5,8 @@ on:
     paths:
       - "functions/api/chapter-3-submit.js"
       - "functions/students/api/chapter-3-submit.js"
+      - "functions/_shared/student-access.js"
+      - "migrations/0004_student_access_tokens.sql"
       - "functions/_shared/retail-chapter-3-scoring.js"
       - "lexacademicenglish_multipage/students/retail/chapter-3.html"
       - "scripts/test-chapter-3-protected-route.mjs"

@@ -6,4 +6,5 @@ CREATE TABLE IF NOT EXISTS student_access_tokens (
   revoked_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE INDEX IF NOT EXISTS idx_student_access_tokens_learner ON student_access_tokens(learner_id, revoked_at, expires_at);
+CREATE INDEX IF NOT EXISTS idx_student_access_tokens_learner
+  ON student_access_tokens(learner_id, revoked_at, expires_at);
