@@ -39,7 +39,7 @@
       <article class="kpi"><div class="kpi-label">Enrolled learners</div><div class="kpi-value" id="kpiStudents">—</div><div class="kpi-note">Active course accounts</div></article>
       <article class="kpi"><div class="kpi-label">Total submissions</div><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-note">Writing and portal activity</div></article>
       <article class="kpi"><div class="kpi-label">Writing submissions</div><div class="kpi-value" id="kpiWriting">—</div><div class="kpi-note">Scripts submitted for review</div></article>
-      <article class="kpi"><div class="kpi-label">Portal assessments</div><div class="kpi-value" id="kpiAssessments">—</div><div class="kpi-note">Practice and diagnostic logs</div></article>
+      <article class="kpi"><div class="kpi-label">Assessments &amp; exercises</div><div class="kpi-value" id="kpiAssessments">—</div><div class="kpi-note">Assessment and exercise records</div></article>
     </section>
     <section class="enrol-panel" aria-labelledby="enrolTitle">
       <div class="enrol-head"><div><h2 id="enrolTitle">Enrol a learner</h2><p>Add a learner to a course and issue a private, password-free access link.</p></div></div>
@@ -63,7 +63,7 @@
         <button class="tab" data-view="submissions" type="button" role="tab" aria-selected="false">Submissions</button>
         <button class="tab" data-view="progress" type="button" role="tab" aria-selected="false">Learning progress</button>
       </div><input class="search" id="searchInput" type="search" placeholder="Search learners, email or task…" aria-label="Search dashboard" /></div>
-      <div class="table-wrap" id="learnerView"><table><thead><tr><th>Learner</th><th>Recorded activity</th><th>Writing</th><th>Assessments</th><th>Last active</th><th></th></tr></thead><tbody id="learnerBody"><tr><td colspan="6" class="empty">Loading learner activity…</td></tr></tbody></table></div>
+      <div class="table-wrap" id="learnerView"><table><thead><tr><th>Learner</th><th>Recorded activity</th><th>Writing</th><th>Assessments &amp; exercises</th><th>Last active</th><th></th></tr></thead><tbody id="learnerBody"><tr><td colspan="6" class="empty">Loading learner activity…</td></tr></tbody></table></div>
       <div class="table-wrap" id="submissionView" hidden><table><thead><tr><th>Date</th><th>Learner</th><th>Type</th><th>Task / category</th><th>Result / metric</th><th></th></tr></thead><tbody id="submissionBody"><tr><td colspan="6" class="empty">Loading submissions…</td></tr></tbody></table></div>
       <div class="table-wrap" id="progressView" hidden><table><thead><tr><th>Learner</th><th>Modules complete</th><th>Quiz accuracy</th><th>Vocabulary reviews</th><th>Latest assessment</th><th></th></tr></thead><tbody id="progressBody"><tr><td colspan="6" class="empty">Loading learner progress…</td></tr></tbody></table></div>
     </section>
@@ -100,7 +100,20 @@
           metric:[item['Raw Score'],item['Band Estimate'],item['Time Taken'],'Sheets backup: '+(item['Backup Status']||'legacy')].filter(Boolean).join(' · ')||'Recorded',
           content:sections.join('\n\n—\n\n')||'No additional assessment details were recorded.',prompt:text(item['Category']||item['Diagnostic Focus'],'Portal assessment'),backupStatus:item['Backup Status']||'pending',backupError:item['Backup Error']||''};
       });
-      return [...writing,...assessments].sort((a,b)=>(new Date(b.timestamp).getTime()||0)-(new Date(a.timestamp).getTime()||0));
+      const knownIds=new Set([...writing,...assessments].map(item=>item.id).filter(Boolean));
+      const other=(Array.isArray(data.allSubmissions)?data.allSubmissions:[])
+        .filter(item=>item.submissionId&&!knownIds.has(item.submissionId))
+        .filter(item=>!['writing','ielts','assessment'].includes(String(item.submissionType||'').toLowerCase()))
+        .map(item=>{
+          let metadata={};try{metadata=typeof item.metadata==='string'?JSON.parse(item.metadata||'{}'):(item.metadata||{});}catch{metadata={};}
+          const type=text(item.submissionType,'exercise').replace(/[-_]+/g,' ');
+          const response=String(item.responseText||'').trim();
+          const details=[response,metadata&&Object.keys(metadata).length?'Additional details:\\n'+JSON.stringify(metadata,null,2):''].filter(Boolean).join('\\n\\n');
+          return {stream:'submission',timestamp:item.submittedAt||'',id:item.submissionId,name:text(metadata.submittedName||metadata.studentName,item.email||'Learner'),email:item.email||'',
+            title:text(item.title,type),task:type,metric:[item.score!==null&&item.score!==undefined?'Score: '+item.score:'',item.resultLabel||'',item.wordCount?item.wordCount+' words':'',item.timeSpent||'', 'Sheets backup: '+(item.backupStatus||'pending')].filter(Boolean).join(' · ')||'Submitted',
+            content:details||'Submission received; no text response was attached.',prompt:text(item.prompt,'No prompt recorded.'),backupStatus:item.backupStatus||'pending',backupError:item.backupError||''};
+        });
+      return [...writing,...assessments,...other].sort((a,b)=>(new Date(b.timestamp).getTime()||0)-(new Date(a.timestamp).getTime()||0));
     }
     function groupLearners(records){
       const groups=new Map();
@@ -133,8 +146,8 @@
       el('drawerEyebrow').textContent=learner?'Learner activity':'Submission record';
       el('drawerTitle').textContent=learner?learner.name:record.name;
       el('drawerMeta').textContent=learner?[learner.email,learner.records.length+' recorded activities','Last active '+dateLabel(learner.lastActive)].filter(Boolean).join(' · '):[record.email,dateLabel(record.timestamp),record.metric,record.backupError].filter(Boolean).join(' · ');
-      el('drawerPrompt').textContent=learner?'Activity summary: '+learner.writing+' writing submissions and '+learner.assessments+' portal assessments.':record.title+'\n'+record.metric;
-      el('drawerContent').textContent=learner?learner.records.map(r=>dateLabel(r.timestamp)+' · '+(r.stream==='writing'?'Writing':'Assessment')+' · '+r.title+'\n'+r.metric).join('\n\n'):record.content;
+      el('drawerPrompt').textContent=learner?'Activity summary: '+learner.writing+' writing submissions and '+learner.assessments+' assessments and exercises.':record.title+'\n'+record.metric;
+      el('drawerContent').textContent=learner?learner.records.map(r=>dateLabel(r.timestamp)+' · '+(r.stream==='writing'?'Writing':r.stream==='submission'?'Exercise':'Assessment')+' · '+r.title+'\n'+r.metric).join('\n\n'):record.content;
       el('feedbackComposer').hidden=true;
       el('drawerBackdrop').classList.add('open');el('drawerBackdrop').setAttribute('aria-hidden','false');el('closeDrawerBtn').focus();
     }
@@ -169,11 +182,11 @@
           cell(row,String(learner.records.length));cell(row,String(learner.writing));cell(row,String(learner.assessments));cell(row,dateLabel(learner.lastActive));
           const action=document.createElement('td');action.appendChild(button('View activity',()=>openDrawer(null,learner)));row.appendChild(action);body.appendChild(row);});
       }else if(state.view==='submissions'){
-        el('panelTitle').textContent='Submission activity';el('panelDescription').textContent='Inspect writing scripts and portal assessment records.';
+        el('panelTitle').textContent='Submission activity';el('panelDescription').textContent='Inspect writing scripts, assessments and submitted work from all learning sections.';
         const body=el('submissionBody');body.replaceChildren();
         if(!records.length){emptyRow(body,6,state.records.length?'No submissions match this search.':'No submissions have been recorded yet.');return;}
         records.forEach(record=>{const row=document.createElement('tr');cell(row,dateLabel(record.timestamp));const td=cell(row,record.name,'primary');const sub=document.createElement('span');sub.className='secondary-text';sub.textContent=record.email||'Email not provided';td.appendChild(sub);
-          const type=cell(row,record.stream==='writing'?'Writing Lab':'Portal assessment');const pill=document.createElement('span');pill.className='pill '+(record.stream==='writing'?'':'green');pill.textContent=record.stream==='writing'?'Writing':'Assessment';type.appendChild(document.createElement('br'));type.appendChild(pill);
+          const type=cell(row,record.stream==='writing'?'Writing Lab':record.stream==='submission'?'Student exercise':'Portal assessment');const pill=document.createElement('span');pill.className='pill '+(record.stream==='writing'?'':'green');pill.textContent=record.stream==='writing'?'Writing':record.stream==='submission'?'Exercise':'Assessment';type.appendChild(document.createElement('br'));type.appendChild(pill);
           cell(row,record.title);cell(row,record.metric);const action=document.createElement('td');action.appendChild(button('Inspect',()=>openDrawer(record,null)));row.appendChild(action);body.appendChild(row);});
       }else{
         el('panelTitle').textContent='Individual learning progress';el('panelDescription').textContent='Progress is grouped by verified student account; no learner can view another learner’s record.';

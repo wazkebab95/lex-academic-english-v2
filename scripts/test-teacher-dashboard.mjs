@@ -41,3 +41,10 @@ test("failed refresh preserves the last successful sync state and records", () =
   assert.ok(page.includes("last successfully loaded records remain visible"));
   assert.ok(page.includes("Refresh failed · showing last successful data"));
 });
+
+test("dashboard includes non-writing, non-IELTS D1 submission types", () => {
+  assert.ok(page.includes("data.allSubmissions"));
+  assert.ok(page.includes("stream:'submission'"));
+  assert.ok(page.includes("Student exercise"));
+  assert.ok(page.includes("Sheets backup: "));
+});

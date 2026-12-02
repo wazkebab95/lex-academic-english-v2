@@ -296,8 +296,27 @@ export async function onRequestGet({ request, env }) {
         ieltsResults.push(...legacyData.ieltsResults.filter(item => !item["Submission ID"] || !ieltsIds.has(item["Submission ID"])));
       }
       return json(200, {
-        ok: true, instructor: identity.email, generatedAt, dataSource: legacyData ? "fex_d1_legacy" : "fex_d1",
+        ok: true, instructor: identity.email, generatedAt, dataSource: "fex_d1",
         ieltsResults, writingSubmissions,
+        allSubmissions: submissions.map(item => ({
+          submissionId: item.submission_id,
+          learnerId: item.learner_id,
+          email: item.email,
+          courseId: item.course_id,
+          submissionType: item.submission_type,
+          title: item.title,
+          prompt: item.prompt,
+          responseText: item.response_text,
+          score: item.score,
+          resultLabel: item.result_label,
+          wordCount: item.word_count,
+          timeSpent: item.time_spent,
+          metadata: item.metadata_json,
+          backupStatus: item.backup_status,
+          backupSyncedAt: item.backup_synced_at,
+          backupError: item.backup_error,
+          submittedAt: item.submitted_at
+        })),
         enrolledLearners: learnerRows.results || [],
         learnerProgress: progressRows.results || [],
         vocabularyReviews: reviewRows.results || [],
