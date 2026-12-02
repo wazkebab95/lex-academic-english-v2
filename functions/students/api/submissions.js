@@ -1,4 +1,3 @@
-import { verifyStudentAccess } from "../../_shared/student-access.js";
 const encoder = new TextEncoder();
 
 class SubmissionError extends Error {
@@ -99,10 +98,20 @@ export async function onRequestPost({ request, env }) {
     const type = String(body.type || "");
     if (!["writing", "ielts"].includes(type)) throw new SubmissionError(400, "The submission type is not supported.");
     const courseId = type === "writing" ? "fex-writing" : "ielts-academic";
-    const identity = await verifyStudentAccess(request, env, { courseId });
+    // Reviewed submissions use a simple name-and-email identity. This deliberately
+    // does not require a personal access token; email ownership is not verified.
+    // Private progress and course APIs continue to require the personal learner link.
     const name = String(body.studentName || body.name || "").trim();
+    const email = String(body.studentEmail || body.email || "").trim().toLowerCase();
     if (!name || name.length > 160)
       throw new SubmissionError(400, "Please provide your name before submitting.");
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)
+      throw new SubmissionError(400, "Please provide a valid email address for tutor feedback.");
+    const identity = await env.FEX_DB.prepare(
+      "SELECT l.learner_id,l.email FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id WHERE lower(l.email)=? AND e.course_id=? AND e.status='active' LIMIT 1"
+    ).bind(email, courseId).first();
+    if (!identity)
+      throw new SubmissionError(403, "This email is not enrolled on this course yet. Please contact your tutor.");
     const title = String(type === "writing" ? body.taskType || "Writing" : body.category || body.module || "IELTS assessment").trim();
     const prompt = String(body.promptTitle || body.prompt || body.category || title).trim();
     const responseText = String(type === "writing" ? body.essayText || "" : body.essay || body.detailsPlain || body.response || "").trim();
