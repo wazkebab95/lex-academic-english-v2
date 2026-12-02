@@ -39,7 +39,7 @@
       <article class="kpi"><div class="kpi-label">Enrolled learners</div><div class="kpi-value" id="kpiStudents">—</div><div class="kpi-note">Active course accounts</div></article>
       <article class="kpi"><div class="kpi-label">Total submissions</div><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-note">Writing and portal activity</div></article>
       <article class="kpi"><div class="kpi-label">Writing submissions</div><div class="kpi-value" id="kpiWriting">—</div><div class="kpi-note">Scripts submitted for review</div></article>
-      <article class="kpi"><div class="kpi-label">Portal assessments</div><div class="kpi-value" id="kpiAssessments">—</div><div class="kpi-note">Practice and diagnostic logs</div></article>
+      <article class="kpi"><div class="kpi-label">Assessments &amp; exercises</div><div class="kpi-value" id="kpiAssessments">—</div><div class="kpi-note">Assessment and exercise records</div></article>
     </section>
     <section class="enrol-panel" aria-labelledby="enrolTitle">
       <div class="enrol-head"><div><h2 id="enrolTitle">Enrol a learner</h2><p>Add a learner to a course and issue a private, password-free access link.</p></div></div>
@@ -63,7 +63,7 @@
         <button class="tab" data-view="submissions" type="button" role="tab" aria-selected="false">Submissions</button>
         <button class="tab" data-view="progress" type="button" role="tab" aria-selected="false">Learning progress</button>
       </div><input class="search" id="searchInput" type="search" placeholder="Search learners, email or task…" aria-label="Search dashboard" /></div>
-      <div class="table-wrap" id="learnerView"><table><thead><tr><th>Learner</th><th>Recorded activity</th><th>Writing</th><th>Assessments</th><th>Last active</th><th></th></tr></thead><tbody id="learnerBody"><tr><td colspan="6" class="empty">Loading learner activity…</td></tr></tbody></table></div>
+      <div class="table-wrap" id="learnerView"><table><thead><tr><th>Learner</th><th>Recorded activity</th><th>Writing</th><th>Assessments &amp; exercises</th><th>Last active</th><th></th></tr></thead><tbody id="learnerBody"><tr><td colspan="6" class="empty">Loading learner activity…</td></tr></tbody></table></div>
       <div class="table-wrap" id="submissionView" hidden><table><thead><tr><th>Date</th><th>Learner</th><th>Type</th><th>Task / category</th><th>Result / metric</th><th></th></tr></thead><tbody id="submissionBody"><tr><td colspan="6" class="empty">Loading submissions…</td></tr></tbody></table></div>
       <div class="table-wrap" id="progressView" hidden><table><thead><tr><th>Learner</th><th>Modules complete</th><th>Quiz accuracy</th><th>Vocabulary reviews</th><th>Latest assessment</th><th></th></tr></thead><tbody id="progressBody"><tr><td colspan="6" class="empty">Loading learner progress…</td></tr></tbody></table></div>
     </section>
@@ -146,7 +146,7 @@
       el('drawerEyebrow').textContent=learner?'Learner activity':'Submission record';
       el('drawerTitle').textContent=learner?learner.name:record.name;
       el('drawerMeta').textContent=learner?[learner.email,learner.records.length+' recorded activities','Last active '+dateLabel(learner.lastActive)].filter(Boolean).join(' · '):[record.email,dateLabel(record.timestamp),record.metric,record.backupError].filter(Boolean).join(' · ');
-      el('drawerPrompt').textContent=learner?'Activity summary: '+learner.writing+' writing submissions and '+learner.assessments+' portal assessments.':record.title+'\n'+record.metric;
+      el('drawerPrompt').textContent=learner?'Activity summary: '+learner.writing+' writing submissions and '+learner.assessments+' assessments and exercises.':record.title+'\n'+record.metric;
       el('drawerContent').textContent=learner?learner.records.map(r=>dateLabel(r.timestamp)+' · '+(r.stream==='writing'?'Writing':r.stream==='submission'?'Exercise':'Assessment')+' · '+r.title+'\n'+r.metric).join('\n\n'):record.content;
       el('feedbackComposer').hidden=true;
       el('drawerBackdrop').classList.add('open');el('drawerBackdrop').setAttribute('aria-hidden','false');el('closeDrawerBtn').focus();
