@@ -10,12 +10,12 @@ const {onRequestPost}=await import("data:text/javascript;base64,"+Buffer.from(ap
 const email="learner@example.test",access="a".repeat(64),otherAccess="b".repeat(64);
 const hash=value=>createHash("sha256").update(value).digest("hex");
 const words=count=>Array.from({length:count},(_,i)=>"word"+(i+1)).join(" ");
-function writingPayload(overrides={}){return {type:"writing",submissionId:"submission-1234",studentName:"Learner",taskType:"Task 2",promptTitle:"A writing prompt",essayText:words(250),timeSpent:"12m 4s",...overrides};}
+function writingPayload(overrides={}){return {type:"writing",submissionId:"submission-1234",studentName:"Learner",studentEmail:email,taskType:"Task 2",promptTitle:"A writing prompt",essayText:words(250),timeSpent:"12m 4s",...overrides};}
 function fakeDb(){
  const submissions=new Map(),calls=[];
  const db={submissions,calls,prepare(sql){const s={values:[],bind(...values){this.values=values;return this;},
  async run(){calls.push({sql,values:this.values});const v=this.values;if(sql.includes("INSERT OR IGNORE INTO student_submissions")){const id=v[0],exists=submissions.has(id);if(!exists)submissions.set(id,{submission_id:id,learner_id:v[1],submission_type:v[3],title:v[4],prompt:v[5],response_text:v[6],score:v[7],result_label:v[8],word_count:v[9],time_spent:v[10],metadata_json:v[11],backup_status:"pending"});return {meta:{changes:exists?0:1}};}if(sql.includes("UPDATE student_submissions SET backup_status")){const row=submissions.get(v[3]);if(row){row.backup_status=v[0];row.backup_synced_at=v[1];row.backup_error=v[2];}}return {meta:{changes:1}};},
- async first(){calls.push({sql,values:this.values});if(sql.includes("FROM student_access_tokens")){if(this.values[0]===hash(otherAccess))return {learner_id:"learner-2",email:"other@example.test",course_id:"*"};if(this.values[0]===hash(access))return {learner_id:"learner-1",email,course_id:"*"};}if(sql.includes("FROM student_submissions WHERE submission_id"))return submissions.get(this.values[0])||null;return null;}};return s;}};
+ async first(){calls.push({sql,values:this.values});if(sql.includes("FROM learners l JOIN course_enrolments")){if(this.values[0]===email)return {learner_id:"learner-1",email};if(this.values[0]==="other@example.test")return {learner_id:"learner-2",email:"other@example.test"};}if(sql.includes("FROM student_submissions WHERE submission_id"))return submissions.get(this.values[0])||null;return null;}};return s;}};
  return db;
 }
 async function invoke({token=access,db=fakeDb(),payload=writingPayload(),origin="https://lexacademicenglish.co.uk",settings={},sheetStatus=200,sheetCalls=[]}={}){
@@ -23,8 +23,9 @@ async function invoke({token=access,db=fakeDb(),payload=writingPayload(),origin=
  globalThis.fetch=async(url,options={})=>{if(String(url)==="https://script.google.test/exec"){sheetCalls.push(JSON.parse(options.body));return new Response("OK",{status:sheetStatus});}if(String(url)==="https://api.resend.com/emails")return new Response(JSON.stringify({id:"test"}),{status:200});throw new Error("Unexpected fetch "+url);};
  try{const headers={"Content-Type":"application/json"};if(token)headers["X-Student-Access-Token"]=token;if(origin)headers.Origin=origin;const request=new Request("https://lexacademicenglish.co.uk/students/api/submissions",{method:"POST",headers,body:JSON.stringify(payload)});const response=await onRequestPost({request,env:{FEX_DB:db,...settings}});return {status:response.status,body:await response.json(),db};}finally{globalThis.fetch=original;}
 }
-test("requires a personal learner link",async()=>{const r=await invoke({token:null});assert.equal(r.status,401);});
-test("stores writing under the learner identity established by the token",async()=>{
+test("accepts an enrolled learner using name and email without a personal access link",async()=>{const r=await invoke({token:null});assert.equal(r.status,200);assert.equal(r.body.recorded,true);});
+test("requires an active enrolment matching the submitted email",async()=>{const r=await invoke({token:null,payload:writingPayload({studentEmail:"unknown@example.test"})});assert.equal(r.status,403);assert.match(r.body.error,/not enrolled/);});
+test("stores writing under the active enrolment matched by email",async()=>{
  const db=fakeDb(),sheetCalls=[];const r=await invoke({db,sheetCalls,settings:{GOOGLE_SHEET_WEBHOOK_URL:"https://script.google.test/exec",RESEND_API_KEY:"test",INSTRUCTOR_EMAIL:"tutor@example.test"}});
  assert.equal(r.status,200);assert.equal(r.body.recorded,true);assert.equal(r.body.backupStatus,"synced");
  const saved=db.submissions.get("submission-1234");assert.ok(saved);assert.equal(saved.learner_id,"learner-1");assert.equal(saved.response_text,words(250));assert.equal(sheetCalls[0].submissionId,"submission-1234");
@@ -32,7 +33,7 @@ test("stores writing under the learner identity established by the token",async(
 test("uses a D1 submission reference idempotently and rejects cross-learner reuse",async()=>{
  const db=fakeDb(),payload=writingPayload();
  assert.equal((await invoke({db,payload})).status,200);assert.equal((await invoke({db,payload})).status,200);
- const r=await invoke({db,token:otherAccess,payload:writingPayload({studentEmail:"other@example.test"})});assert.equal(r.status,409);
+ const r=await invoke({db,token:null,payload:writingPayload({studentEmail:"other@example.test"})});assert.equal(r.status,409);
 });
 test("requires D1 and rejects cross-origin submissions",async()=>{
  const missing=await invoke({db:null});assert.equal(missing.status,503);
