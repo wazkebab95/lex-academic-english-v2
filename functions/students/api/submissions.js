@@ -107,11 +107,25 @@ export async function onRequestPost({ request, env }) {
       throw new SubmissionError(400, "Please provide your name before submitting.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
       throw new SubmissionError(400, "Please provide a valid email address for tutor feedback.");
-    const identity = await env.FEX_DB.prepare(
-      "SELECT l.learner_id AS learnerId,l.email AS email FROM learners l JOIN course_enrolments e ON e.learner_id=l.learner_id WHERE lower(l.email)=? AND e.course_id=? AND e.status='active' LIMIT 1"
-    ).bind(email, courseId).first();
-    if (!identity)
-      throw new SubmissionError(403, "This email is not enrolled on this course yet. Please contact your tutor.");
+    // Name-and-email submission automatically creates the learner and activates
+    // the relevant reviewed-submission course. This does not issue a private
+    // student access token or grant access to protected progress/course APIs.
+    let learner = await env.FEX_DB.prepare(
+      "SELECT learner_id AS learnerId,email FROM learners WHERE lower(email)=? LIMIT 1"
+    ).bind(email).first();
+    if (!learner) {
+      await env.FEX_DB.prepare(
+        "INSERT INTO learners (learner_id,email) VALUES (?,?) ON CONFLICT(email) DO NOTHING"
+      ).bind(crypto.randomUUID(), email).run();
+      learner = await env.FEX_DB.prepare(
+        "SELECT learner_id AS learnerId,email FROM learners WHERE lower(email)=? LIMIT 1"
+      ).bind(email).first();
+    }
+    if (!learner) throw new SubmissionError(500, "Your learner record could not be created. Please try again.");
+    await env.FEX_DB.prepare(
+      "INSERT INTO course_enrolments (learner_id,course_id,status) VALUES (?,?,'active') ON CONFLICT(learner_id,course_id) DO UPDATE SET status='active'"
+    ).bind(learner.learnerId, courseId).run();
+    const identity = learner;
     const title = String(type === "writing" ? body.taskType || "Writing" : body.category || body.module || "IELTS assessment").trim();
     const prompt = String(body.promptTitle || body.prompt || body.category || title).trim();
     const responseText = String(type === "writing" ? body.essayText || "" : body.essay || body.detailsPlain || body.response || "").trim();
