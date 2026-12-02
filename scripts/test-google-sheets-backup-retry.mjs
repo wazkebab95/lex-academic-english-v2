@@ -1,7 +1,7 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
 const api=readFileSync("functions/api/retry-google-sheets-backups.js","utf8");
 const mirror=readFileSync("lexacademicenglish_multipage/functions/api/retry-google-sheets-backups.js","utf8");
-const sql=readFileSync("migrations/0004_fex_backup_retry_state.sql","utf8");
+const sql=readFileSync("migrations/0005_fex_backup_retry_state.sql","utf8");
 const gs=readFileSync("apps-script/Code.gs","utf8");
 const workflow=readFileSync(".github/workflows/fex-google-sheets-backup-retry.yml","utf8");
 test("retry endpoint mirror matches and is bearer protected",()=>{assert.equal(api,mirror);assert.match(api,/Authorization/);assert.match(api,/FEX_BACKUP_RETRY_SECRET/);});
