@@ -42,12 +42,19 @@
       <article class="kpi"><div class="kpi-label">Portal assessments</div><div class="kpi-value" id="kpiAssessments">—</div><div class="kpi-note">Practice and diagnostic logs</div></article>
     </section>
     <section class="enrol-panel" aria-labelledby="enrolTitle">
-      <div class="enrol-head"><div><h2 id="enrolTitle">Enrol a learner</h2><p>Add an email address to the Retail Business English course.</p></div></div>
+      <div class="enrol-head"><div><h2 id="enrolTitle">Enrol a learner</h2><p>Add a learner to a course and issue a private, password-free access link.</p></div></div>
       <form class="enrol-form" id="enrolForm">
         <input id="enrolEmail" type="email" autocomplete="email" placeholder="student@example.com" aria-label="Learner email address" required maxlength="320" />
+        <select id="enrolCourse" aria-label="Course to enrol the learner in" required>
+          <option value="retail-business-english">Retail Business English</option>
+          <option value="ielts-academic">IELTS Academic</option>
+          <option value="fex-writing">Academic Writing</option>
+          <option value="engineering-english">Electrical &amp; Electronics Engineering</option>
+        </select>
         <button class="btn" id="enrolBtn" type="submit">Add student</button>
       </form>
-      <p class="enrol-status" id="enrolStatus" role="status" aria-live="polite">New learners are added to the course immediately. Student sign-in access is managed separately in Cloudflare Access.</p>
+      <p class="enrol-status" id="enrolStatus" role="status" aria-live="polite">The selected course enrolment is checked or created. A private password-free learner link is then issued.</p>
+<div id="studentAccessLinkWrap" hidden style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><a id="studentAccessLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;overflow-wrap:anywhere">Open password-free learner link</a><button class="btn secondary" id="copyStudentAccessLink" type="button">Copy learner link</button></div>
     </section>
     <section class="panel">
       <div class="panel-head"><div><h2 id="panelTitle">Learner directory</h2><p id="panelDescription">A summary derived from recorded learner activity.</p></div><span class="pill" id="recordCount">0 records</span></div>
@@ -248,13 +255,14 @@
       if(!email)return;
       const submit=el('enrolBtn');const status=el('enrolStatus');submit.disabled=true;submit.textContent='Adding…';status.className='enrol-status';status.textContent='Checking the learner record…';
       try{
-        const response=await fetch('/api/teacher-enrolment',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({email})});
+        const response=await fetch('/api/teacher-enrolment',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({email,courseId:el("enrolCourse").value})});
         const result=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||'The learner could not be enrolled.');
-        status.className='enrol-status success';status.textContent=result.message||'Learner enrolled successfully.';el('enrolEmail').value='';await loadDashboard();
+        status.className='enrol-status success';status.textContent=result.message||'Learner enrolled successfully.';const linkWrap=el('studentAccessLinkWrap');const link=el('studentAccessLink');if(result.studentAccessUrl){link.href=result.studentAccessUrl;link.textContent='Open or copy the personal learner link for '+email;linkWrap.hidden=false;}else{linkWrap.hidden=true;}el('enrolEmail').value='';await loadDashboard();
       }catch(error){status.className='enrol-status error';status.textContent=error.message||'The learner could not be enrolled.';}
       finally{submit.disabled=false;submit.textContent='Add student';}
     });
+    el('copyStudentAccessLink').addEventListener('click',async()=>{const link=el('studentAccessLink');if(!link.href||link.href==='#')return;try{await navigator.clipboard.writeText(link.href);el('copyStudentAccessLink').textContent='Copied';}catch{const field=document.createElement('textarea');field.value=link.href;document.body.appendChild(field);field.select();try{document.execCommand('copy');el('copyStudentAccessLink').textContent='Copied';}catch{el('copyStudentAccessLink').textContent='Copy unavailable';}field.remove();}});
     document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>setView(tab.dataset.view)));
     el('searchInput').addEventListener('input',render);el('refreshBtn').addEventListener('click',loadDashboard);
     el('closeDrawerBtn').addEventListener('click',()=>{el('drawerBackdrop').classList.remove('open');el('drawerBackdrop').setAttribute('aria-hidden','true');});

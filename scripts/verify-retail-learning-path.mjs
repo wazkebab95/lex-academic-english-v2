@@ -57,8 +57,9 @@ check("inline scripts parse without execution", () => {
     new vm.Script(code, { filename: file });
   }
 });
-check("no external script or stylesheet dependencies", () => {
-  assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=/i);
+check("only the approved learner-token bootstrap is loaded", () => {
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
+  assert.deepEqual(scripts, ["/assets/student-access.js"]);
   assert.doesNotMatch(html, /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']https?:/i);
 });
 check("only the authenticated personal-progress API is contacted", () => {

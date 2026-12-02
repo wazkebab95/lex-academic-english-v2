@@ -8,6 +8,7 @@ on:
       - integration/retail-secure-submissions
       - feat/fex-d1-submission-records
       - feat/unified-retail-submissions-dashboard
+      - feat/passwordless-student-submission-access
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
       - "lexacademicenglish_multipage/students/retail/index.html"
@@ -26,9 +27,25 @@ on:
       - "lexacademicenglish_multipage/students/progress/index.html"
       - "scripts/test-student-progress.mjs"
       - "functions/students/api/submissions.js"
+      - "functions/_shared/student-access.js"
+      - "functions/students/api/homework.js"
+      - "functions/api/teacher-enrolment.js"
+      - "functions/api/submit-ielts.js"
+      - "functions/api/submit-writing.js"
+      - "functions/functions/api/submit-homework.js"
+      - "migrations/0004_student_access_tokens.sql"
+      - "lexacademicenglish_multipage/assets/student-access.js"
+      - "lexacademicenglish_multipage/students/resources/index.html"
       - "migrations/0002_fex_student_submissions.sql"
       - "migrations/0003_fex_google_sheets_backup.sql"
       - "scripts/test-student-submissions.mjs"
+      - "functions/_shared/student-access.js"
+      - "functions/students/api/homework.js"
+      - "functions/api/teacher-enrolment.js"
+      - "migrations/0004_student_access_tokens.sql"
+      - "scripts/test-passwordless-student-access.mjs"
+      - "lexacademicenglish_multipage/assets/student-access.js"
+      - "lexacademicenglish_multipage/teacher/index.html"
       - "lexacademicenglish_multipage/students/writing/index.html"
       - "lexacademicenglish_multipage/students/ielts/index.html"
       - "lexacademicenglish_multipage/students/ielts/assets/ielts-engine.js"
@@ -89,3 +106,5 @@ jobs:
         run: node --test scripts/test-teacher-progress.mjs
       - name: Test direct student submission storage
         run: node --test scripts/test-student-submissions.mjs
+      - name: Test password-free learner access across student forms
+        run: node --test scripts/test-passwordless-student-access.mjs

@@ -1,3 +1,4 @@
+import { verifyStudentAccess } from "../../_shared/student-access.js";
 const encoder = new TextEncoder();
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_RESPONSE_CHARS = 10000;
@@ -19,129 +20,6 @@ function json(status, payload) {
       "X-Content-Type-Options": "nosniff"
     }
   });
-}
-
-function decodeBase64Url(value) {
-  const normalised = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = normalised + "=".repeat((4 - normalised.length % 4) % 4);
-  const binary = atob(padded);
-  return Uint8Array.from(binary, character => character.charCodeAt(0));
-}
-
-function decodeJsonSegment(value) {
-  return JSON.parse(new TextDecoder().decode(decodeBase64Url(value)));
-}
-
-function normaliseTeamOrigin(value) {
-  const input = String(value || "").trim();
-  if (!input) throw new HttpError(503, "Retail authentication is not configured.");
-  let url;
-  try {
-    url = new URL(/^https:\/\//i.test(input) ? input : "https://" + input);
-  } catch {
-    throw new HttpError(503, "Retail authentication is not configured.");
-  }
-  if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash || url.username || url.password) {
-    throw new HttpError(503, "Retail authentication is not configured.");
-  }
-  return url.origin;
-}
-
-async function verifyAccessIdentity(request, env) {
-  const teamOrigin = normaliseTeamOrigin(env.CF_ACCESS_TEAM_DOMAIN);
-  const audience = String(env.RETAIL_ACCESS_AUD || "").trim();
-  const allowedEmails = String(env.RETAIL_ALLOWED_EMAILS || "")
-    .split(",")
-    .map(value => value.trim().toLowerCase())
-    .filter(Boolean);
-
-  if (!audience || allowedEmails.length === 0) {
-    throw new HttpError(503, "Retail authentication is not configured.");
-  }
-
-  const token = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (!token) throw new HttpError(401, "An authorised student sign-in is required.");
-
-  const parts = token.split(".");
-  if (parts.length !== 3) throw new HttpError(401, "The student sign-in could not be verified.");
-
-  let header;
-  let claims;
-  try {
-    header = decodeJsonSegment(parts[0]);
-    claims = decodeJsonSegment(parts[1]);
-  } catch {
-    throw new HttpError(401, "The student sign-in could not be verified.");
-  }
-
-  if (header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) {
-    throw new HttpError(401, "The student sign-in could not be verified.");
-  }
-
-  let jwksResponse;
-  try {
-    jwksResponse = await fetch(teamOrigin + "/cdn-cgi/access/certs", {
-      headers: { Accept: "application/json" }
-    });
-  } catch {
-    throw new HttpError(503, "Student sign-in verification is temporarily unavailable.");
-  }
-  if (!jwksResponse.ok) {
-    throw new HttpError(503, "Student sign-in verification is temporarily unavailable.");
-  }
-
-  let jwks;
-  try {
-    jwks = await jwksResponse.json();
-  } catch {
-    throw new HttpError(503, "Student sign-in verification is temporarily unavailable.");
-  }
-
-  const jwk = Array.isArray(jwks.keys)
-    ? jwks.keys.find(key => key.kid === header.kid && key.kty === "RSA")
-    : null;
-  if (!jwk || (jwk.use && jwk.use !== "sig") || (jwk.alg && jwk.alg !== "RS256")) {
-    throw new HttpError(401, "The student sign-in could not be verified.");
-  }
-
-  let validSignature = false;
-  try {
-    const publicKey = await globalThis.crypto.subtle.importKey(
-      "jwk",
-      jwk,
-      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
-    validSignature = await globalThis.crypto.subtle.verify(
-      { name: "RSASSA-PKCS1-v1_5" },
-      publicKey,
-      decodeBase64Url(parts[2]),
-      encoder.encode(parts[0] + "." + parts[1])
-    );
-  } catch {
-    throw new HttpError(401, "The student sign-in could not be verified.");
-  }
-  if (!validSignature) throw new HttpError(401, "The student sign-in could not be verified.");
-
-  const now = Math.floor(Date.now() / 1000);
-  const tokenAudiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (
-    claims.iss !== teamOrigin ||
-    !tokenAudiences.includes(audience) ||
-    !Number.isFinite(claims.exp) ||
-    claims.exp <= now ||
-    (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) ||
-    (claims.iat !== undefined && (!Number.isFinite(claims.iat) || claims.iat > now + 60))
-  ) {
-    throw new HttpError(401, "The student sign-in could not be verified.");
-  }
-
-  const email = typeof claims.email === "string" ? claims.email.trim().toLowerCase() : "";
-  if (!EMAIL_PATTERN.test(email)) throw new HttpError(401, "The student sign-in has no valid email identity.");
-  if (!allowedEmails.includes(email)) throw new HttpError(403, "This account is not authorised for the Retail pilot.");
-
-  return { email };
 }
 
 function escapeHtml(value) {
@@ -182,7 +60,7 @@ export async function onRequestPost({ request, env }) {
       throw new HttpError(400, "The submission format is invalid.");
     }
 
-    const identity = await verifyAccessIdentity(request, env);
+    const identity = await verifyStudentAccess(request, env, { courseId: "retail-business-english" });
 
     if (payload.consentToSubmit !== true) {
       throw new HttpError(400, "Confirm that you agree to send the assessment score to your tutor.");
@@ -208,19 +86,24 @@ export async function onRequestPost({ request, env }) {
       throw new HttpError(400, "The written response is empty or too long.");
     }
 
+    const percentage = Math.round((correct / total) * 100);
+    const scoreLabel = correct + " / " + total + " (" + percentage + "%)";
+    if (!env.FEX_DB) throw new HttpError(503, "Submission storage is not configured.");
+    const submissionId = crypto.randomUUID();
+    const responseText = includeWrittenResponse ? writtenResponse : JSON.stringify({ role, missedTopics, score: scoreLabel });
+    const wordCount = responseText.split(/\s+/).filter(Boolean).length;
+    await env.FEX_DB.prepare("INSERT INTO student_submissions (submission_id,learner_id,course_id,submission_type,title,prompt,response_text,score,result_label,word_count,time_spent,metadata_json) VALUES (?,?,?,'assessment',?,?,?,?,?,?,?,?)")
+      .bind(submissionId, identity.learnerId, "retail-business-english", "Retail foundation assessment", "Retail diagnostic assessment", responseText, scoreLabel, percentage + "%", wordCount, "Untimed", JSON.stringify({ role, missedTopics, writtenResponseIncluded: includeWrittenResponse })).run();
+
     const instructorEmail = String(env.INSTRUCTOR_EMAIL || "").trim();
     const resendKey = String(env.RESEND_API_KEY || "").trim();
-    if (!EMAIL_PATTERN.test(instructorEmail) || !resendKey) {
-      throw new HttpError(503, "The assessment delivery service is not configured.");
-    }
+    let instructorNotified = false;
 
     const timestamp = new Date().toLocaleString("en-GB", {
       timeZone: "Europe/Istanbul",
       dateStyle: "medium",
       timeStyle: "short"
     });
-    const percentage = Math.round((correct / total) * 100);
-    const scoreLabel = correct + " / " + total + " (" + percentage + "%)";
     const safeWrittenResponse = includeWrittenResponse
       ? '<h2>Written response (student opted in)</h2><pre style="white-space:pre-wrap;font:14px/1.6 sans-serif;background:#f6f8fa;padding:16px;border:1px solid #dce3e9;">' + escapeHtml(writtenResponse) + "</pre>"
       : "<p>The student did not opt in to sharing the written response.</p>";
@@ -237,6 +120,7 @@ export async function onRequestPost({ request, env }) {
       "</div>"
     ].join("");
 
+    if (EMAIL_PATTERN.test(instructorEmail) && resendKey) {
     let delivery;
     try {
       delivery = await fetch("https://api.resend.com/emails", {
@@ -253,19 +137,21 @@ export async function onRequestPost({ request, env }) {
         })
       });
     } catch {
-      throw new HttpError(502, "The assessment could not be delivered. Please try again later.");
+      delivery = null;
     }
-    if (!delivery.ok) {
-      throw new HttpError(502, "The assessment could not be delivered. Please try again later.");
+    instructorNotified = Boolean(delivery && delivery.ok);
     }
 
     return json(200, {
       success: true,
-      message: "Your assessment has been sent to your tutor.",
+      submissionId,
+      recorded: true,
+      instructorNotified,
+      message: "Your assessment has been saved for tutor review.",
       writtenResponseIncluded: includeWrittenResponse
     });
   } catch (error) {
-    if (error instanceof HttpError) return json(error.status, { success: false, error: error.message });
+    if (Number.isInteger(error?.status)) return json(error.status, { success: false, error: error.message });
     return json(500, { success: false, error: "The assessment could not be processed." });
   }
 }

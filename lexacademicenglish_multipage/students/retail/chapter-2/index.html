@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/assets/student-access.js"></script>
   <title>Chapter 02 · Business & Retail Vocabulary | Lex Practice Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -611,31 +612,22 @@
           submitHwBtn.textContent = "Sending...";
           submitHwStatus.textContent = "";
 
-          const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB1hsJnxhZTmzYhibMxQvQaB62UA6grtN8gwBxUTKN3q88AH-jkb6dmPOKowHDYYq1PQ/exec";
-
         try {
-          await fetch(APPS_SCRIPT_URL, {
+          const response = await fetch("/students/api/homework", {
             method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              type: "homework_submission",
-              studentName,
-              department: "Retail Business English",
-              chapter: "Chapter 02",
-              score,
-              answers: [writing[0] || "", writing[1] || "", writing[2] || ""]
-            })
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ department: "Retail Business English", chapter: "Chapter 02", score, answers: [writing[0] || "", writing[1] || "", writing[2] || ""] })
           });
-
-          submitHwBtn.textContent = "Submitted to Fawwaz \u2713";
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "The homework could not be saved.");
+          submitHwBtn.textContent = "Submitted to Fawwaz ✓";
           submitHwBtn.classList.remove("bg-[#1C1C1C]");
           submitHwBtn.classList.add("bg-emerald-700");
-          submitHwStatus.textContent = "Logged & emailed for lesson review.";
+          submitHwStatus.textContent = "Saved securely for tutor review. Reference: " + result.submissionId;
         } catch (err) {
           submitHwBtn.disabled = false;
           submitHwBtn.textContent = "Retry Submission";
-          submitHwStatus.textContent = "Network error — please try again.";
+          submitHwStatus.textContent = err && err.message ? err.message : "Network error — please try again.";
         }
   });
     }
