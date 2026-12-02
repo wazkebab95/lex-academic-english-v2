@@ -1,3 +1,8 @@
 name = "lex-academic-english-v2"
 pages_build_output_dir = "./lexacademicenglish_multipage"
 compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "FEX_DB"
+database_name = "fex-practice-db"
+database_id = "be492a1e-437b-48ec-9a53-ec566ac6fc2b"
