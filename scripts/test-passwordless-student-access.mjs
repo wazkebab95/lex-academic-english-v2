@@ -55,10 +55,14 @@ test("every student page loads the password-free access bridge",()=>{
  "lexacademicenglish_multipage/students/writing/index.html","lexacademicenglish_multipage/students/progress/index.html"];
  for(const path of pages)assert.match(readFileSync(path,"utf8"),/\/assets\/student-access\.js/,path);
 });
-test("all active submission APIs use the shared learner verifier and do not trust student-supplied identity",()=>{
- for(const path of ["functions/students/api/progress.js","functions/students/api/submissions.js","functions/students/api/homework.js","functions/students/retail/submit.js","functions/students/api/chapter-3-submit.js"]){
+test("private learning and specialist assessment routes remain access-protected while reviewed IELTS writing uses name and email",()=>{
+ for(const path of ["functions/students/api/progress.js","functions/students/api/homework.js","functions/students/retail/submit.js","functions/students/api/chapter-3-submit.js"]){
   const source=readFileSync(path,"utf8");assert.match(source,/verifyStudentAccess/,path);assert.doesNotMatch(source,/Cf-Access-Jwt-Assertion/,path);
  }
+ const reviewed=readFileSync("functions/students/api/submissions.js","utf8");
+ assert.doesNotMatch(reviewed,/verifyStudentAccess/);
+ assert.match(reviewed,/body\.studentEmail/);
+ assert.match(reviewed,/e\.status='active'/);
  assert.match(readFileSync("functions/api/chapter-3-submit.js","utf8"),/students\/api\/chapter-3-submit/);
 });
 test("legacy unprotected homework route is retired",()=>{
