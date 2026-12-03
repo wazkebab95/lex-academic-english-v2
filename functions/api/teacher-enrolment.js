@@ -58,7 +58,12 @@ export async function onRequestPost({ request, env }) {
     }
 
     const email = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
-    const courseId = typeof payload?.courseId === "string" && Object.prototype.hasOwnProperty.call(COURSES, payload.courseId) ? payload.courseId : "retail-business-english";
+    const requestedCourseId = payload?.courseId;
+    if (requestedCourseId !== undefined &&
+        (typeof requestedCourseId !== "string" || !Object.prototype.hasOwnProperty.call(COURSES, requestedCourseId))) {
+      return json(400, { ok: false, error: "Select a valid course before enrolling the learner." });
+    }
+    const courseId = requestedCourseId ?? "retail-business-english";
     const courseName = COURSES[courseId];
     if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json(400, { ok: false, error: "Enter a valid learner email address." });
