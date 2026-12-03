@@ -53,6 +53,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
     paths:
+      - "functions/api/teacher-enrolment.js"
+      - "scripts/test-passwordless-student-access.mjs"
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
       - "lexacademicenglish_multipage/students/retail/index.html"
       - "functions/students/retail/submit.js"
