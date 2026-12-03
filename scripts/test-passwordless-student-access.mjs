@@ -77,3 +77,11 @@ test("teacher enrolment issues links for the selected course and dashboard displ
  assert.match(api,/issueStudentAccessToken/);assert.match(api,/studentAccessUrl/);
  assert.match(page,/id="enrolCourse"/);assert.match(page,/id="studentAccessLink"/);assert.match(page,/copyStudentAccessLink/);
 });
+
+test("teacher enrolment rejects unknown course identifiers instead of silently enrolling into Retail",()=>{
+ const api=readFileSync("functions/api/teacher-enrolment.js","utf8");
+ assert.match(api,/requestedCourseId !== undefined/);
+ assert.match(api,/Object\.prototype\.hasOwnProperty\.call\(COURSES, requestedCourseId\)/);
+ assert.match(api,/return json\(400, \{ ok: false, error: "Select a valid course before enrolling the learner\." \}\)/);
+ assert.match(api,/const courseId = requestedCourseId \?\? "retail-business-english"/);
+});
