@@ -114,3 +114,5 @@ jobs:
         run: node --test scripts/test-student-submissions.mjs
       - name: Test password-free learner access across student forms
         run: node --test scripts/test-passwordless-student-access.mjs
+      - name: Test shared course catalogue validation
+        run: node --test scripts/test-course-catalog.mjs
