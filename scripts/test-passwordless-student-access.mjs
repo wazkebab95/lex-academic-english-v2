@@ -81,8 +81,8 @@ test("teacher enrolment issues links for the selected course and dashboard displ
 test("teacher enrolment uses the shared strict course resolver", async()=>{
  const api=readFileSync("functions/api/teacher-enrolment.js","utf8");
  assert.match(api,/resolveCourseId, COURSE_CATALOG/);
- assert.match(api,/resolveCourseId\\(payload\\?\\.courseId\\)/);
- assert.doesNotMatch(api,/requestedCourseId \\?\\? "retail-business-english"/);
+ assert.ok(api.includes("resolveCourseId(payload?.courseId)"));
+ assert.ok(!api.includes('requestedCourseId ?? "retail-business-english"'));
  const catalog=readFileSync("functions/_shared/course-catalog.js","utf8");
  const {resolveCourseId}=await import("data:text/javascript;base64,"+Buffer.from(catalog).toString("base64"));
  assert.equal(resolveCourseId(undefined),"retail-business-english");
