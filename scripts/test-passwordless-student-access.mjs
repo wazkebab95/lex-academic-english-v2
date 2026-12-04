@@ -78,10 +78,15 @@ test("teacher enrolment issues links for the selected course and dashboard displ
  assert.match(page,/id="enrolCourse"/);assert.match(page,/id="studentAccessLink"/);assert.match(page,/copyStudentAccessLink/);
 });
 
-test("teacher enrolment rejects unknown course identifiers instead of silently enrolling into Retail",()=>{
+test("teacher enrolment uses the shared strict course resolver", async()=>{
  const api=readFileSync("functions/api/teacher-enrolment.js","utf8");
- assert.match(api,/requestedCourseId !== undefined/);
- assert.match(api,/Object\.prototype\.hasOwnProperty\.call\(COURSES, requestedCourseId\)/);
- assert.match(api,/return json\(400, \{ ok: false, error: "Select a valid course before enrolling the learner\." \}\)/);
- assert.match(api,/const courseId = requestedCourseId \?\? "retail-business-english"/);
+ assert.match(api,/resolveCourseId, COURSE_CATALOG/);
+ assert.match(api,/resolveCourseId\\(payload\\?\\.courseId\\)/);
+ assert.doesNotMatch(api,/requestedCourseId \\?\\? "retail-business-english"/);
+ const catalog=readFileSync("functions/_shared/course-catalog.js","utf8");
+ const {resolveCourseId}=await import("data:text/javascript;base64,"+Buffer.from(catalog).toString("base64"));
+ assert.equal(resolveCourseId(undefined),"retail-business-english");
+ assert.equal(resolveCourseId("ielts-academic"),"ielts-academic");
+ assert.equal(resolveCourseId("unknown-course"),null);
+ assert.equal(resolveCourseId(null),null);
 });
