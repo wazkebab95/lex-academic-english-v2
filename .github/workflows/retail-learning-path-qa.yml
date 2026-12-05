@@ -30,6 +30,8 @@ on:
       - "functions/_shared/student-access.js"
       - "functions/students/api/homework.js"
       - "functions/api/teacher-enrolment.js"
+      - "functions/_shared/course-catalog.js"
+      - "scripts/test-course-catalog.mjs"
       - "functions/api/submit-ielts.js"
       - "functions/api/submit-writing.js"
       - "functions/functions/api/submit-homework.js"
@@ -42,6 +44,8 @@ on:
       - "functions/_shared/student-access.js"
       - "functions/students/api/homework.js"
       - "functions/api/teacher-enrolment.js"
+      - "functions/_shared/course-catalog.js"
+      - "scripts/test-course-catalog.mjs"
       - "migrations/0004_student_access_tokens.sql"
       - "scripts/test-passwordless-student-access.mjs"
       - "lexacademicenglish_multipage/assets/student-access.js"
@@ -53,6 +57,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
     paths:
+      - "functions/api/teacher-enrolment.js"
+      - "scripts/test-passwordless-student-access.mjs"
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
       - "lexacademicenglish_multipage/students/retail/index.html"
       - "functions/students/retail/submit.js"
@@ -108,3 +114,5 @@ jobs:
         run: node --test scripts/test-student-submissions.mjs
       - name: Test password-free learner access across student forms
         run: node --test scripts/test-passwordless-student-access.mjs
+      - name: Test shared course catalogue validation
+        run: node --test scripts/test-course-catalog.mjs

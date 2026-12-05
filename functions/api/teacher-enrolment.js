@@ -1,12 +1,8 @@
 import { issueStudentAccessToken } from "../_shared/student-access.js";
+import { resolveCourseId, COURSE_CATALOG } from "../_shared/course-catalog.js";
 import { verifyTeacherIdentity } from "./teacher-data.js";
 
-const COURSES = {
-  "retail-business-english": "Retail Business English",
-  "ielts-academic": "IELTS Academic",
-  "fex-writing": "Academic Writing",
-  "engineering-english": "Electrical & Electronics Engineering"
-};
+const COURSES = COURSE_CATALOG;
 
 function json(status, payload) {
   return new Response(JSON.stringify(payload), {
@@ -58,7 +54,10 @@ export async function onRequestPost({ request, env }) {
     }
 
     const email = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
-    const courseId = typeof payload?.courseId === "string" && Object.prototype.hasOwnProperty.call(COURSES, payload.courseId) ? payload.courseId : "retail-business-english";
+    const courseId = resolveCourseId(payload?.courseId);
+    if (!courseId) {
+      return json(400, { ok: false, error: "Select a valid course before enrolling the learner." });
+    }
     const courseName = COURSES[courseId];
     if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json(400, { ok: false, error: "Enter a valid learner email address." });

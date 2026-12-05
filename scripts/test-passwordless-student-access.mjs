@@ -77,3 +77,16 @@ test("teacher enrolment issues links for the selected course and dashboard displ
  assert.match(api,/issueStudentAccessToken/);assert.match(api,/studentAccessUrl/);
  assert.match(page,/id="enrolCourse"/);assert.match(page,/id="studentAccessLink"/);assert.match(page,/copyStudentAccessLink/);
 });
+
+test("teacher enrolment uses the shared strict course resolver", async()=>{
+ const api=readFileSync("functions/api/teacher-enrolment.js","utf8");
+ assert.match(api,/resolveCourseId, COURSE_CATALOG/);
+ assert.ok(api.includes("resolveCourseId(payload?.courseId)"));
+ assert.ok(!api.includes('requestedCourseId ?? "retail-business-english"'));
+ const catalog=readFileSync("functions/_shared/course-catalog.js","utf8");
+ const {resolveCourseId}=await import("data:text/javascript;base64,"+Buffer.from(catalog).toString("base64"));
+ assert.equal(resolveCourseId(undefined),"retail-business-english");
+ assert.equal(resolveCourseId("ielts-academic"),"ielts-academic");
+ assert.equal(resolveCourseId("unknown-course"),null);
+ assert.equal(resolveCourseId(null),null);
+});
