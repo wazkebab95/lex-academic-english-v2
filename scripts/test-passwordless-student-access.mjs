@@ -23,7 +23,11 @@ test("validates the private link and active course enrolment against D1",async()
  const identity=await verifyStudentAccess(request,{FEX_DB:db()},{courseId:"retail-business-english"});
  assert.deepEqual(identity,{learnerId:learner.learner_id,email:learner.email});
 });
-test("rejects a link issued for a different course",async()=>{\n const request=new Request("https://lexacademicenglish.co.uk/students/api/progress",{headers:{"X-Student-Access-Token":"a".repeat(64)}});\n await assert.rejects(()=>verifyStudentAccess(request,{FEX_DB:db()},{courseId:"ielts-academic"}),/not authorised for this course/i);\n});\ntest("rejects missing, unknown, expired or revoked learner links",async()=>{
+test("rejects a link issued for a different course",async()=>{
+ const request=new Request("https://lexacademicenglish.co.uk/students/api/progress",{headers:{"X-Student-Access-Token":"a".repeat(64)}});
+ await assert.rejects(()=>verifyStudentAccess(request,{FEX_DB:db()},{courseId:"ielts-academic"}),/not authorised for this course/i);
+});
+test("rejects missing, unknown, expired or revoked learner links",async()=>{
  const missing=new Request("https://lexacademicenglish.co.uk/students/api/progress");
  await assert.rejects(()=>verifyStudentAccess(missing,{FEX_DB:db()}),/personal learner link/i);
  const unknown=new Request("https://lexacademicenglish.co.uk/students/api/progress",{headers:{"X-Student-Access-Token":"b".repeat(64)}});
