@@ -14,9 +14,10 @@ export async function verifyStudentAccess(request, env, options = {}) {
   if (options.courseId && row.course_id !== options.courseId) throw new StudentAccessError(403, "This learner link is not authorised for this course.");
   return { learnerId: row.learner_id, email: String(row.email).toLowerCase() };
 }
-export async function issueStudentAccessToken(db, learnerId, courseId) {\n  if (typeof courseId !== "string" || !/^[a-z0-9-]{2,80}$/.test(courseId)) throw new TypeError("A valid course ID is required to issue a learner link.");
+export async function issueStudentAccessToken(db, learnerId, courseId) {
+  if (typeof courseId !== "string" || !/^[a-z0-9-]{2,80}$/.test(courseId)) throw new TypeError("A valid course ID is required to issue a learner link.");
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));
-  await db.prepare("UPDATE student_access_tokens SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE learner_id=? AND revoked_at IS NULL").bind(learnerId).run();
+  await db.prepare("UPDATE student_access_tokens SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE learner_id=? AND course_id=? AND revoked_at IS NULL").bind(learnerId, courseId).run();
   await db.prepare("INSERT INTO student_access_tokens (token_hash,learner_id,course_id,expires_at) VALUES (?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now','+180 days'))").bind(await hashToken(token), learnerId, courseId).run();
   return token;
 }
