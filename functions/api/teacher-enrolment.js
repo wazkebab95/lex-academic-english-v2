@@ -113,7 +113,7 @@ export async function onRequestPost({ request, env }) {
       return json(500, { ok: false, error: "The learner record exists, but the course enrolment could not be confirmed." });
     }
 
-    const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id);
+    const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id, courseId);
     return json(201, { ok: true, alreadyEnrolled: false, email: learner.email,
       studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken,
       message: learner.email + " has been enrolled in " + courseName + " and a password-free learner link has been issued." });
