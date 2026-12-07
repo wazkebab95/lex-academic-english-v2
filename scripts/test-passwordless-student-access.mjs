@@ -6,24 +6,24 @@ import vm from "node:vm";
 globalThis.crypto ||= webcrypto;
 const helperSource=readFileSync("functions/_shared/student-access.js","utf8");
 const {issueStudentAccessToken,verifyStudentAccess}=await import("data:text/javascript;base64,"+Buffer.from(helperSource).toString("base64"));
-const learner={learner_id:"learner-123",email:"student@example.test",course_id:"*"};
+const learner={learner_id:"learner-123",email:"student@example.test",course_id:"retail-business-english"};
 function db(authorised=true){
  const calls=[];
  return {calls,prepare(sql){const s={values:[],bind(...values){this.values=values;return this;},async run(){calls.push({sql,values:this.values});return {success:true};},async first(){calls.push({sql,values:this.values});return authorised&&sql.includes("student_access_tokens")?learner:null;}};return s;}};
 }
 test("issues a random private link, stores only its hash and revokes prior links",async()=>{
- const store=db();const token=await issueStudentAccessToken(store,learner.learner_id);
+ const store=db();const token=await issueStudentAccessToken(store,learner.learner_id,"retail-business-english");
  assert.match(token,/^[a-f0-9]{64}$/);
  assert.ok(store.calls.some(x=>x.sql.startsWith("UPDATE student_access_tokens SET revoked_at")));
  const insert=store.calls.find(x=>x.sql.startsWith("INSERT INTO student_access_tokens"));
- assert.ok(insert);assert.notEqual(insert.values[0],token);assert.equal(insert.values[1],learner.learner_id);
+ assert.ok(insert);assert.notEqual(insert.values[0],token);assert.equal(insert.values[1],learner.learner_id);assert.equal(insert.values[2],"retail-business-english");
 });
 test("validates the private link and active course enrolment against D1",async()=>{
  const request=new Request("https://lexacademicenglish.co.uk/students/api/progress",{headers:{"X-Student-Access-Token":"a".repeat(64)}});
  const identity=await verifyStudentAccess(request,{FEX_DB:db()},{courseId:"retail-business-english"});
  assert.deepEqual(identity,{learnerId:learner.learner_id,email:learner.email});
 });
-test("rejects missing, unknown, expired or revoked learner links",async()=>{
+test("rejects a link issued for a different course",async()=>{\n const request=new Request("https://lexacademicenglish.co.uk/students/api/progress",{headers:{"X-Student-Access-Token":"a".repeat(64)}});\n await assert.rejects(()=>verifyStudentAccess(request,{FEX_DB:db()},{courseId:"ielts-academic"}),/not authorised for this course/i);\n});\ntest("rejects missing, unknown, expired or revoked learner links",async()=>{
  const missing=new Request("https://lexacademicenglish.co.uk/students/api/progress");
  await assert.rejects(()=>verifyStudentAccess(missing,{FEX_DB:db()}),/personal learner link/i);
  const unknown=new Request("https://lexacademicenglish.co.uk/students/api/progress",{headers:{"X-Student-Access-Token":"b".repeat(64)}});
@@ -74,6 +74,6 @@ test("migration stores token hashes, expiry and revocation state",()=>{
 });
 test("teacher enrolment issues links for the selected course and dashboard displays them",()=>{
  const api=readFileSync("functions/api/teacher-enrolment.js","utf8"),page=readFileSync("lexacademicenglish_multipage/teacher/index.html","utf8");
- assert.match(api,/issueStudentAccessToken/);assert.match(api,/studentAccessUrl/);
+ assert.match(api,/issueStudentAccessToken\\(env\\.FEX_DB, learner\\.learner_id, courseId\\)/);assert.match(api,/studentAccessUrl/);
  assert.match(page,/id="enrolCourse"/);assert.match(page,/id="studentAccessLink"/);assert.match(page,/copyStudentAccessLink/);
 });
