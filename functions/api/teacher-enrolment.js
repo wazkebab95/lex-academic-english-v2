@@ -88,7 +88,7 @@ export async function onRequestPost({ request, env }) {
     ).bind(learner.learner_id, courseId).first();
 
     if (existingEnrolment?.status === "active") {
-      const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id);
+      const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id, courseId);
       return json(200, { ok: true, alreadyEnrolled: true, email: learner.email,
         studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken,
         message: learner.email + " is already enrolled in " + courseName + ". A fresh password-free learner link has been issued." });
