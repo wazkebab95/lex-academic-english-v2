@@ -11,6 +11,12 @@ on:
       - feat/passwordless-student-submission-access
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
+      - "lexacademicenglish_multipage/students/mun/**"
+      - "lexacademicenglish_multipage/students/index.html"
+      - "functions/students/api/mun-registration.js"
+      - "migrations/0006_mun_registrations.sql"
+      - "scripts/verify-mun-integration.mjs"
+      - "scripts/test-mun-registration.mjs"
       - "lexacademicenglish_multipage/students/retail/index.html"
       - "functions/students/retail/submit.js"
       - "scripts/verify-retail-learning-path.mjs"
@@ -54,6 +60,12 @@ on:
     types: [opened, synchronize, reopened, edited]
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
+      - "lexacademicenglish_multipage/students/mun/**"
+      - "lexacademicenglish_multipage/students/index.html"
+      - "functions/students/api/mun-registration.js"
+      - "migrations/0006_mun_registrations.sql"
+      - "scripts/verify-mun-integration.mjs"
+      - "scripts/test-mun-registration.mjs"
       - "lexacademicenglish_multipage/students/retail/index.html"
       - "functions/students/retail/submit.js"
       - "scripts/verify-retail-learning-path.mjs"
@@ -108,3 +120,24 @@ jobs:
         run: node --test scripts/test-student-submissions.mjs
       - name: Test password-free learner access across student forms
         run: node --test scripts/test-passwordless-student-access.mjs
+      - name: Verify MUN page, curriculum, route and migration contracts
+        run: node scripts/verify-mun-integration.mjs
+      - name: Exercise MUN registration API with mocked D1 and email provider
+        run: node scripts/test-mun-registration.mjs
+      - name: Validate MUN D1 migration against SQLite
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.executescript(Path("migrations/0006_mun_registrations.sql").read_text())
+          names = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          assert {"mun_registrations", "mun_registration_rate_limits"} <= names
+          db.execute("INSERT INTO mun_registrations (registration_id,student_name,student_email) VALUES ('qa-1','QA Student','qa@example.com')")
+          try:
+              db.execute("INSERT INTO mun_registrations (registration_id,student_name,student_email) VALUES ('qa-2','Duplicate','QA@example.com')")
+              raise AssertionError("case-insensitive duplicate email was accepted")
+          except sqlite3.IntegrityError:
+              pass
+          print("MUN migration passed: tables, defaults and case-insensitive email uniqueness.")
+          PY
