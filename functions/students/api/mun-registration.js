@@ -81,6 +81,7 @@ export async function onRequestPost({ request, env }) {
     if (name.length < 2) throw new MunRegistrationError(400, "Please enter your full name.");
     if (!EMAIL_PATTERN.test(email) || email.length > 254)
       throw new MunRegistrationError(400, "Please enter a valid email address.");
+    if (body.consent !== true) throw new MunRegistrationError(400, "Please confirm the registration and privacy statement.");
     if (!["", "First conference", "Some experience", "Experienced delegate"].includes(experience))
       throw new MunRegistrationError(400, "Please select a valid experience level.");
 
