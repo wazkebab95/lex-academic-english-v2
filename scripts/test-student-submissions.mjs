@@ -222,9 +222,9 @@ test("requires D1 and rejects cross-origin or cross-site submissions", async () 
   assert.equal(crossSite.status, 403);
 });
 
-test("limits a single IP address to 30 submission attempts per UTC day", async () => {
+test("limits a single IP address to 100 submission attempts per UTC day", async () => {
   const db = fakeDb();
-  for (let index = 0; index < 30; index += 1) {
+  for (let index = 0; index < 100; index += 1) {
     const result = await invoke({
       db,
       payload: writingPayload({ submissionId: "rate-limit-" + String(index).padStart(4, "0") })
