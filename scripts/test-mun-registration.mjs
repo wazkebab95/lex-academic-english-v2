@@ -137,11 +137,11 @@ const env = {FEX_DB:db,RESEND_API_KEY:"test-key",INSTRUCTOR_EMAIL:"teacher@examp
 {
   const rateDb = new FakeD1();
   const rateEnv = {FEX_DB:rateDb};
-  for (let i=0;i<5;i++) {
+  for (let i=0;i<50;i++) {
     const result = await call({...valid,studentEmail:"rate"+i+"@example.com"},rateEnv,{"CF-Connecting-IP":"198.51.100.44"});
     assert.equal(result.response.status,201);
   }
-  const blocked = await call({...valid,studentEmail:"rate6@example.com"},rateEnv,{"CF-Connecting-IP":"198.51.100.44"});
+  const blocked = await call({...valid,studentEmail:"rate51@example.com"},rateEnv,{"CF-Connecting-IP":"198.51.100.44"});
   assert.equal(blocked.response.status,429);
 }
 {
