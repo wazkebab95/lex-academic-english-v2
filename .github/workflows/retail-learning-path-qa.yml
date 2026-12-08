@@ -9,6 +9,7 @@ on:
       - feat/fex-d1-submission-records
       - feat/unified-retail-submissions-dashboard
       - feat/passwordless-student-submission-access
+      - fix/course-scoped-access-and-enrolment-validation
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
       - "lexacademicenglish_multipage/students/mun/**"
@@ -34,6 +35,8 @@ on:
       - "scripts/test-student-progress.mjs"
       - "functions/students/api/submissions.js"
       - "functions/_shared/student-access.js"
+      - "functions/_shared/course-catalog.js"
+      - "scripts/test-course-catalog.mjs"
       - "functions/students/api/homework.js"
       - "functions/api/teacher-enrolment.js"
       - "functions/api/submit-ielts.js"
@@ -89,6 +92,12 @@ on:
       - "lexacademicenglish_multipage/students/ielts/index.html"
       - "lexacademicenglish_multipage/students/ielts/assets/ielts-engine.js"
       - ".github/workflows/retail-learning-path-qa.yml"
+      - "functions/_shared/student-access.js"
+      - "functions/_shared/course-catalog.js"
+      - "functions/api/teacher-enrolment.js"
+      - "scripts/test-passwordless-student-access.mjs"
+      - "scripts/test-course-catalog.mjs"
+      - "lexacademicenglish_multipage/assets/student-access.js"
   workflow_dispatch:
 
 permissions:
@@ -120,6 +129,8 @@ jobs:
         run: node --test scripts/test-student-submissions.mjs
       - name: Test password-free learner access across student forms
         run: node --test scripts/test-passwordless-student-access.mjs
+      - name: Test shared course catalogue validation
+        run: node --test scripts/test-course-catalog.mjs
       - name: Verify MUN page, curriculum, route and migration contracts
         run: node scripts/verify-mun-integration.mjs
       - name: Exercise MUN registration API with mocked D1 and email provider
