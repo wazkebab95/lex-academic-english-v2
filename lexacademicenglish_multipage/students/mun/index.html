@@ -126,7 +126,7 @@ const answersEl = document.getElementById("answers");
 const feedbackEl = document.getElementById("feedback");
 const scoreLabel = document.getElementById("score-label");
 const nextButton = document.getElementById("next-question");
-let currentModule = null, questionIndex = 0, score = 0, answered = false;
+let currentModule = null, questionIndex = 0, score = 0, answered = false, completed = false;
 
 function openModule(key) {
   currentModule = MUN_MODULES[key]; questionIndex = 0; score = 0;
@@ -138,7 +138,7 @@ function openModule(key) {
 }
 function renderQuestion() {
   const item = currentModule.questions[questionIndex];
-  answered = false;
+  answered = false; completed = false;
   quizProgress.textContent = "Question " + (questionIndex+1) + " of " + currentModule.questions.length;
   questionText.textContent = item.q;
   scoreLabel.textContent = "Score: " + score;
@@ -183,17 +183,19 @@ moduleGrid.addEventListener("click",event => {
 });
 document.getElementById("close-quiz").addEventListener("click",() => {quizPanel.hidden=true;moduleGrid.scrollIntoView({behavior:"smooth"});});
 nextButton.addEventListener("click",() => {
+  if(completed) { questionIndex=0; score=0; renderQuestion(); return; }
   if(!answered) return;
-  if(questionIndex < currentModule.questions.length-1){questionIndex++;renderQuestion();}
-  else {
-    quizProgress.textContent = "Activity complete";
-    questionText.textContent = "You scored " + score + " out of " + currentModule.questions.length + ".";
-    answersEl.replaceChildren();
-    feedbackEl.className = "feedback show";
-    feedbackEl.textContent = score === currentModule.questions.length ? "Excellent work. You answered every question correctly." : "Review the grammar notes using the information buttons, then try the activity again.";
-    nextButton.textContent = "Try again"; nextButton.disabled = false;
-    nextButton.onclick = () => {nextButton.onclick=null;questionIndex=0;score=0;renderQuestion();};
-  }
+  if(questionIndex < currentModule.questions.length-1) { questionIndex++; renderQuestion(); return; }
+  completed = true;
+  quizProgress.textContent = "Activity complete";
+  questionText.textContent = "You scored " + score + " out of " + currentModule.questions.length + ".";
+  answersEl.replaceChildren();
+  feedbackEl.className = "feedback show";
+  feedbackEl.textContent = score === currentModule.questions.length
+    ? "Excellent work. You answered every question correctly."
+    : "Review the grammar notes using the information buttons, then try the activity again.";
+  nextButton.textContent = "Try again";
+  nextButton.disabled = false;
 });
 
 const form = document.getElementById("registration-form");
