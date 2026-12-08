@@ -9,6 +9,7 @@ on:
       - feat/fex-d1-submission-records
       - feat/unified-retail-submissions-dashboard
       - feat/passwordless-student-submission-access
+      - fix/reviewed-submission-validation-and-rate-limits
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
       - "lexacademicenglish_multipage/students/mun/**"
@@ -44,6 +45,7 @@ on:
       - "lexacademicenglish_multipage/students/resources/index.html"
       - "migrations/0002_fex_student_submissions.sql"
       - "migrations/0003_fex_google_sheets_backup.sql"
+      - "migrations/0007_submission_rate_limits.sql"
       - "scripts/test-student-submissions.mjs"
       - "functions/_shared/student-access.js"
       - "functions/students/api/homework.js"
@@ -118,6 +120,20 @@ jobs:
         run: node --test scripts/test-teacher-progress.mjs
       - name: Test direct student submission storage
         run: node --test scripts/test-student-submissions.mjs
+      - name: Validate public submission rate-limit migration
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.executescript(Path("migrations/0007_submission_rate_limits.sql").read_text())
+          columns = {row[1] for row in db.execute("PRAGMA table_info(submission_rate_limits)")}
+          assert {"ip_hash", "limit_day", "request_count"} <= columns
+          db.execute("INSERT INTO submission_rate_limits (ip_hash,limit_day,request_count) VALUES ('hash','2026-12-08',1)")
+          db.execute("INSERT INTO submission_rate_limits (ip_hash,limit_day,request_count) VALUES ('hash','2026-12-08',1) ON CONFLICT(ip_hash,limit_day) DO UPDATE SET request_count=request_count+1")
+          assert db.execute("SELECT request_count FROM submission_rate_limits WHERE ip_hash='hash' AND limit_day='2026-12-08'").fetchone()[0] == 2
+          print("Submission rate-limit migration passed: schema and atomic daily counter.")
+          PY
       - name: Test password-free learner access across student forms
         run: node --test scripts/test-passwordless-student-access.mjs
       - name: Verify MUN page, curriculum, route and migration contracts
