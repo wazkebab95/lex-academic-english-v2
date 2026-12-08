@@ -174,6 +174,16 @@ export async function onRequestPost({ request, env }) {
     const resultLabel = String(body.bandEstimate || body.resultLabel || "").slice(0, 120);
     const timeSpent = String(body.timeSpent || body.timeTaken || "Untimed").slice(0, 80);
 
+    const priorSubmission = await env.FEX_DB.prepare(
+      "SELECT s.learner_id,s.submission_type,l.email FROM student_submissions s JOIN learners l ON l.learner_id=s.learner_id WHERE s.submission_id=?"
+    ).bind(submissionId).first();
+    if (priorSubmission && (
+      priorSubmission.submission_type !== type ||
+      String(priorSubmission.email).trim().toLowerCase() !== email
+    )) {
+      throw new SubmissionError(409, "This submission reference is already in use.");
+    }
+
     let learner = await env.FEX_DB.prepare(
       "SELECT learner_id AS learnerId,email FROM learners WHERE lower(email)=? LIMIT 1"
     ).bind(email).first();
