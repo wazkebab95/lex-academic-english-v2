@@ -52,7 +52,7 @@ h1, h2, h3, p { margin-top: 0; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 .mun-brand {
   flex: 0 0 auto;
@@ -110,7 +110,7 @@ h1, h2, h3, p { margin-top: 0; }
   display: grid;
   grid-template-columns: minmax(240px, 380px) minmax(0, 1fr);
   align-items: end;
-  gap: clamp(2rem, 7vw, 7rem);
+  gap: clamp(1.75rem, 4.5vw, 4.25rem);
   min-height: 510px;
 }
 .mun-hero__portrait-wrap { position: relative; width: 100%; max-width: 380px; }
@@ -125,9 +125,9 @@ h1, h2, h3, p { margin-top: 0; }
 }
 .mun-hero__detail {
   position: absolute;
-  top: -1.5rem;
-  right: clamp(-3.5rem, -4vw, -1.25rem);
-  width: 110px;
+  top: -1rem;
+  right: -2rem;
+  width: 96px;
   aspect-ratio: 3 / 4;
   object-fit: cover;
   border: 5px solid var(--halcyon-paper);
@@ -146,8 +146,8 @@ h1, h2, h3, p { margin-top: 0; }
   display: inline-flex;
   align-items: center;
   max-width: 58ch;
-  margin-bottom: 1.4rem;
-  padding: .55rem .85rem;
+  margin-bottom: 1.1rem;
+  padding: .45rem .8rem;
   border: 1px solid rgba(139,94,52,.3);
   border-radius: 999px;
   color: var(--halcyon-bronze);
@@ -194,8 +194,8 @@ h1, h2, h3, p { margin-top: 0; }
   color: var(--halcyon-paper);
 }
 .mun-curriculum h2 {
-  max-width: 18ch;
-  margin: 0 0 3.5rem;
+  max-width: 20ch;
+  margin: 0 0 2.25rem;
   color: var(--halcyon-paper);
   font: 500 clamp(2.15rem, 4.2vw, 3.6rem)/1.06 var(--halcyon-serif);
   letter-spacing: -.02em;
@@ -203,7 +203,7 @@ h1, h2, h3, p { margin-top: 0; }
 .mun-curriculum-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2rem;
+  gap: 1.5rem;
 }
 .mun-curriculum-card {
   min-width: 0;
@@ -240,16 +240,16 @@ h1, h2, h3, p { margin-top: 0; }
   line-height: 1.7;
 }
 .mun-practice {
-  margin-top: clamp(4rem, 7vw, 6rem);
-  padding-top: 2rem;
+  margin-top: clamp(2.5rem, 4.5vw, 3.75rem);
+  padding-top: 1.75rem;
   border-top: 1px solid rgba(250,249,246,.24);
 }
 .mun-practice__heading {
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 2rem;
-  margin-bottom: 1.5rem;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 .mun-practice__heading h3 {
   margin: 0;
@@ -262,7 +262,11 @@ h1, h2, h3, p { margin-top: 0; }
   color: rgba(250,249,246,.72);
   font-size: .85rem;
 }
-.module-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));\n  gap: 1rem;\n}
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 1rem;
+}
 .module {
   display: flex;
   min-height: 185px;
@@ -354,8 +358,8 @@ h1, h2, h3, p { margin-top: 0; }
   background: var(--halcyon-paper);
 }
 .mun-programme__title {
-  margin: 0 0 2.5rem;
-  padding-top: 1.5rem;
+  margin: 0 0 1.75rem;
+  padding-top: 1.15rem;
   border-top: 2px solid var(--halcyon-navy);
   color: var(--halcyon-navy);
   font: 500 clamp(2.75rem, 6.8vw, 5.75rem)/.98 var(--halcyon-serif);
@@ -363,8 +367,8 @@ h1, h2, h3, p { margin-top: 0; }
 }
 .mun-programme__row {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(200px, 280px);
-  gap: 3rem;
+  grid-template-columns: minmax(0, 1.35fr) minmax(190px, 260px);
+  gap: clamp(1.5rem, 3.5vw, 3rem);
   align-items: start;
 }
 .mun-programme__copy {
@@ -397,16 +401,16 @@ h1, h2, h3, p { margin-top: 0; }
   color: var(--halcyon-ink);
 }
 .mun-outcomes h2 {
-  max-width: 12ch;
-  margin: 0 0 clamp(2.5rem, 5vw, 4.5rem);
+  max-width: 14ch;
+  margin: 0 0 clamp(1.75rem, 3.5vw, 2.75rem);
   color: var(--halcyon-ink);
   font: 500 clamp(2.35rem, 4.8vw, 4.2rem)/1.04 var(--halcyon-serif);
   letter-spacing: -.02em;
 }
 .mun-outcome-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
-  gap: clamp(2rem, 7vw, 7rem);
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 31%);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
   align-items: center;
   max-width: 1060px;
 }
@@ -420,7 +424,7 @@ h1, h2, h3, p { margin-top: 0; }
   object-fit: cover;
   border: 1px solid rgba(30,36,43,.2);
 }
-.mun-outcome-copy { max-width: 48ch; }
+.mun-outcome-copy { max-width: 46ch; }
 .mun-outcome-copy__eyebrow {
   display: block;
   margin-bottom: 1rem;
@@ -443,7 +447,7 @@ h1, h2, h3, p { margin-top: 0; }
   background: var(--halcyon-paper);
 }
 .mun-gallery h2 {
-  margin: 0 0 2.5rem;
+  margin: 0 0 1.75rem;
   color: var(--halcyon-navy);
   font: 500 clamp(2.15rem, 4.2vw, 3.4rem)/1.05 var(--halcyon-serif);
 }
@@ -684,7 +688,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         alt="An international assembly chamber arranged for diplomatic discussion"
         fetchpriority="high">
       <img class="mun-hero__detail"
-        src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=360&q=85"
+        src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=360&q=85"
         alt="Delegates collaborating around a conference table"
         loading="lazy">
     </div>
@@ -698,7 +702,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 <!-- BAND 2 — Full-bleed chamber photograph -->
 <section class="mun-chamber-band" aria-label="International assembly chamber">
-  <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=2200&q=90"
+  <img src="https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=2200&q=90"
     alt="Wide view of a formal international assembly hall"
     loading="lazy">
 </section>
@@ -785,13 +789,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         <p>Learn to research a country’s perspective, select relevant evidence and express policy priorities with clarity and diplomatic precision.</p>
       </div>
       <img class="mun-outcome-row__image"
-        src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=900&q=85"
+        src="https://images.unsplash.com/photo-1577962917302-cd874c4e31d2?auto=format&fit=crop&w=900&q=85"
         alt="Delegates seated in an international assembly chamber"
         loading="lazy">
     </div>
     <div class="mun-outcome-row">
       <img class="mun-outcome-row__image"
-        src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85"
+        src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=85"
         alt="Participants exchanging ideas during a collaborative meeting"
         loading="lazy">
       <div class="mun-outcome-copy">
@@ -809,11 +813,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     <h2>Inside the Practice</h2>
     <div class="mun-gallery-grid">
       <figure class="mun-gallery-card">
-        <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=700&q=85" alt="Formal assembly chamber" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=700&q=85" alt="Formal assembly chamber" loading="lazy">
         <figcaption>Committee procedure</figcaption>
       </figure>
       <figure class="mun-gallery-card">
-        <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=85" alt="Collaborative conference discussion" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=85" alt="Collaborative conference discussion" loading="lazy">
         <figcaption>Collaborative negotiation</figcaption>
       </figure>
       <figure class="mun-gallery-card">
