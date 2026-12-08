@@ -155,6 +155,30 @@ test("browser stores multiple course links and selects the matching token per AP
   assert.equal(engineering.window.FexStudentAccess.getToken("engineering-english"), engineeringToken);
 });
 
+test("removes obsolete wildcard learner links without storing an unscoped token", () => {
+  const values = new Map();
+  let cleaned = "";
+  const window = {
+    location: {
+      href: "https://lexacademicenglish.co.uk/students/#access=" + "e".repeat(64),
+      origin: "https://lexacademicenglish.co.uk"
+    },
+    sessionStorage: {
+      setItem: (key, value) => values.set(key, value),
+      getItem: key => values.get(key) || null,
+      removeItem: key => values.delete(key)
+    },
+    history: { replaceState: (_a, _b, url) => { cleaned = url; } },
+    fetch: async () => new Response("ok")
+  };
+  vm.runInNewContext(readFileSync("lexacademicenglish_multipage/assets/student-access.js", "utf8"), {
+    window, document: { title: "Students" }, URL, URLSearchParams, Headers, Request
+  });
+  assert.equal(cleaned, "/students/");
+  assert.equal(window.FexStudentAccess.hasLink(), false);
+  assert.equal(values.has("fex_student_access_tokens_v1"), false);
+});
+
 test("every student page loads the password-free access bridge", () => {
   const pages = [
     "lexacademicenglish_multipage/students/index.html",
