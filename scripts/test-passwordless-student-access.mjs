@@ -46,7 +46,7 @@ test("issues a random private link, stores only its hash and scopes it to one co
   assert.match(token, /^[a-f0-9]{64}$/);
   const revoke = store.calls.find(x => x.sql.startsWith("UPDATE student_access_tokens SET revoked_at"));
   assert.deepEqual(revoke.values, [learner.learner_id, "retail-business-english"]);
-  assert.match(revoke.sql, /course_id=\\?/);
+  assert.match(revoke.sql, /course_id=\?/);
   const insert = store.calls.find(x => x.sql.startsWith("INSERT INTO student_access_tokens"));
   assert.ok(insert);
   assert.notEqual(insert.values[0], token);
@@ -101,7 +101,7 @@ test("rotates learner links independently for each course", async () => {
   assert.equal(rotations.length, 2);
   assert.deepEqual(rotations.map(x => x.values), [
     [learner.learner_id, "retail-business-english"],
-    [learner.earner_id, "ielts-academic"]
+    [learner.learner_id, "ielts-academic"]
   ]);
 });
 
@@ -144,7 +144,7 @@ test("every student page loads the password-free access bridge", () => {
     "lexacademicenglish_multipage/students/writing/index.html",
     "lexacademicenglish_multipage/students/progress/index.html"
   ];
-  for (const path of pages) assert.match(readFileSync(path, "utf8"), /\\/assets\\/student-access\\.js/, path);
+  for (const path of pages) assert.match(readFileSync(path, "utf8"), /\/assets\/student-access\.js/, path);
 });
 
 test("private learning and specialist assessment routes remain protected while reviewed submissions use name and email", () => {
@@ -160,10 +160,10 @@ test("private learning and specialist assessment routes remain protected while r
   }
   const reviewed = readFileSync("functions/students/api/submissions.js", "utf8");
   assert.doesNotMatch(reviewed, /verifyStudentAccess/);
-  assert.match(reviewed, /body\\.studentEmail/);
+  assert.match(reviewed, /body\.studentEmail/);
   assert.match(reviewed, /INSERT INTO course_enrolments/);
   assert.match(reviewed, /DO UPDATE SET status='active'/);
-  assert.match(readFileSync("functions/api/chapter-3-submit.js", "utf8"), /students\\/api\\/chapter-3-submit/);
+  assert.match(readFileSync("functions/api/chapter-3-submit.js", "utf8"), /students\/api\/chapter-3-submit/);
 });
 
 test("legacy unprotected homework route is retired", () => {
@@ -183,7 +183,7 @@ test("teacher enrolment validates the selected course and issues course-scoped l
   const page = readFileSync("lexacademicenglish_multipage/teacher/index.html", "utf8");
   assert.match(api, /resolveCourseId, COURSE_CATALOG/);
   assert.ok(api.includes("resolveCourseId(payload?.courseId)"));
-  assert.match(api, /issueStudentAccessToken\\(env\\.FEX_DB, learner\\.learner_id, courseId\\)/);
+  assert.match(api, /issueStudentAccessToken\(env\.FEX_DB, learner\.learner_id, courseId\)/);
   assert.match(api, /studentAccessUrl/);
   assert.match(page, /id="enrolCourse"/);
   assert.match(page, /id="studentAccessLink"/);
