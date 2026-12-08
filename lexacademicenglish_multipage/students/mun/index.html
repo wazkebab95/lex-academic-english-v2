@@ -3,64 +3,742 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Practise Model United Nations vocabulary, procedure, international affairs and diplomatic communication through interactive activities.">
-<title>Model United Nations | Fex Practice</title>
+<meta name="description" content="Develop diplomatic English, research, negotiation and public-speaking skills through the Fex Studio Model United Nations programme.">
+<title>Model United Nations | Fex Studio</title>
 <script src="/assets/student-access.js"></script>
 <link rel="stylesheet" href="/assets/halcyon-theme.css">
 <style>
-:root{color-scheme:light;--navy:#173B57;--blue:#3979A8;--pale:#EAF2F8;--paper:#FAF9F6;--ink:#263746;--muted:#71808D;--gold:#B99A60;--line:#DCE3E8;--green:#176B50;--red:#9A3D38}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;margin:auto;padding:0 24px}.topbar{background:#fff;border-bottom:1px solid var(--line)}.topbar-inner{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;letter-spacing:.05em;text-decoration:none;color:var(--navy)}.brand small{display:block;font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}.navlinks{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.navlinks a{text-decoration:none}.navlinks a:hover{text-decoration:underline;color:var(--navy)}.hero{background:linear-gradient(125deg,#EAF2F8 0%,#F7F8F7 70%,#F1EBDD 100%);border-bottom:1px solid var(--line);padding:54px 0 46px}.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:800;color:var(--blue)}h1,h2,h3,p{margin-top:0}h1{font:400 clamp(38px,6vw,62px)/1.08 Georgia,serif;color:var(--navy);margin:12px 0 16px;max-width:760px}.lead{max-width:720px;color:#4B6071;font-size:17px}.hero-tag{display:inline-block;margin-top:10px;padding:7px 12px;border:1px solid #C8D8E4;border-radius:30px;background:#ffffffa8;font-size:12px;color:var(--navy)}main{padding-top:34px;padding-bottom:70px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:28px 0 16px}.section-head h2{font:400 29px Georgia,serif;color:var(--navy);margin:0}.section-head p{font-size:13px;color:var(--muted);margin:4px 0 0}.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module{background:white;border:1px solid var(--line);border-radius:13px;padding:21px;display:flex;flex-direction:column;min-height:185px}.module .number{font-size:11px;letter-spacing:.15em;color:var(--gold);font-weight:900}.module h3{font:400 21px Georgia,serif;color:var(--navy);margin:8px 0}.module p{font-size:13px;color:var(--muted);margin-bottom:15px}.module button,.primary{align-self:flex-start;border:1px solid var(--navy);background:var(--navy);color:white;border-radius:30px;padding:9px 15px;font-size:12px;font-weight:700}.secondary{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:30px;padding:9px 15px;font-size:12px;font-weight:700}.quiz-panel,.registration{background:#fff;border:1px solid var(--line);border-radius:13px;padding:24px;margin-top:28px}.quiz-panel[hidden]{display:none}.quiz-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.quiz-head h2{font:400 28px Georgia,serif;color:var(--navy);margin:4px 0}.muted{color:var(--muted);font-size:13px}.question{font-size:18px;line-height:1.5;margin:22px 0 15px}.answers{display:grid;gap:11px}.answer{border:1px solid var(--line);border-radius:10px;padding:13px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}.answer.selected{border-color:var(--blue);background:#F5F9FC}.answer.correct{border-color:#8ABCA4;background:#F0F8F3}.answer.incorrect{border-color:#D9A19B;background:#FFF5F3}.answer-select{border:0;background:transparent;text-align:left;color:var(--ink);padding:0;cursor:pointer}.info{width:25px;height:25px;border:1px solid var(--blue);border-radius:50%;background:white;color:var(--blue);font-weight:800;font-size:12px;line-height:1}.grammar{grid-column:1/-1;background:var(--pale);padding:12px;border-radius:8px;font-size:12px}.grammar[hidden]{display:none}.grammar strong{display:block;color:var(--navy);margin-bottom:3px}.grammar p{margin:4px 0}.feedback{display:none;margin-top:16px;padding:13px 15px;border-radius:9px;background:var(--pale);font-size:13px}.feedback.show{display:block}.quiz-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}.registration{background:#fff}.registration h2{font:400 29px Georgia,serif;color:var(--navy);margin-bottom:7px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:var(--muted);margin-bottom:6px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;background:white;color:var(--ink)}.form-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}.form-status{font-size:13px;color:var(--muted)}.form-status.success{color:var(--green)}.form-status.error{color:var(--red)}.privacy{font-size:12px;color:var(--muted);margin:12px 0 0}.check-consent{display:flex;gap:9px;align-items:flex-start;margin-top:16px;font-size:12px;color:#526477}.check-consent input{margin-top:4px;accent-color:var(--navy)}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}.footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #D7B66F;outline-offset:3px}
-@media(max-width:700px){.shell{padding:0 16px}.topbar-inner{align-items:flex-start;flex-direction:column;padding:12px 0}.navlinks{gap:12px}.hero{padding:40px 0 34px}.module-grid,.form-grid{grid-template-columns:1fr}.quiz-panel,.registration{padding:17px}.quiz-head{flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}}
+:root {
+  --halcyon-paper: #FAF9F6;
+  --halcyon-stone: #F3F1EC;
+  --halcyon-navy: #1B365D;
+  --halcyon-ink: #1E242B;
+  --halcyon-bronze: #8B5E34;
+  --halcyon-blue: #7A9CC6;
+  --halcyon-line: #E5E2DC;
+  --halcyon-white: #FAF9F6;
+  --halcyon-serif: 'Cormorant Garamond', Georgia, serif;
+  --halcyon-sans: 'Inter', 'Plus Jakarta Sans', Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--halcyon-paper);
+  color: var(--halcyon-ink);
+  font: 16px/1.65 var(--halcyon-sans);
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin-top: 0; }
+.halcyon-container { width: min(100% - 3rem, 1280px); margin-inline: auto; }
+
+/* Navigation */
+.mun-nav {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  background: var(--halcyon-paper);
+  border-bottom: 1px solid var(--halcyon-line);
+}
+.mun-nav__inner {
+  width: min(100% - 3rem, 1440px);
+  min-height: 76px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.mun-brand {
+  flex: 0 0 auto;
+  color: var(--halcyon-navy);
+  font: 600 1.7rem/1 var(--halcyon-serif);
+  letter-spacing: .02em;
+  text-decoration: none;
+}
+.mun-brand small {
+  display: block;
+  margin-top: .35rem;
+  color: var(--halcyon-bronze);
+  font: 600 .58rem/1.2 var(--halcyon-sans);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.mun-nav__links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(.8rem, 1.55vw, 1.55rem);
+}
+.mun-nav__links a {
+  color: var(--halcyon-ink);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mun-nav__links a:hover { color: var(--halcyon-bronze); }
+.mun-nav__links .portal-link {
+  padding: .65rem 1rem;
+  border: 1px solid var(--halcyon-navy);
+  color: var(--halcyon-navy);
+}
+.mun-nav__toggle {
+  display: none;
+  border: 1px solid var(--halcyon-line);
+  background: transparent;
+  color: var(--halcyon-navy);
+  padding: .45rem .7rem;
+}
+
+/* Band 1 — asymmetric split hero */
+.mun-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(3.5rem, 7vw, 6.5rem) 0 clamp(3rem, 5vw, 5rem);
+  background: var(--halcyon-paper);
+}
+.mun-hero__layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(260px, 440px) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(2rem, 7vw, 7rem);
+  min-height: 510px;
+}
+.mun-hero__portrait-wrap { position: relative; width: 100%; max-width: 440px; }
+.mun-hero__portrait {
+  width: clamp(260px, 34vw, 440px);
+  max-width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+  background: var(--halcyon-stone);
+  border: 1px solid var(--halcyon-line);
+}
+.mun-hero__detail {
+  position: absolute;
+  top: -1.5rem;
+  right: clamp(-3.5rem, -4vw, -1.25rem);
+  width: 110px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 5px solid var(--halcyon-paper);
+  box-shadow: 0 12px 32px rgba(27,54,93,.12);
+}
+.mun-hero__copy {
+  position: relative;
+  display: flex;
+  min-height: 440px;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 2rem 0 .4rem;
+}
+.mun-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  max-width: 58ch;
+  margin-bottom: 1.4rem;
+  padding: .55rem .85rem;
+  border: 1px solid rgba(139,94,52,.3);
+  border-radius: 999px;
+  color: var(--halcyon-bronze);
+  background: rgba(243,241,236,.65);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.mun-hero h1 {
+  max-width: 16ch;
+  margin: 0;
+  color: var(--halcyon-navy);
+  font: 500 clamp(2.6rem, 5vw, 4.4rem)/1.08 var(--halcyon-serif);
+  letter-spacing: -.025em;
+}
+.mun-hero__intro {
+  max-width: 48ch;
+  margin: 1.4rem 0 0;
+  color: #4D5660;
+  font-size: clamp(.95rem, 1.25vw, 1.08rem);
+  line-height: 1.7;
+}
+
+/* Band 2 — full-bleed chamber photograph */
+.mun-chamber-band {
+  width: 100%;
+  overflow: hidden;
+  background: var(--halcyon-stone);
+}
+.mun-chamber-band img {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 48vw, 560px);
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+/* Band 3 — navy curriculum and existing interactive practice */
+.mun-curriculum {
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  background: var(--halcyon-navy);
+  color: var(--halcyon-paper);
+}
+.mun-curriculum h2 {
+  max-width: 18ch;
+  margin: 0 0 3.5rem;
+  color: var(--halcyon-paper);
+  font: 500 clamp(2.5rem, 5.2vw, 4.5rem)/1.05 var(--halcyon-serif);
+  letter-spacing: -.02em;
+}
+.mun-curriculum-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+}
+.mun-curriculum-card {
+  min-width: 0;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(250,249,246,.38);
+}
+.mun-curriculum-card__index {
+  display: block;
+  margin-bottom: 1.5rem;
+  color: #C9A77F;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.mun-curriculum-card h3 {
+  margin: 0 0 .45rem;
+  color: var(--halcyon-paper);
+  font: 500 1.55rem/1.15 var(--halcyon-serif);
+}
+.mun-curriculum-card__label {
+  display: block;
+  margin-bottom: .9rem;
+  color: #C9A77F;
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.mun-curriculum-card p {
+  max-width: 31ch;
+  margin: 0;
+  color: rgba(250,249,246,.84);
+  font-size: .88rem;
+  line-height: 1.7;
+}
+.mun-practice {
+  margin-top: clamp(4rem, 7vw, 6rem);
+  padding-top: 2rem;
+  border-top: 1px solid rgba(250,249,246,.28);
+}
+.mun-practice__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+.mun-practice__heading h3 {
+  margin: 0;
+  color: var(--halcyon-paper);
+  font: 500 clamp(1.8rem, 3vw, 2.6rem)/1.1 var(--halcyon-serif);
+}
+.mun-practice__heading p {
+  max-width: 48ch;
+  margin: 0;
+  color: rgba(250,249,246,.72);
+  font-size: .85rem;
+}
+.module-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.module {
+  display: flex;
+  min-height: 205px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.35rem;
+  border: 1px solid rgba(250,249,246,.28);
+  background: rgba(250,249,246,.055);
+}
+.module .number {
+  color: #C9A77F;
+  font-size: .63rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+.module h3 {
+  margin: .75rem 0 .5rem;
+  color: var(--halcyon-paper);
+  font: 500 1.35rem/1.15 var(--halcyon-serif);
+}
+.module p {
+  flex: 1;
+  margin: 0 0 1.1rem;
+  color: rgba(250,249,246,.75);
+  font-size: .78rem;
+  line-height: 1.6;
+}
+.module button, .primary {
+  align-self: flex-start;
+  border: 1px solid #C9A77F;
+  background: transparent;
+  color: var(--halcyon-paper);
+  padding: .6rem .85rem;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.module button:hover, .primary:hover { background: rgba(250,249,246,.12); }
+.quiz-panel {
+  margin-top: 1.5rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid rgba(250,249,246,.3);
+  background: #F3F1EC;
+  color: var(--halcyon-ink);
+}
+.quiz-panel[hidden] { display: none; }
+.quiz-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.quiz-head h2 { margin: .2rem 0; color: var(--halcyon-navy); font: 500 2rem/1.1 var(--halcyon-serif); }
+.quiz-head .eyebrow { color: var(--halcyon-bronze); }
+.quiz-head .muted, .muted { color: #65707A; font-size: .78rem; }
+.question { margin: 1.4rem 0 1rem; font-size: 1rem; }
+.answers { display: grid; gap: .7rem; }
+.answer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .5rem;
+  align-items: start;
+  padding: .9rem;
+  border: 1px solid var(--halcyon-line);
+  background: #fff;
+}
+.answer.correct { border-color: #8ABCA4; background: #F0F8F3; }
+.answer.incorrect { border-color: #D9A19B; background: #FFF5F3; }
+.answer-select { border: 0; padding: 0; background: transparent; color: var(--halcyon-ink); text-align: left; }
+.info {
+  width: 26px; height: 26px; border: 1px solid var(--halcyon-navy);
+  border-radius: 50%; background: transparent; color: var(--halcyon-navy);
+  font-size: .75rem; font-weight: 700;
+}
+.grammar { grid-column: 1 / -1; padding: .8rem; background: var(--halcyon-stone); font-size: .76rem; }
+.grammar[hidden] { display: none; }
+.grammar strong { display: block; color: var(--halcyon-navy); }
+.grammar p { margin: .25rem 0; }
+.feedback { display: none; margin-top: 1rem; padding: .9rem; background: #E7EDF4; font-size: .82rem; }
+.feedback.show { display: block; }
+.quiz-actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; }
+.quiz-actions .primary { background: var(--halcyon-navy); color: #fff; border-color: var(--halcyon-navy); }
+.secondary {
+  border: 1px solid var(--halcyon-line);
+  background: transparent;
+  color: var(--halcyon-navy);
+  padding: .55rem .8rem;
+  font-size: .72rem;
+}
+
+/* Band 4 — programme overview */
+.mun-programme {
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  background: var(--halcyon-paper);
+}
+.mun-programme__title {
+  margin: 0 0 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--halcyon-navy);
+  color: var(--halcyon-navy);
+  font: 500 clamp(3.5rem, 9vw, 8rem)/.95 var(--halcyon-serif);
+  letter-spacing: -.02em;
+}
+.mun-programme__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(200px, 280px);
+  gap: 3rem;
+  align-items: start;
+}
+.mun-programme__copy {
+  max-width: 44ch;
+  margin: .2rem 0 0;
+  color: var(--halcyon-ink);
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  line-height: 1.55;
+}
+.mun-programme__note {
+  max-width: 48ch;
+  margin: 1.4rem 0 0;
+  color: #626A71;
+  font-size: .88rem;
+  line-height: 1.75;
+}
+.mun-programme__image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-stone);
+}
+
+/* Band 5 — delegate outcomes */
+.mun-outcomes {
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  background: var(--halcyon-blue);
+  color: var(--halcyon-ink);
+}
+.mun-outcomes h2 {
+  max-width: 12ch;
+  margin: 0 0 clamp(2.5rem, 5vw, 4.5rem);
+  color: var(--halcyon-ink);
+  font: 500 clamp(2.75rem, 6vw, 5.2rem)/1.02 var(--halcyon-serif);
+  letter-spacing: -.02em;
+}
+.mun-outcome-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: center;
+  max-width: 1060px;
+}
+.mun-outcome-row + .mun-outcome-row {
+  grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
+  margin: clamp(3rem, 7vw, 6rem) 0 0 auto;
+}
+.mun-outcome-row__image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1px solid rgba(30,36,43,.2);
+}
+.mun-outcome-copy { max-width: 48ch; }
+.mun-outcome-copy__eyebrow {
+  display: block;
+  margin-bottom: 1rem;
+  color: #243D5B;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.mun-outcome-copy blockquote {
+  margin: 0 0 1rem;
+  color: var(--halcyon-ink);
+  font: 500 clamp(1.7rem, 3vw, 2.65rem)/1.18 var(--halcyon-serif);
+}
+.mun-outcome-copy p { max-width: 43ch; margin: 0; font-size: .9rem; line-height: 1.75; }
+
+/* Band 6 — image strip */
+.mun-gallery {
+  padding: clamp(4rem, 7vw, 6rem) 0;
+  background: var(--halcyon-paper);
+}
+.mun-gallery h2 {
+  margin: 0 0 2.5rem;
+  color: var(--halcyon-navy);
+  font: 500 clamp(2.5rem, 5vw, 4rem)/1 var(--halcyon-serif);
+}
+.mun-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+  align-items: start;
+}
+.mun-gallery-card { margin: 0; }
+.mun-gallery-card:nth-child(even) { margin-top: 2.5rem; }
+.mun-gallery-card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-stone);
+}
+.mun-gallery-card:nth-child(2) img { aspect-ratio: 4 / 5; }
+.mun-gallery-card:nth-child(3) img { aspect-ratio: 4 / 5; }
+.mun-gallery-card:nth-child(4) img { aspect-ratio: 3 / 4; }
+.mun-gallery-card figcaption {
+  margin-top: .75rem;
+  color: var(--halcyon-bronze);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* Dark editorial footer and existing registration component */
+.mun-footer {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+  background: var(--halcyon-ink);
+  color: var(--halcyon-paper);
+}
+.mun-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, .65fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+.mun-footer__contact {
+  padding-top: .5rem;
+}
+.mun-footer__contact h2 {
+  margin: 0 0 1rem;
+  color: var(--halcyon-paper);
+  font: 500 2.4rem/1 var(--halcyon-serif);
+}
+.mun-footer__contact p {
+  max-width: 34ch;
+  color: rgba(250,249,246,.72);
+  font-size: .88rem;
+}
+.mun-footer__contact a {
+  display: inline-block;
+  margin-top: .5rem;
+  color: #D8B58C;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.mun-footer__contact .footer-meta {
+  display: block;
+  margin-top: 2rem;
+  color: rgba(250,249,246,.5);
+  font-size: .68rem;
+  letter-spacing: .08em;
+}
+
+/* Preserve the existing registration component; styling only its wrapper. */
+.mun-footer .registration {
+  margin: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgba(250,249,246,.2);
+  border-radius: 0;
+  background: var(--halcyon-paper);
+  color: var(--halcyon-ink);
+}
+.mun-footer .registration h2 {
+  color: var(--halcyon-navy);
+  font: 500 2rem/1.1 var(--halcyon-serif);
+}
+.mun-footer .registration .eyebrow { color: var(--halcyon-bronze); }
+.mun-footer .registration .muted,
+.mun-footer .registration .privacy { color: #66717A; }
+.mun-footer .registration .primary {
+  background: var(--halcyon-navy);
+  color: #fff;
+  border-color: var(--halcyon-navy);
+}
+.mun-footer .registration .field label { color: #59636C; }
+.mun-footer .registration .field input,
+.mun-footer .registration .field select {
+  border: 1px solid var(--halcyon-line);
+  border-radius: 0;
+  background: #fff;
+  color: var(--halcyon-ink);
+}
+.mun-footer .registration .check-consent { color: #59636C; }
+.mun-footer .registration .form-status.success { color: #176B50; }
+.mun-footer .registration .form-status.error { color: #9A3D38; }
+.mun-footer__bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(250,249,246,.18);
+  color: rgba(250,249,246,.55);
+  font-size: .68rem;
+}
+
+/* Existing activity and registration component refinements */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .8rem; margin-top: 1rem; }
+.field label { display: block; margin-bottom: .35rem; font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.field input, .field select { width: 100%; min-width: 0; padding: .7rem; }
+.form-foot { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; }
+.form-status { font-size: .75rem; }
+.privacy { margin: .8rem 0 0; font-size: .7rem; }
+.check-consent { display: flex; gap: .6rem; align-items: flex-start; margin-top: 1rem; font-size: .72rem; }
+.check-consent input { margin-top: .25rem; accent-color: var(--halcyon-navy); }
+.honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 3px solid #C9A77F;
+  outline-offset: 3px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .mun-nav__inner { width: min(100% - 2rem, 1280px); }
+  .mun-nav__links { gap: .7rem; }
+  .mun-nav__links a { font-size: .59rem; }
+  .mun-hero__layout { grid-template-columns: minmax(240px, 38%) minmax(0,1fr); gap: 2.5rem; min-height: 430px; }
+  .mun-hero__copy { min-height: 380px; }
+  .mun-curriculum-grid { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 2.5rem; }
+  .module-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .mun-programme__row { grid-template-columns: minmax(0,1.3fr) minmax(180px, 240px); gap: 2rem; }
+  .mun-gallery-grid { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 2rem; }
+  .mun-gallery-card:nth-child(even) { margin-top: 2rem; }
+  .mun-footer__grid { grid-template-columns: minmax(0,1fr) minmax(220px,.9fr); }
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  .halcyon-container { width: min(100% - 2rem, 1280px); }
+  .mun-nav__inner { min-height: 66px; flex-wrap: wrap; padding: .7rem 0; }
+  .mun-nav__toggle { display: block; }
+  .mun-nav__links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: .4rem 0 .8rem;
+  }
+  .mun-nav__links.is-open { display: flex; }
+  .mun-nav__links a { padding: .7rem 0; border-top: 1px solid var(--halcyon-line); font-size: .68rem; }
+  .mun-nav__links .portal-link { padding: .7rem; margin-top: .5rem; text-align: center; }
+  .mun-hero { padding: 2.5rem 0 3rem; }
+  .mun-hero__layout { display: flex; flex-direction: column; align-items: stretch; gap: 2rem; min-height: 0; }
+  .mun-hero__portrait-wrap { width: min(82%, 360px); }
+  .mun-hero__portrait { width: 100%; }
+  .mun-hero__detail { right: -2.3rem; top: 1rem; width: 86px; border-width: 4px; }
+  .mun-hero__copy { min-height: 0; padding: 0; }
+  .mun-hero h1 { font-size: clamp(2.6rem, 12vw, 4rem); }
+  .mun-eyebrow { border-radius: 2px; font-size: .56rem; }
+  .mun-chamber-band img { height: 360px; object-position: 53% center; }
+  .mun-curriculum { padding: 3.5rem 0; }
+  .mun-curriculum h2 { margin-bottom: 2.2rem; }
+  .mun-curriculum-grid { grid-template-columns: minmax(0,1fr); gap: 1.8rem; }
+  .mun-curriculum-card { padding-top: .9rem; }
+  .mun-curriculum-card__index { margin-bottom: .8rem; }
+  .mun-practice { margin-top: 3rem; }
+  .mun-practice__heading { display: block; }
+  .mun-practice__heading p { margin-top: .8rem; }
+  .module-grid { grid-template-columns: minmax(0,1fr); }
+  .module { min-height: 0; }
+  .quiz-head { flex-direction: column; }
+  .quiz-actions { align-items: flex-start; flex-direction: column; }
+  .mun-programme { padding: 3.5rem 0; }
+  .mun-programme__title { margin-bottom: 1.8rem; font-size: clamp(3.5rem, 18vw, 5.5rem); }
+  .mun-programme__row { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+  .mun-programme__copy { font-size: 1.15rem; }
+  .mun-programme__image { width: min(72%, 280px); justify-self: end; }
+  .mun-outcomes { padding: 3.5rem 0; }
+  .mun-outcomes h2 { margin-bottom: 2rem; }
+  .mun-outcome-row, .mun-outcome-row + .mun-outcome-row {
+    grid-template-columns: minmax(0,1fr);
+    gap: 1.5rem;
+    margin: 0;
+  }
+  .mun-outcome-row + .mun-outcome-row { margin-top: 3rem; }
+  .mun-outcome-row__image { width: min(72%, 280px); justify-self: end; }
+  .mun-outcome-row + .mun-outcome-row .mun-outcome-row__image { justify-self: start; }
+  .mun-gallery { padding: 3.5rem 0; }
+  .mun-gallery-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; }
+  .mun-gallery-card:nth-child(even) { margin-top: 1.2rem; }
+  .mun-footer__grid { grid-template-columns: minmax(0,1fr); }
+  .mun-footer__contact { order: 2; }
+  .mun-footer__bottom { flex-direction: column; }
+  .form-grid { grid-template-columns: minmax(0,1fr); }
+  .mun-footer .registration { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="shell topbar-inner">
-  <a class="brand" href="/students/">FEX STUDIO<small>Student Studio</small></a>
-  <nav class="navlinks" aria-label="Student navigation">
-    <a href="/students/">Overview</a><a href="/students/ielts/">IELTS</a><a href="/students/retail/">Retail English</a><a href="/students/engineering/">Engineering</a>
-  </nav>
-</div></header>
-<section class="hero"><div class="shell">
-  <div class="eyebrow">Global affairs · Language and diplomacy</div>
-  <h1>Model United Nations</h1>
-  <p class="lead">Think globally. Speak diplomatically. Build the language, procedural knowledge and confidence to take part in informed debate, negotiation and collaborative problem-solving.</p>
-  <span class="hero-tag">An independent learning programme · Not affiliated with the United Nations</span>
-</div></section>
 
-<!-- Halcyon editorial showcase: Model United Nations -->
-<section class="halcyon-mun-showcase" aria-label="Language and diplomacy">
-  <div class="halcyon-mun-marquee" aria-hidden="true">
-    <div class="halcyon-mun-marquee__track">
-      <div class="halcyon-mun-marquee__group">
-        <span>Language That Shapes Diplomacy</span>
-        <span>Language That Shapes Diplomacy</span>
-      </div>
-      <div class="halcyon-mun-marquee__group" aria-hidden="true">
-        <span>Language That Shapes Diplomacy</span>
-        <span>Language That Shapes Diplomacy</span>
-      </div>
-    </div>
+<!-- Standard Fex Studio navigation -->
+<header class="mun-nav">
+  <div class="mun-nav__inner">
+    <a class="mun-brand" href="/">Fex Studio<small>Independent academic training</small></a>
+    <button class="mun-nav__toggle" type="button" aria-expanded="false" aria-controls="mun-navigation">Menu</button>
+    <nav class="mun-nav__links" id="mun-navigation" aria-label="Student navigation">
+      <a href="/">Home</a>
+      <a href="/services">Services</a>
+      <a href="/ielts-preparation">IELTS Preparation</a>
+      <a href="/outcomes">Outcomes</a>
+      <a href="/about">About</a>
+      <a class="portal-link" href="/students/">Student Portal</a>
+      <a href="/contact">Contact</a>
+    </nav>
   </div>
-  <div class="halcyon-mun-content">
-    <figure class="halcyon-mun-photo">
-      <img
-        src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1600&q=85"
-        alt="A formal international assembly hall prepared for diplomatic discussion"
-        loading="lazy"
-        decoding="async"
-      >
-    </figure>
-    <div class="halcyon-mun-caption">
-      <p class="halcyon-mun-eyebrow">The language of international dialogue</p>
-      <p class="halcyon-mun-description">
-        Develop the vocabulary, judgement and confidence to debate global issues, negotiate constructively and shape clear resolutions.
-      </p>
+</header>
+
+<!-- BAND 1 — Asymmetric split editorial hero -->
+<section class="mun-hero">
+  <div class="halcyon-container mun-hero__layout">
+    <div class="mun-hero__portrait-wrap">
+      <img class="mun-hero__portrait"
+        src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1000&q=85"
+        alt="An international assembly chamber arranged for diplomatic discussion"
+        fetchpriority="high">
+      <img class="mun-hero__detail"
+        src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=360&q=85"
+        alt="Delegates collaborating around a conference table"
+        loading="lazy">
+    </div>
+    <div class="mun-hero__copy">
+      <span class="mun-eyebrow">Global affairs · Language and diplomacy — Independent Learning Programme (Not affiliated with the United Nations)</span>
+      <h1>Think Globally. Speak Diplomatically. Command the Floor.</h1>
+      <p class="mun-hero__intro">Build the language, research habits and procedural confidence to represent a position, negotiate with purpose and contribute to informed international debate.</p>
     </div>
   </div>
 </section>
 
-<main class="shell">
-  <div class="section-head"><div><h2>Explore the programme</h2><p>Choose an activity to practise vocabulary, procedure, international affairs and diplomatic communication.</p></div></div>
+<!-- BAND 2 — Full-bleed chamber photograph -->
+<section class="mun-chamber-band" aria-label="International assembly chamber">
+  <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=2200&q=90"
+    alt="Wide view of a formal international assembly hall"
+    loading="lazy">
+</section>
+
+<!-- BAND 3 — Curriculum and interactive practice -->
+<section class="mun-curriculum">
+  <div class="halcyon-container">
+    <h2>Diplomatic Language &amp; Procedure Ready for Debate</h2>
+    <div class="mun-curriculum-grid">
+      <article class="mun-curriculum-card">
+        <span class="mun-curriculum-card__index">01 / PROCEDURE</span>
+        <h3>Rules of Procedure</h3>
+        <span class="mun-curriculum-card__label">Caucus &amp; Motion Fluency</span>
+        <p>Mastering points of order, moderated vs unmoderated caucuses, and formal floor interventions.</p>
+      </article>
+      <article class="mun-curriculum-card">
+        <span class="mun-curriculum-card__index">02 / RESEARCH</span>
+        <h3>Position Paper Drafting</h3>
+        <span class="mun-curriculum-card__label">Policy &amp; Research Writing</span>
+        <p>Structuring concise country stances, treaty citations, and diplomatic hedging in formal British English.</p>
+      </article>
+      <article class="mun-curriculum-card">
+        <span class="mun-curriculum-card__index">03 / RESOLUTIONS</span>
+        <h3>Resolution &amp; Clause Architecture</h3>
+        <span class="mun-curriculum-card__label">Operative &amp; Preambulatory</span>
+        <p>Drafting actionable operative clauses, amendments, and consensus-building language.</p>
+      </article>
+      <article class="mun-curriculum-card">
+        <span class="mun-curriculum-card__index">04 / DELIVERY</span>
+        <h3>Public Speaking &amp; Rebuttal</h3>
+        <span class="mun-curriculum-card__label">Rhetoric &amp; Negotiation</span>
+        <p>Delivering 60-second opening speeches, yielding time strategically, and responding under pressure.</p>
+      </article>
+    </div>
+
+    <div class="mun-practice">
+      <div class="mun-practice__heading">
+        <h3>Practise the language</h3>
+        <p>Short interactive challenges reinforce diplomatic vocabulary, conference procedure, negotiation and resolution writing. Quiz answers stay in your browser session.</p>
+      </div>
   <section id="module-grid" class="module-grid" aria-label="MUN learning activities">
     <article class="module"><span class="number">01 · LANGUAGE</span><h3>Diplomatic Vocabulary</h3><p>Use precise terms, collocations and formal expressions in context.</p><button type="button" data-module="vocabulary">Start activity</button></article>
     <article class="module"><span class="number">02 · WORLD KNOWLEDGE</span><h3>Country & Committee Challenge</h3><p>Explore international organisations, mandates and country positions.</p><button type="button" data-module="world">Start activity</button></article>
@@ -68,7 +746,6 @@
     <article class="module"><span class="number">04 · NEGOTIATION</span><h3>Diplomatic Decision Room</h3><p>Respond to complex scenarios using tactful, evidence-led language.</p><button type="button" data-module="scenarios">Start activity</button></article>
     <article class="module"><span class="number">05 · DRAFTING</span><h3>Resolution Builder</h3><p>Recognise operative clauses and practise formal resolution language.</p><button type="button" data-module="resolution">Start activity</button></article>
   </section>
-
   <section class="quiz-panel" id="quiz-panel" hidden aria-live="polite">
     <div class="quiz-head"><div><div class="eyebrow" id="quiz-category">Activity</div><h2 id="quiz-title">Challenge</h2><p class="muted" id="quiz-progress">Question 1 of 2</p></div><button class="secondary" id="close-quiz" type="button">Back to activities</button></div>
     <p class="question" id="question-text"></p>
@@ -76,7 +753,87 @@
     <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
     <div class="quiz-actions"><span class="muted" id="score-label">Score: 0</span><button class="primary" id="next-question" type="button" disabled>Next question</button></div>
   </section>
+    </div>
+  </div>
+</section>
 
+<!-- BAND 4 — Programme overview -->
+<section class="mun-programme">
+  <div class="halcyon-container">
+    <h2 class="mun-programme__title">The Programme</h2>
+    <div class="mun-programme__row">
+      <div>
+        <p class="mun-programme__copy">Fex Studio trains delegates to communicate in authentic diplomatic English: presenting a country position with precision, negotiating constructively and building arguments from credible evidence.</p>
+        <p class="mun-programme__note">Through structured practice in procedure, policy research, public speaking and resolution drafting, learners develop the language choices and judgement required to contribute meaningfully to committee debate.</p>
+      </div>
+      <img class="mun-programme__image"
+        src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=85"
+        alt="A small group collaborating during a formal discussion"
+        loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- BAND 5 — Outcomes and delegate voice; statements below are programme outcomes, not attributed testimonials -->
+<section class="mun-outcomes">
+  <div class="halcyon-container">
+    <h2>What Delegates Achieve</h2>
+    <div class="mun-outcome-row">
+      <div class="mun-outcome-copy">
+        <span class="mun-outcome-copy__eyebrow">01 · Position and evidence</span>
+        <blockquote>“A clear position, supported by credible evidence.”</blockquote>
+        <p>Learn to research a country’s perspective, select relevant evidence and express policy priorities with clarity and diplomatic precision.</p>
+      </div>
+      <img class="mun-outcome-row__image"
+        src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=900&q=85"
+        alt="Delegates seated in an international assembly chamber"
+        loading="lazy">
+    </div>
+    <div class="mun-outcome-row">
+      <img class="mun-outcome-row__image"
+        src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85"
+        alt="Participants exchanging ideas during a collaborative meeting"
+        loading="lazy">
+      <div class="mun-outcome-copy">
+        <span class="mun-outcome-copy__eyebrow">02 · Negotiation and resolution</span>
+        <blockquote>“Confident contributions. Constructive negotiation.”</blockquote>
+        <p>Practise persuasive speaking, measured rebuttal and consensus-building language that turns discussion into workable proposals.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BAND 6 — Editorial image strip -->
+<section class="mun-gallery">
+  <div class="halcyon-container">
+    <h2>Inside the Practice</h2>
+    <div class="mun-gallery-grid">
+      <figure class="mun-gallery-card">
+        <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=700&q=85" alt="Formal assembly chamber" loading="lazy">
+        <figcaption>Committee procedure</figcaption>
+      </figure>
+      <figure class="mun-gallery-card">
+        <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=85" alt="Collaborative conference discussion" loading="lazy">
+        <figcaption>Collaborative negotiation</figcaption>
+      </figure>
+      <figure class="mun-gallery-card">
+        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=85" alt="Research and preparation workspace" loading="lazy">
+        <figcaption>Research and preparation</figcaption>
+      </figure>
+      <figure class="mun-gallery-card">
+        <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=85" alt="A group working together" loading="lazy">
+        <figcaption>Shared outcomes</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- DARK FOOTER — Existing submission box moved here without changing its HTML -->
+<footer class="mun-footer">
+  <div class="halcyon-container">
+    <div class="mun-footer__grid">
+      <div>
+        <!-- UNTOUCHED EXISTING MUN REGISTRATION COMPONENT: HTML preserved verbatim -->
   <section class="registration" id="mun-registration">
     <div class="eyebrow">Join the programme</div>
     <h2>MUN participation registration</h2>
@@ -95,8 +852,22 @@
       <p class="privacy">Your details are used to manage MUN participation and notify the instructor. Quiz responses remain in your current browser session and are not submitted.</p>
     </form>
   </section>
-</main>
-<footer class="footer"><div class="shell footer-inner"><span>Fex Studio · Independent academic learning resource</span><a href="/students/">Return to Student Studio</a></div></footer>
+      </div>
+      <aside class="mun-footer__contact">
+        <h2>Fex Studio</h2>
+        <p>Independent academic English training and language development, founded by Fawwaz Izeddin.</p>
+        <p>For programme enquiries, participation details and further information, contact the studio through the main contact page.</p>
+        <a href="/contact">Contact Fex Studio</a>
+        <span class="footer-meta">Model United Nations · Independent learning programme · Not affiliated with the United Nations</span>
+      </aside>
+    </div>
+    <div class="mun-footer__bottom">
+      <span>Fex Studio · Model United Nations</span>
+      <a href="/students/">Return to Student Portal</a>
+    </div>
+  </div>
+</footer>
+
 <script>
 const MUN_MODULES = {
   vocabulary: { title:"Diplomatic Vocabulary", questions:[
@@ -277,6 +1048,19 @@ form.addEventListener("submit",async event => {
     registerButton.disabled = false; registerButton.textContent = "Register interest";
   }
 });
+</script>
+
+<script>
+(() => {
+  const toggle = document.querySelector('.mun-nav__toggle');
+  const nav = document.getElementById('mun-navigation');
+  if (!toggle || !nav) return;
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    nav.classList.toggle('is-open', !open);
+  });
+})();
 </script>
 </body>
 </html>
