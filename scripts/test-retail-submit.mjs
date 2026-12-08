@@ -95,8 +95,8 @@ test("saves the score against the D1 learner identity rather than a supplied ema
   assert.ok(insert);
   assert.equal(insert.values[1], identity.learner_id);
   assert.equal(insert.values[3], "Retail foundation assessment");
-  assert.match(result.sentEmail.html, /student@example\\.com/);
-  assert.doesNotMatch(result.sentEmail.html, /spoofed@example\\.com|private/);
+  assert.match(result.sentEmail.html, /student@example\.com/);
+  assert.doesNotMatch(result.sentEmail.html, /spoofed@example\.com|private/);
 });
 
 test("escapes optional written work in the instructor email", async () => {
@@ -130,10 +130,10 @@ test("keeps the D1 submission when email notification is unavailable", async () 
 
 test("Retail page uses the personal-link submission route and loads the bridge", () => {
   const page = readFileSync("lexacademicenglish_multipage/students/retail/index.html", "utf8");
-  assert.match(page, /\\/assets\\/student-access\\.js/);
-  assert.match(page, /fetch\\(['"]\\/students\\/retail\\/submit['"]/);
+  assert.match(page, /\/assets\/student-access\.js/);
+  assert.match(page, /fetch\(['"]\/students\/retail\/submit['"]/);
   assert.doesNotMatch(page, /retail-student-name|retail-student-email/);
-  for (const [, attrs, code] of page.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)) {
-    if (code.trim() && !/\\bsrc\\s*=|application\\/json/i.test(attrs)) new vm.Script(code);
+  for (const [, attrs, code] of page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (code.trim() && !/\bsrc\s*=|application\/json/i.test(attrs)) new vm.Script(code);
   }
 });
