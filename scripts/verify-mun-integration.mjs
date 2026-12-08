@@ -51,7 +51,7 @@ check("registration form calls the matching Pages Function route", () => {
   assert.match(endpoint, /export async function onRequestPost/);
   assert.match(endpoint, /studentName/);
   assert.match(endpoint, /studentEmail/);
-  assert.match(endpoint, /body\\.consent !== true/);
+  assert.match(endpoint, /body\.consent !== true/);
   assert.match(html, /registration-consent/);
 });
 check("migration and endpoint agree on separate registration and rate-limit tables", () => {
