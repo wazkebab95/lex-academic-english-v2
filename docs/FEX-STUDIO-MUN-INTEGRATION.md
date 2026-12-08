@@ -14,7 +14,7 @@ The student dashboard links to the MUN page from its desktop navigation, mobile 
 - MUN registrations are stored in mun_registrations, separate from learner assessment and homework tables.
 - The only registration fields are name, email, optional school/year group/experience and a consent timestamp.
 - Duplicate registrations are idempotent by email address.
-- A hashed, daily IP counter limits an address to five registration attempts per day. Raw IP addresses are not stored.
+- A hashed, daily IP counter limits an address to 50 registration attempts per day. Raw IP addresses are not stored.
 - A honeypot and same-origin / Fetch Metadata checks reduce automated and cross-site submissions.
 - Quiz answers are held only in page memory. They are not posted to the teacher dashboard or stored in D1.
 - The instructor email is sent through the existing Resend integration using RESEND_API_KEY and INSTRUCTOR_EMAIL.
