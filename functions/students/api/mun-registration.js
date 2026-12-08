@@ -1,5 +1,5 @@
 const encoder = new TextEncoder();
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 class MunRegistrationError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -13,7 +13,7 @@ function json(status, payload) {
   }});
 }
 function clean(value, max) {
-  return String(value == null ? "" : value).trim().replace(/\\s+/g, " ").slice(0, max);
+  return String(value == null ? "" : value).trim().replace(/\s+/g, " ").slice(0, max);
 }
 function escapeHtml(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -24,18 +24,17 @@ async function sha256(value) {
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 async function notifyInstructor(env, record) {
-  if (!env.RESEND_API_KEY || !env.INSTRUCTOR_EMAIL) return { sent: false, reason: "not_configured" };
-  const html = `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;padding:24px;color:#182536">
-    <p style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#3979A8">Fex Studio · Model United Nations</p>
-    <h2>New MUN programme registration</h2>
-    <p><strong>Student:</strong> ${escapeHtml(record.name)}</p>
-    <p><strong>Email:</strong> ${escapeHtml(record.email)}</p>
-    <p><strong>School:</strong> ${escapeHtml(record.school || "Not provided")}</p>
-    <p><strong>Year group:</strong> ${escapeHtml(record.yearGroup || "Not provided")}</p>
-    <p><strong>Previous MUN experience:</strong> ${escapeHtml(record.experience || "Not provided")}</p>
-    <p><strong>Registration reference:</strong> ${escapeHtml(record.id)}</p>
-    <hr><p style="font-size:12px;color:#627184">This registration is stored separately from IELTS, Retail and Engineering submissions.</p>
-  </div>`;
+  if (!env.RESEND_API_KEY || !env.INSTRUCTOR_EMAIL) return { sent: false };
+  const html = "<div style=\"font-family:Arial,sans-serif;max-width:640px;margin:auto;padding:24px;color:#182536\">" +
+    "<p style=\"font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#3979A8\">Fex Studio · Model United Nations</p>" +
+    "<h2>New MUN programme registration</h2>" +
+    "<p><strong>Student:</strong> " + escapeHtml(record.name) + "</p>" +
+    "<p><strong>Email:</strong> " + escapeHtml(record.email) + "</p>" +
+    "<p><strong>School:</strong> " + escapeHtml(record.school || "Not provided") + "</p>" +
+    "<p><strong>Year group:</strong> " + escapeHtml(record.yearGroup || "Not provided") + "</p>" +
+    "<p><strong>Previous MUN experience:</strong> " + escapeHtml(record.experience || "Not provided") + "</p>" +
+    "<p><strong>Registration reference:</strong> " + escapeHtml(record.id) + "</p>" +
+    "<hr><p style=\"font-size:12px;color:#627184\">This registration is stored separately from IELTS, Retail and Engineering submissions.</p></div>";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
@@ -49,17 +48,16 @@ async function notifyInstructor(env, record) {
         html
       })
     });
-    if (!response.ok) return { sent: false, reason: "provider_error" };
-    return { sent: true };
+    return { sent: response.ok };
   } catch {
-    return { sent: false, reason: "provider_unavailable" };
+    return { sent: false };
   } finally {
     clearTimeout(timeout);
   }
 }
 export async function onRequestPost({ request, env }) {
   try {
-    if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("Content-Type") || ""))
+    if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || ""))
       throw new MunRegistrationError(415, "Send the registration as JSON.");
     const origin = request.headers.get("Origin");
     if (origin && origin !== new URL(request.url).origin)
@@ -73,8 +71,6 @@ export async function onRequestPost({ request, env }) {
     try { body = JSON.parse(raw); } catch { throw new MunRegistrationError(400, "The registration is not valid JSON."); }
     if (!body || typeof body !== "object" || Array.isArray(body))
       throw new MunRegistrationError(400, "The registration details are invalid.");
-
-    // Quiet honeypot: bots receive a neutral success response without creating a record.
     if (clean(body.website, 200)) return json(201, { ok: true, registered: true, notification: "received" });
 
     const name = clean(body.studentName, 160);
@@ -108,7 +104,6 @@ export async function onRequestPost({ request, env }) {
     await env.FEX_DB.prepare(
       "INSERT INTO mun_registrations (registration_id,student_name,student_email,school_name,year_group,experience_level) VALUES (?,?,?,?,?,?) ON CONFLICT(student_email) DO UPDATE SET student_name=excluded.student_name,school_name=excluded.school_name,year_group=excluded.year_group,experience_level=excluded.experience_level,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')"
     ).bind(registrationId, name, email, school, yearGroup, experience).run();
-
     const saved = await env.FEX_DB.prepare(
       "SELECT registration_id,student_name,student_email,school_name,year_group,experience_level,notification_status FROM mun_registrations WHERE student_email=?"
     ).bind(email).first();
@@ -134,7 +129,6 @@ export async function onRequestPost({ request, env }) {
     } else if (notification !== "sent") {
       notification = "not_configured";
     }
-
     return json(201, {
       ok: true, registered: true, registrationId: saved.registration_id,
       notification, message: "Your MUN registration has been recorded."
