@@ -225,12 +225,17 @@ form.addEventListener("submit",async event => {
     const result = await response.json().catch(()=>({ok:false,error:"The server returned an unreadable response."}));
     if(!response.ok || !result.ok) throw new Error(result.error || "Your registration could not be completed.");
     statusEl.className = "form-status success";
-    statusEl.textContent = result.notification === "sent"
-      ? "Registration recorded. Your instructor has been notified."
-      : result.notification === "pending"
-        ? "Registration recorded. The notification is being processed; please do not submit again."
-        : "Registration recorded. The instructor notification is not currently confirmed.";
-    form.reset();
+    if (result.notification === "sent") {
+      statusEl.textContent = "Registration recorded. Your instructor has been notified.";
+      form.reset();
+    } else if (result.notification === "pending") {
+      statusEl.textContent = "Registration recorded. The instructor notification is being processed; please do not submit again.";
+      form.reset();
+    } else if (result.notification === "failed") {
+      statusEl.textContent = "Registration saved, but the email notice was not delivered. Your details are still here; submit again to retry.";
+    } else {
+      statusEl.textContent = "Registration saved. The instructor email service is not configured, so no notification was sent.";
+    }
   } catch(error) {
     statusEl.className = "form-status error";
     statusEl.textContent = error.message || "A connection error occurred. Please try again.";
