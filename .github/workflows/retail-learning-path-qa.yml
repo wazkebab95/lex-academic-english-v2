@@ -77,6 +77,11 @@ on:
       - "lexacademicenglish_multipage/students/ielts/index.html"
       - "lexacademicenglish_multipage/students/ielts/assets/ielts-engine.js"
       - ".github/workflows/retail-learning-path-qa.yml"
+      - "functions/_shared/student-access.js"
+      - "functions/api/teacher-enrolment.js"
+      - "scripts/test-passwordless-student-access.mjs"
+      - "migrations/0004_student_access_tokens.sql"
+      - "lexacademicenglish_multipage/assets/student-access.js"
   workflow_dispatch:
 
 permissions:
