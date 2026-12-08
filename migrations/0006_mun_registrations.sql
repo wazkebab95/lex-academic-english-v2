@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS mun_registrations (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   notification_status TEXT NOT NULL DEFAULT 'pending' CHECK (notification_status IN ('pending','sent','failed')),
   notification_claimed_at TEXT,
-  notification_sent_at TEXT
+  notification_sent_at TEXT,
+  consent_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_mun_registrations_registered
   ON mun_registrations(registered_at DESC);
