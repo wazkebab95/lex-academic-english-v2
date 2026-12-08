@@ -9,6 +9,7 @@ on:
       - feat/fex-d1-submission-records
       - feat/unified-retail-submissions-dashboard
       - feat/passwordless-student-submission-access
+      - fix/course-scoped-access-and-enrolment-validation
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
       - "lexacademicenglish_multipage/students/mun/**"
