@@ -86,7 +86,7 @@ export async function onRequestPost({ request, env }) {
     if (existingEnrolment?.status === "active") {
       const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id, courseId);
       return json(200, { ok: true, alreadyEnrolled: true, email: learner.email,
-        studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken,
+        studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken + "&course=" + encodeURIComponent(courseId),
         message: learner.email + " is already enrolled in " + courseName + ". A fresh password-free learner link has been issued." });
     }
 
@@ -111,7 +111,7 @@ export async function onRequestPost({ request, env }) {
 
     const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id, courseId);
     return json(201, { ok: true, alreadyEnrolled: false, email: learner.email,
-      studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken,
+      studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken + "&course=" + encodeURIComponent(courseId),
       message: learner.email + " has been enrolled in " + courseName + " and a password-free learner link has been issued." });
   } catch (error) {
     if (Number.isInteger(error?.status)) {
