@@ -11,6 +11,12 @@ on:
       - feat/passwordless-student-submission-access
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
+      - "lexacademicenglish_multipage/students/mun/**"
+      - "lexacademicenglish_multipage/students/index.html"
+      - "functions/students/api/mun-registration.js"
+      - "migrations/0006_mun_registrations.sql"
+      - "scripts/verify-mun-integration.mjs"
+      - "scripts/test-mun-registration.mjs"
       - "lexacademicenglish_multipage/students/retail/index.html"
       - "functions/students/retail/submit.js"
       - "scripts/verify-retail-learning-path.mjs"
@@ -54,6 +60,12 @@ on:
     types: [opened, synchronize, reopened, edited]
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
+      - "lexacademicenglish_multipage/students/mun/**"
+      - "lexacademicenglish_multipage/students/index.html"
+      - "functions/students/api/mun-registration.js"
+      - "migrations/0006_mun_registrations.sql"
+      - "scripts/verify-mun-integration.mjs"
+      - "scripts/test-mun-registration.mjs"
       - "lexacademicenglish_multipage/students/retail/index.html"
       - "functions/students/retail/submit.js"
       - "scripts/verify-retail-learning-path.mjs"
@@ -108,3 +120,7 @@ jobs:
         run: node --test scripts/test-student-submissions.mjs
       - name: Test password-free learner access across student forms
         run: node --test scripts/test-passwordless-student-access.mjs
+      - name: Verify MUN page, curriculum, route and migration contracts
+        run: node scripts/verify-mun-integration.mjs
+      - name: Exercise MUN registration API with mocked D1 and email provider
+        run: node scripts/test-mun-registration.mjs
