@@ -21,8 +21,12 @@
   var fragment = new URLSearchParams(currentUrl.hash.replace(/^#/, ""));
   var supplied = fragment.get("access") || currentUrl.searchParams.get("access");
   var suppliedCourse = fragment.get("course") || currentUrl.searchParams.get("course");
-  if (supplied && /^[a-f0-9]{64}$/i.test(supplied) && /^[a-z0-9-]{2,80}$/.test(suppliedCourse || "")) {
-    saveToken(suppliedCourse, supplied);
+  if (supplied) {
+    if (/^[a-f0-9]{64}$/i.test(supplied) && /^[a-z0-9-]{2,80}$/.test(suppliedCourse || "")) {
+      saveToken(suppliedCourse, supplied);
+    }
+    // Always remove one-time credentials from the address bar, including obsolete
+    // wildcard links that no longer carry a course identifier.
     fragment.delete("access");
     fragment.delete("course");
     currentUrl.searchParams.delete("access");
