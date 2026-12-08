@@ -202,8 +202,8 @@ export async function onRequestPost({ request, env }) {
     const existingEnrolment = await env.FEX_DB.prepare(
       "SELECT status FROM course_enrolments WHERE learner_id=? AND course_id=?"
     ).bind(learner.learnerId, courseId).first();
-    if (existingEnrolment && existingEnrolment.status !== "active") {
-      throw new SubmissionError(409, "Your enrolment for this course is not active. Please contact your tutor.");
+    if (existingEnrolment?.status === "paused") {
+      throw new SubmissionError(409, "Your enrolment for this course is paused. Please contact your tutor.");
     }
     if (!existingEnrolment) {
       await env.FEX_DB.prepare(
@@ -213,8 +213,8 @@ export async function onRequestPost({ request, env }) {
     const confirmedEnrolment = await env.FEX_DB.prepare(
       "SELECT status FROM course_enrolments WHERE learner_id=? AND course_id=?"
     ).bind(learner.learnerId, courseId).first();
-    if (!confirmedEnrolment || confirmedEnrolment.status !== "active") {
-      throw new SubmissionError(409, "Your enrolment for this course is not active. Please contact your tutor.");
+    if (!confirmedEnrolment || !["active", "completed"].includes(confirmedEnrolment.status)) {
+      throw new SubmissionError(409, "Your enrolment for this course is not available. Please contact your tutor.");
     }
 
     const identity = learner;
