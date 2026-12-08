@@ -72,6 +72,18 @@ test("private learning and specialist assessment routes remain access-protected 
 test("legacy unprotected homework route is retired",()=>{
  assert.match(readFileSync("functions/functions/api/submit-homework.js","utf8"),/410/);
 });
+
+test("rotates learner links independently for each course",async()=>{
+ const store=db();
+ await issueStudentAccessToken(store,learner.learner_id,"retail-business-english");
+ await issueStudentAccessToken(store,learner.learner_id,"ielts-academic");
+ const rotations=store.calls.filter(x=>x.sql.startsWith("UPDATE student_access_tokens SET revoked_at"));
+ assert.equal(rotations.length,2);
+ assert.deepEqual(rotations.map(x=>x.values),[
+  [learner.learner_id,"retail-business-english"],
+  [learner.learner_id,"ielts-academic"]
+ ]);
+});
 test("migration stores token hashes, expiry and revocation state",()=>{
  const sql=readFileSync("migrations/0004_student_access_tokens.sql","utf8");
  assert.match(sql,/token_hash TEXT PRIMARY KEY/);assert.match(sql,/expires_at TEXT NOT NULL/);assert.match(sql,/revoked_at TEXT/);assert.match(sql,/REFERENCES learners/);
