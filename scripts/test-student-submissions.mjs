@@ -169,15 +169,20 @@ test("validates the response before creating a learner or course enrolment", asy
   assert.equal(db.submissions.size, 0);
 });
 
-test("does not reactivate paused or completed course enrolments through a public submission", async () => {
-  for (const status of ["paused", "completed"]) {
-    const db = fakeDb();
-    db.enrolments.set("learner-1|fex-writing", status);
-    const result = await invoke({ db });
-    assert.equal(result.status, 409);
-    assert.equal(db.enrolments.get("learner-1|fex-writing"), status);
-    assert.equal(db.submissions.size, 0);
-  }
+test("does not reactivate paused enrolments and preserves completed enrolments", async () => {
+  const pausedDb = fakeDb();
+  pausedDb.enrolments.set("learner-1|fex-writing", "paused");
+  const paused = await invoke({ db: pausedDb });
+  assert.equal(paused.status, 409);
+  assert.equal(pausedDb.enrolments.get("learner-1|fex-writing"), "paused");
+  assert.equal(pausedDb.submissions.size, 0);
+
+  const completedDb = fakeDb();
+  completedDb.enrolments.set("learner-1|fex-writing", "completed");
+  const completed = await invoke({ db: completedDb });
+  assert.equal(completed.status, 200);
+  assert.equal(completedDb.enrolments.get("learner-1|fex-writing"), "completed");
+  assert.equal(completedDb.submissions.size, 1);
 });
 
 test("stores writing under the active enrolment matched by email and marks identity as unverified", async () => {
