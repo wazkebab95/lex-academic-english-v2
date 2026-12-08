@@ -146,7 +146,8 @@ const env = {FEX_DB:db,RESEND_API_KEY:"test-key",INSTRUCTOR_EMAIL:"teacher@examp
 }
 {
   const request = new Request("https://fex.test/students/api/mun-registration",{method:"POST",headers:{"Content-Type":"text/plain"},body:"x"});
-  const {response,body} = await handler({request,env});
+  const response = await handler({request,env});
+  const body = await response.json();
   assert.equal(response.status,415); assert.equal(body.ok,false);
 }
 console.log("MUN registration API tests passed: validation, consent, origin protection, persistence, idempotency, notification retry, honeypot and rate limiting.");
