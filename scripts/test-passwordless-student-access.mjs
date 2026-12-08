@@ -105,26 +105,54 @@ test("rotates learner links independently for each course", async () => {
   ]);
 });
 
-test("browser captures a fragment link, removes it from the address bar and attaches the token to API requests", async () => {
-  const token = "c".repeat(64), values = new Map();
-  let cleaned = "", sentHeaders;
-  const window = {
-    location: { href: "https://lexacademicenglish.co.uk/students/#access=" + token, origin: "https://lexacademicenglish.co.uk" },
-    sessionStorage: {
-      setItem: (key, value) => values.set(key, value),
-      getItem: key => values.get(key) || null,
-      removeItem: key => values.delete(key)
-    },
-    history: { replaceState: (_a, _b, url) => { cleaned = url; } },
-    fetch: async (_input, init) => { sentHeaders = init.headers; return new Response("ok"); }
+test("browser stores multiple course links and selects the matching token per API route", async () => {
+  const values = new Map();
+  const makeWindow = href => {
+    let cleaned = "";
+    let lastHeaders = null;
+    const window = {
+      location: { href, origin: "https://lexacademicenglish.co.uk" },
+      sessionStorage: {
+        setItem: (key, value) => values.set(key, value),
+        getItem: key => values.get(key) || null,
+        removeItem: key => values.delete(key)
+      },
+      history: { replaceState: (_a, _b, url) => { cleaned = url; } },
+      fetch: async (_input, init) => {
+        lastHeaders = init.headers;
+        return new Response("ok");
+      }
+    };
+    vm.runInNewContext(readFileSync("lexacademicenglish_multipage/assets/student-access.js", "utf8"), {
+      window, document: { title: "Students" }, URL, URLSearchParams, Headers, Request
+    });
+    return {
+      window,
+      cleaned: () => cleaned,
+      headers: () => new Headers(lastHeaders)
+    };
   };
-  vm.runInNewContext(readFileSync("lexacademicenglish_multipage/assets/student-access.js", "utf8"), {
-    window, document: { title: "Students" }, URL, URLSearchParams, Headers, Request
+
+  const retailToken = "c".repeat(64);
+  const engineeringToken = "d".repeat(64);
+  const retail = makeWindow("https://lexacademicenglish.co.uk/students/#access=" + retailToken + "&course=retail-business-english");
+  assert.equal(retail.cleaned(), "/students/");
+  await retail.window.fetch("/students/api/progress");
+  assert.equal(retail.headers().get("X-Student-Access-Token"), retailToken);
+
+  const engineering = makeWindow("https://lexacademicenglish.co.uk/students/#access=" + engineeringToken + "&course=engineering-english");
+  assert.equal(engineering.cleaned(), "/students/");
+  await engineering.window.fetch("/students/api/homework", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ department: "Electrical & Electronics Engineering" })
   });
-  assert.equal(values.get("fex_student_access_token_v1"), token);
-  assert.equal(cleaned, "/students/");
-  await window.fetch("/students/api/progress");
-  assert.equal(new Headers(sentHeaders).get("X-Student-Access-Token"), token);
+  assert.equal(engineering.headers().get("X-Student-Access-Token"), engineeringToken);
+
+  await engineering.window.fetch("/students/api/progress");
+  assert.equal(engineering.headers().get("X-Student-Access-Token"), retailToken);
+  assert.equal(engineering.window.FexStudentAccess.hasLink(), true);
+  assert.equal(engineering.window.FexStudentAccess.getToken("engineering-english"), engineeringToken);
 });
 
 test("every student page loads the password-free access bridge", () => {
@@ -185,6 +213,7 @@ test("teacher enrolment validates the selected course and issues course-scoped l
   assert.ok(api.includes("resolveCourseId(payload?.courseId)"));
   assert.match(api, /issueStudentAccessToken\(env\.FEX_DB, learner\.learner_id, courseId\)/);
   assert.match(api, /studentAccessUrl/);
+  assert.match(api, /&course=/);
   assert.match(page, /id="enrolCourse"/);
   assert.match(page, /id="studentAccessLink"/);
   assert.match(page, /copyStudentAccessLink/);
