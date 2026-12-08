@@ -83,7 +83,7 @@ async function notifyInstructor(env, record) {
   } catch { return false; }
   finally { clearTimeout(timeout); }
 }
-const MAX_DAILY_SUBMISSIONS_PER_IP = 30;
+const MAX_DAILY_SUBMISSIONS_PER_IP = 100;
 
 async function enforceSubmissionRateLimit(request, db) {
   const ip = String(request.headers.get("CF-Connecting-IP") || "unknown").trim().slice(0, 100) || "unknown";
