@@ -95,7 +95,7 @@ export async function onRequestPost({ request, env }) {
     const rate = await env.FEX_DB.prepare(
       "SELECT request_count FROM mun_registration_rate_limits WHERE ip_hash=? AND limit_day=?"
     ).bind(ipHash, day).first();
-    if (Number(rate?.request_count || 0) > 5)
+    if (Number(rate?.request_count || 0) > 50)
       throw new MunRegistrationError(429, "Too many registration attempts. Please try again tomorrow.");
 
     const existing = await env.FEX_DB.prepare(
