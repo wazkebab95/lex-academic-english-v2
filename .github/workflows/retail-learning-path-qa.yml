@@ -86,6 +86,7 @@ on:
       - "functions/students/api/submissions.js"
       - "migrations/0002_fex_student_submissions.sql"
       - "migrations/0003_fex_google_sheets_backup.sql"
+      - "migrations/0007_submission_rate_limits.sql"
       - "scripts/test-student-submissions.mjs"
       - "lexacademicenglish_multipage/students/writing/index.html"
       - "lexacademicenglish_multipage/students/ielts/index.html"
