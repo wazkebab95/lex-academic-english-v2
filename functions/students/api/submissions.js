@@ -3,12 +3,17 @@ const encoder = new TextEncoder();
 class SubmissionError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
-function json(status, body) {
+function json(status, body, extraHeaders = {}) {
   return new Response(JSON.stringify(body), { status, headers: {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff"
+    "X-Content-Type-Options": "nosniff",
+    ...extraHeaders
   }});
+}
+function secondsUntilUtcDayReset(now = new Date()) {
+  const nextMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  return Math.max(1, Math.ceil((nextMidnight - now.getTime()) / 1000));
 }
 function escapeHtml(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -264,7 +269,10 @@ export async function onRequestPost({ request, env }) {
     }
     return json(200, { ok: true, submissionId, wordCount, recorded: true, instructorNotified: notified, backupStatus });
   } catch (error) {
-    if (Number.isInteger(error?.status)) return json(error.status, { ok: false, error: error.message });
+    if (Number.isInteger(error?.status)) {
+      const headers = error.status === 429 ? { "Retry-After": String(secondsUntilUtcDayReset()) } : {};
+      return json(error.status, { ok: false, error: error.message }, headers);
+    }
     return json(500, { ok: false, error: "Your submission could not be recorded. Please try again." });
   }
 }
