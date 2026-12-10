@@ -134,7 +134,7 @@ async function invoke({
       method: "POST", headers, body: JSON.stringify(payload)
     });
     const response = await onRequestPost({ request, env: { FEX_DB: db, ...settings } });
-    return { status: response.status, body: await response.json(), db };
+    return { status: response.status, body: await response.json(), responseHeaders: response.headers, db };
   } finally {
     globalThis.fetch = original;
   }
@@ -242,6 +242,8 @@ test("limits a single IP address to 100 submission attempts per UTC day", async 
   });
   assert.equal(blocked.status, 429);
   assert.equal(blocked.body.ok, false);
+  const retryAfter = Number(blocked.responseHeaders.get("Retry-After"));
+  assert.ok(Number.isInteger(retryAfter) && retryAfter > 0 && retryAfter <= 86400);
 });
 
 test("keeps the D1 record if the Google Sheets backup fails", async () => {
