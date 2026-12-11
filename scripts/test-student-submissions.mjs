@@ -144,6 +144,7 @@ test("accepts reviewed submissions using name and email without a personal acces
   const result = await invoke({ token: null });
   assert.equal(result.status, 200);
   assert.equal(result.body.recorded, true);
+  assert.equal(result.responseHeaders.get("Retry-After"), null);
 });
 
 test("creates a learner and active course enrolment for a new name-and-email submission", async () => {
@@ -164,6 +165,7 @@ test("validates the response before creating a learner or course enrolment", asy
     payload: writingPayload({ studentEmail: "new@example.test", essayText: "" })
   });
   assert.equal(result.status, 400);
+  assert.equal(result.responseHeaders.get("Retry-After"), null);
   assert.equal(db.learners.has("new@example.test"), false);
   assert.equal(db.enrolments.size, 0);
   assert.equal(db.submissions.size, 0);
