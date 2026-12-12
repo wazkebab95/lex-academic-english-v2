@@ -242,3 +242,34 @@ test("teacher enrolment validates the selected course and issues course-scoped l
   assert.match(page, /id="studentAccessLink"/);
   assert.match(page, /copyStudentAccessLink/);
 });
+
+
+test("browser captures query-string learner links, stores them by course and removes credentials from the address bar", () => {
+  const token = "f".repeat(64);
+  const values = new Map();
+  let cleaned = "";
+  const window = {
+    location: {
+      href: "https://lexacademicenglish.co.uk/students/?access=" + token + "&course=retail-business-english",
+      origin: "https://lexacademicenglish.co.uk"
+    },
+    sessionStorage: {
+      setItem: (key, value) => values.set(key, value),
+      getItem: key => values.get(key) || null,
+      removeItem: key => values.delete(key)
+    },
+    history: { replaceState: (_a, _b, url) => { cleaned = url; } },
+    fetch: async () => new Response("ok")
+  };
+
+  vm.runInNewContext(readFileSync("lexacademicenglish_multipage/assets/student-access.js", "utf8"), {
+    window, document: { title: "Students" }, URL, URLSearchParams, Headers, Request
+  });
+
+  assert.equal(cleaned, "/students/");
+  assert.deepEqual(JSON.parse(values.get("fex_student_access_tokens_v1")), {
+    "retail-business-english": token
+  });
+  assert.equal(window.FexStudentAccess.getToken("retail-business-english"), token);
+  assert.equal(window.FexStudentAccess.hasLink(), true);
+});
