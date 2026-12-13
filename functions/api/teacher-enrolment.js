@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
     await verifyTeacherIdentity(request, env);
 
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) {
-      return json(415, { ok: false, error: "Send the learner email as JSON." });
+      return json(415, { ok: false, error: "Send the learner details as JSON." });
     }
 
     const origin = request.headers.get("Origin");
