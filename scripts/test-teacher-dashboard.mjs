@@ -48,3 +48,17 @@ test("dashboard includes non-writing, non-IELTS D1 submission types", () => {
   assert.ok(page.includes("Student exercise"));
   assert.ok(page.includes("Sheets backup: "));
 });
+
+test("teacher enrolment captures a learner name and the selected course", () => {
+  assert.ok(page.includes('id="enrolName"'));
+  assert.ok(page.includes('id="enrolEmail"'));
+  assert.ok(page.includes('id="enrolCourse"'));
+  assert.ok(page.includes("JSON.stringify({fullName,email,courseId:el(\"enrolCourse\").value})"));
+});
+
+test("teacher directory shows course enrolments and access-link readiness", () => {
+  assert.ok(page.includes("has_valid_access_link"));
+  assert.ok(page.includes("Course enrolments"));
+  assert.ok(page.includes("link ready"));
+  assert.ok(page.includes("link needed"));
+});
