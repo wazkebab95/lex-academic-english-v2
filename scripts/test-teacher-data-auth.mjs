@@ -187,3 +187,15 @@ test("stops after three failed Google Sheets attempts", async () => {
   assert.equal(result.status, 502);
   assert.equal(result.calls.filter(url => url.startsWith("https://script.example.test/")).length, 3);
 });
+
+test("rejects tokens issued too far in the future", async () => {
+  const result = await invoke({ claims: { iat: Math.floor(Date.now() / 1000) + 120 } });
+  assert.equal(result.status, 401);
+  assert.ok(!result.calls.some(url => url.startsWith("https://script.example.test/")));
+});
+
+test("rejects tokens with a non-numeric expiry claim", async () => {
+  const result = await invoke({ claims: { exp: "not-a-timestamp" } });
+  assert.equal(result.status, 401);
+  assert.ok(!result.calls.some(url => url.startsWith("https://script.example.test/")));
+});
