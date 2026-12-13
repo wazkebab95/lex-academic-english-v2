@@ -134,7 +134,7 @@ async function invoke({
       method: "POST", headers, body: JSON.stringify(payload)
     });
     const response = await onRequestPost({ request, env: { FEX_DB: db, ...settings } });
-    return { status: response.status, body: await response.json(), db };
+    return { status: response.status, body: await response.json(), responseHeaders: response.headers, db };
   } finally {
     globalThis.fetch = original;
   }
@@ -144,6 +144,7 @@ test("accepts reviewed submissions using name and email without a personal acces
   const result = await invoke({ token: null });
   assert.equal(result.status, 200);
   assert.equal(result.body.recorded, true);
+  assert.equal(result.responseHeaders.get("Retry-After"), null);
 });
 
 test("creates a learner and active course enrolment for a new name-and-email submission", async () => {
@@ -164,6 +165,7 @@ test("validates the response before creating a learner or course enrolment", asy
     payload: writingPayload({ studentEmail: "new@example.test", essayText: "" })
   });
   assert.equal(result.status, 400);
+  assert.equal(result.responseHeaders.get("Retry-After"), null);
   assert.equal(db.learners.has("new@example.test"), false);
   assert.equal(db.enrolments.size, 0);
   assert.equal(db.submissions.size, 0);
@@ -242,6 +244,8 @@ test("limits a single IP address to 100 submission attempts per UTC day", async 
   });
   assert.equal(blocked.status, 429);
   assert.equal(blocked.body.ok, false);
+  const retryAfter = Number(blocked.responseHeaders.get("Retry-After"));
+  assert.ok(Number.isInteger(retryAfter) && retryAfter > 0 && retryAfter <= 86400);
 });
 
 test("keeps the D1 record if the Google Sheets backup fails", async () => {
