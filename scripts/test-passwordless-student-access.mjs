@@ -214,7 +214,7 @@ test("private learning and specialist assessment routes remain protected while r
   assert.doesNotMatch(reviewed, /verifyStudentAccess/);
   assert.match(reviewed, /body\.studentEmail/);
   assert.match(reviewed, /INSERT INTO course_enrolments/);
-  assert.match(reviewed, /DO UPDATE SET status='active'/);
+  assert.doesNotMatch(reviewed,/DO UPDATE SET status='active'/);
   assert.match(readFileSync("functions/api/chapter-3-submit.js", "utf8"), /students\/api\/chapter-3-submit/);
 });
 
