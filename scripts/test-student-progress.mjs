@@ -7,10 +7,10 @@ globalThis.crypto ||= webcrypto;
 const helper=readFileSync("functions/_shared/student-access.js","utf8");
 const source=readFileSync("functions/students/api/progress.js","utf8").replace('import { verifyStudentAccess } from "../../_shared/student-access.js";',helper);
 const {onRequestGet,onRequestPost,validateChoices}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
-const accessToken="a".repeat(64), learner={learner_id:"learner-1",email:"learner@example.test",course_id:"*"};
+const accessToken="a".repeat(64), learner={learner_id:"learner-1",email:"learner@example.test",course_id:"retail-business-english"};
 function fakeDb(){
  const calls=[];
- return {calls,prepare(sql){return {sql,values:[],bind(...values){this.values=values;return this;},async run(){calls.push({sql,values:this.values});return {success:true};},async first(){calls.push({sql,values:this.values});if(sql.includes("student_access_tokens"))return learner;if(sql.includes("FROM vocabulary_items"))return {item_id:"sku"};return null;},async all(){calls.push({sql,values:this.values});return {results:[]};}};}};
+ return {calls,prepare(sql){return {sql,values:[],bind(...values){this.values=values;return this;},async run(){calls.push({sql,values:this.values});return {success:true};},async first(){calls.push({sql,values:this.values});if(sql.includes("student_access_tokens")){const requestedCourseId=this.values[1];return !requestedCourseId||requestedCourseId===learner.course_id?learner:null;}if(sql.includes("FROM vocabulary_items"))return {item_id:"sku"};return null;},async all(){calls.push({sql,values:this.values});return {results:[]};}};}};
 }
 async function invoke({token=accessToken,method="GET",payload,db=fakeDb(),origin="https://lexacademicenglish.co.uk"}={}){
  const headers={};if(token)headers["X-Student-Access-Token"]=token;if(payload!==undefined)headers["Content-Type"]="application/json";if(origin)headers.Origin=origin;

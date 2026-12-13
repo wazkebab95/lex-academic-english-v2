@@ -10,6 +10,7 @@ on:
       - feat/unified-retail-submissions-dashboard
       - feat/passwordless-student-submission-access
       - fix/reviewed-submission-validation-and-rate-limits
+      - fix/course-scoped-access-and-enrolment-validation
     paths:
       - "lexacademicenglish_multipage/students/retail/learning-path/index.html"
       - "lexacademicenglish_multipage/students/mun/**"
@@ -35,6 +36,8 @@ on:
       - "scripts/test-student-progress.mjs"
       - "functions/students/api/submissions.js"
       - "functions/_shared/student-access.js"
+      - "functions/_shared/course-catalog.js"
+      - "scripts/test-course-catalog.mjs"
       - "functions/students/api/homework.js"
       - "functions/api/teacher-enrolment.js"
       - "functions/api/submit-ielts.js"

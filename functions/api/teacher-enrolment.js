@@ -1,12 +1,8 @@
 import { issueStudentAccessToken } from "../_shared/student-access.js";
+import { resolveCourseId, COURSE_CATALOG } from "../_shared/course-catalog.js";
 import { verifyTeacherIdentity } from "./teacher-data.js";
 
-const COURSES = {
-  "retail-business-english": "Retail Business English",
-  "ielts-academic": "IELTS Academic",
-  "fex-writing": "Academic Writing",
-  "engineering-english": "Electrical & Electronics Engineering"
-};
+const COURSES = COURSE_CATALOG;
 
 function json(status, payload) {
   return new Response(JSON.stringify(payload), {
@@ -19,8 +15,6 @@ function json(status, payload) {
   });
 }
 
-// A browser visit uses GET. Return an explicit method response so route
-// registration can be checked without attempting an enrolment.
 export async function onRequestGet() {
   return json(405, {
     ok: false,
@@ -58,13 +52,15 @@ export async function onRequestPost({ request, env }) {
     }
 
     const email = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
-    const courseId = typeof payload?.courseId === "string" && Object.prototype.hasOwnProperty.call(COURSES, payload.courseId) ? payload.courseId : "retail-business-english";
+    const courseId = resolveCourseId(payload?.courseId);
+    if (!courseId) {
+      return json(400, { ok: false, error: "Select a valid course before enrolling the learner." });
+    }
     const courseName = COURSES[courseId];
     if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json(400, { ok: false, error: "Enter a valid learner email address." });
     }
 
-    // Match email addresses case-insensitively before creating a new learner.
     let learner = await env.FEX_DB.prepare(
       "SELECT learner_id, email FROM learners WHERE lower(email)=? LIMIT 1"
     ).bind(email).first();
@@ -88,9 +84,9 @@ export async function onRequestPost({ request, env }) {
     ).bind(learner.learner_id, courseId).first();
 
     if (existingEnrolment?.status === "active") {
-      const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id);
+      const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id, courseId);
       return json(200, { ok: true, alreadyEnrolled: true, email: learner.email,
-        studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken,
+        studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken + "&course=" + encodeURIComponent(courseId),
         message: learner.email + " is already enrolled in " + courseName + ". A fresh password-free learner link has been issued." });
     }
 
@@ -113,9 +109,9 @@ export async function onRequestPost({ request, env }) {
       return json(500, { ok: false, error: "The learner record exists, but the course enrolment could not be confirmed." });
     }
 
-    const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id);
+    const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id, courseId);
     return json(201, { ok: true, alreadyEnrolled: false, email: learner.email,
-      studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken,
+      studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken + "&course=" + encodeURIComponent(courseId),
       message: learner.email + " has been enrolled in " + courseName + " and a password-free learner link has been issued." });
   } catch (error) {
     if (Number.isInteger(error?.status)) {
