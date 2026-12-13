@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
     await verifyTeacherIdentity(request, env);
 
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) {
-      return json(415, { ok: false, error: "Send the learner email as JSON." });
+      return json(415, { ok: false, error: "Send the learner details as JSON." });
     }
 
     const origin = request.headers.get("Origin");
@@ -52,6 +52,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const email = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
+    const fullName = typeof payload?.fullName === "string" ? payload.fullName.trim().replace(/\s+/g, " ") : "";
     const courseId = resolveCourseId(payload?.courseId);
     if (!courseId) {
       return json(400, { ok: false, error: "Select a valid course before enrolling the learner." });
@@ -60,24 +61,29 @@ export async function onRequestPost({ request, env }) {
     if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json(400, { ok: false, error: "Enter a valid learner email address." });
     }
+    if (!fullName || fullName.length > 120 || /[\u0000-\u001f\u007f]/.test(fullName)) {
+      return json(400, { ok: false, error: "Enter the learner’s full name (up to 120 characters)." });
+    }
 
     let learner = await env.FEX_DB.prepare(
-      "SELECT learner_id, email FROM learners WHERE lower(email)=? LIMIT 1"
+      "SELECT learner_id, email, full_name FROM learners WHERE lower(email)=? LIMIT 1"
     ).bind(email).first();
 
     if (!learner) {
       await env.FEX_DB.prepare(
-        "INSERT INTO learners (learner_id, email) VALUES (?, ?) ON CONFLICT(email) DO NOTHING"
-      ).bind(crypto.randomUUID(), email).run();
+        "INSERT INTO learners (learner_id, email, full_name) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING"
+      ).bind(crypto.randomUUID(), email, fullName).run();
 
       learner = await env.FEX_DB.prepare(
-        "SELECT learner_id, email FROM learners WHERE lower(email)=? LIMIT 1"
+        "SELECT learner_id, email, full_name FROM learners WHERE lower(email)=? LIMIT 1"
       ).bind(email).first();
     }
 
     if (!learner) {
       return json(500, { ok: false, error: "The learner record could not be created." });
     }
+
+    await env.FEX_DB.prepare("UPDATE learners SET full_name=? WHERE learner_id=?").bind(fullName, learner.learner_id).run();
 
     const existingEnrolment = await env.FEX_DB.prepare(
       "SELECT status FROM course_enrolments WHERE learner_id=? AND course_id=?"
@@ -87,7 +93,7 @@ export async function onRequestPost({ request, env }) {
       const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id, courseId);
       return json(200, { ok: true, alreadyEnrolled: true, email: learner.email,
         studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken + "&course=" + encodeURIComponent(courseId),
-        message: learner.email + " is already enrolled in " + courseName + ". A fresh password-free learner link has been issued." });
+        message: fullName + " (" + learner.email + ") is already enrolled in " + courseName + ". A fresh password-free learner link has been issued." });
     }
 
     if (existingEnrolment) {
@@ -112,7 +118,7 @@ export async function onRequestPost({ request, env }) {
     const accessToken = await issueStudentAccessToken(env.FEX_DB, learner.learner_id, courseId);
     return json(201, { ok: true, alreadyEnrolled: false, email: learner.email,
       studentAccessUrl: new URL("/students/", request.url).toString() + "#access=" + accessToken + "&course=" + encodeURIComponent(courseId),
-      message: learner.email + " has been enrolled in " + courseName + " and a password-free learner link has been issued." });
+      message: fullName + " (" + learner.email + ") has been enrolled in " + courseName + " and a password-free learner link has been issued." });
   } catch (error) {
     if (Number.isInteger(error?.status)) {
       return json(error.status, { ok: false, error: error.message });
