@@ -33,7 +33,7 @@
     <nav class="top-actions" aria-label="Teacher navigation"><a href="/students/writing/">Writing Lab</a><a href="/outcomes.html">Learner outcomes</a><button class="btn secondary" id="refreshBtn" type="button">Refresh data</button></nav>
   </div></header>
   <main>
-    <section class="page-head"><div><div class="eyebrow">Lex Academic English · Instructor area</div><h1>Teacher Dashboard</h1><p>Review learner activity and inspect submitted work in one place.</p></div><div id="syncStatus" class="sync" role="status" aria-live="polite">Connecting securely…</div></section>
+    <section class="page-head"><div><div class="eyebrow">Fex Studio · Instructor area</div><h1>Teacher Dashboard</h1><p>Review learner activity and inspect submitted work in one place.</p></div><div id="syncStatus" class="sync" role="status" aria-live="polite">Connecting securely…</div></section>
     <div id="notice" class="notice" role="status" aria-live="polite"></div>
     <section class="kpis" aria-label="Activity overview">
       <article class="kpi"><div class="kpi-label">Enrolled learners</div><div class="kpi-value" id="kpiStudents">—</div><div class="kpi-note">Active course accounts</div></article>
@@ -255,7 +255,7 @@
         const sourceLabel=data.dataSource==='fex_d1'?'Fex database':data.dataSource==='fex_d1_legacy'?'Fex database + legacy archive':data.dataSource==='legacy_sheets'?'Legacy Google Sheets':'Teacher records';
         el('syncStatus').textContent='Loaded '+synced+' · '+sourceLabel+' · '+text(data.instructor,'Teacher account');
         el('syncStatus').dataset.lastSynced=synced;
-        if(!state.records.length){el('notice').textContent='Your secure connection is working, but no learner activity was returned by the connected data source.';el('notice').className='notice show info';}
+        if(!state.records.length&&!state.learners.length){el('notice').textContent='Your secure connection is working, but no learner activity was returned by the connected data source.';el('notice').className='notice show info';}
         render();
       }catch(error){
         dashboardRetryDelay=Math.min(dashboardRetryDelay*2,5*60*1000);
