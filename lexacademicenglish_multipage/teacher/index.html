@@ -272,7 +272,7 @@
     }
     el('enrolForm').addEventListener('submit',async event=>{
       event.preventDefault();
-      const fullName=el('enrolName').value.trim().replace(/\\s+/g,' ');
+      const fullName=el('enrolName').value.trim().replace(/\s+/g,' ');
       const email=el('enrolEmail').value.trim().toLowerCase();
       if(!fullName||!email)return;
       const submit=el('enrolBtn');const status=el('enrolStatus');submit.disabled=true;submit.textContent='Adding…';status.className='enrol-status';status.textContent='Checking the learner record…';
