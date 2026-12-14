@@ -29,10 +29,11 @@ function base64url(value) {
 async function makeToken(overrides = {}) {
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "teacher-test-key" }));
-  const claims = base64url(JSON.stringify({
+  const claimPayload = overrides === null ? null : {
     iss: teamOrigin, aud: [audience], email: allowedEmail,
     exp: now + 3600, nbf: now - 10, iat: now, ...overrides
-  }));
+  };
+  const claims = base64url(JSON.stringify(claimPayload));
   const unsigned = header + "." + claims;
   const signature = await webcrypto.subtle.sign(
     { name: "RSASSA-PKCS1-v1_5" }, pair.privateKey, encoder.encode(unsigned)
@@ -47,7 +48,7 @@ const env = {
   GOOGLE_SHEET_WEBHOOK_URL: "https://script.example.test/exec"
 };
 
-async function invoke({ token, claims, settings = {}, upstreamStatus = 200, upstreamResponses, identityHeader } = {}) {
+async function invoke({ token, claims = {}, settings = {}, upstreamStatus = 200, upstreamResponses, identityHeader } = {}) {
   const originalFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (input) => {
@@ -70,7 +71,7 @@ async function invoke({ token, claims, settings = {}, upstreamStatus = 200, upst
     throw new Error("Unexpected outbound request");
   };
   try {
-    const jwt = token || await makeToken(claims || {});
+    const jwt = token || await makeToken(claims);
     const headers = { "Cf-Access-Jwt-Assertion": jwt };
     if (identityHeader) headers["Cf-Access-Authenticated-User-Email"] = identityHeader;
     const request = new Request("https://example.test/api/teacher-data", { headers });
@@ -196,6 +197,19 @@ test("rejects tokens issued too far in the future", async () => {
 
 test("rejects tokens with a non-numeric expiry claim", async () => {
   const result = await invoke({ claims: { exp: "not-a-timestamp" } });
+  assert.equal(result.status, 401);
+  assert.ok(!result.calls.some(url => url.startsWith("https://script.example.test/")));
+});
+
+
+test("rejects a signed JWT with null claims before requesting learner data", async () => {
+  const result = await invoke({ claims: null });
+  assert.equal(result.status, 401);
+  assert.ok(!result.calls.some(url => url.startsWith("https://script.example.test/")));
+});
+
+test("rejects a signed JWT with array claims before requesting learner data", async () => {
+  const result = await invoke({ claims: [] });
   assert.equal(result.status, 401);
   assert.ok(!result.calls.some(url => url.startsWith("https://script.example.test/")));
 });
