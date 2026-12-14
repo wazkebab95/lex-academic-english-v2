@@ -121,6 +121,10 @@ export async function verifyTeacherIdentity(request, env) {
   }
   if (!validSignature) throw new AuthError(401, "The teacher sign-in could not be verified.");
 
+  if (!claims || typeof claims !== "object" || Array.isArray(claims)) {
+    throw new AuthError(401, "The teacher sign-in could not be verified.");
+  }
+
   const now = Math.floor(Date.now() / 1000);
   const tokenAudiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
   if (
