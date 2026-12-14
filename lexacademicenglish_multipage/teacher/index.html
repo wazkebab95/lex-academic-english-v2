@@ -236,9 +236,16 @@
       try{
         const response=await fetch('/api/teacher-data',{method:'GET',credentials:'same-origin',headers:{Accept:'application/json'},cache:'no-store'});
         const contentType=response.headers.get('content-type')||'';
-        if(response.redirected||!contentType.toLowerCase().includes('application/json'))throw new Error('Your teacher sign-in may have expired. Refresh the page and complete Cloudflare Access sign-in.');
+        // A fetch follows Cloudflare Access redirects in the background. If that
+        // happens, move the browser to the actual Access URL so the teacher can
+        // complete sign-in instead of leaving the login page hidden inside fetch.
+        if(response.redirected){
+          window.location.assign(response.url);
+          return;
+        }
+        if(!contentType.toLowerCase().includes('application/json'))throw new Error('The teacher sign-in could not be completed. Open the teacher dashboard again to start Cloudflare Access sign-in.');
         let data;try{data=await response.json();}catch{throw new Error('The teacher data service returned an unreadable response.');}
-        if(response.status===401)throw new Error('Teacher sign-in required. Please refresh and sign in through Cloudflare Access.');
+        if(response.status===401)throw new Error('Cloudflare Access did not provide a valid teacher sign-in token to the dashboard API. Check that the Access application covers this exact hostname and /api/teacher-data path, then sign in again.');
         if(response.status===403)throw new Error('This account is not authorised for the teacher dashboard.');
         if(!response.ok||!data.ok)throw new Error(data.error||'The teacher data service could not load your records.');
         loadedSuccessfully=true;dashboardRetryDelay=60*1000;
