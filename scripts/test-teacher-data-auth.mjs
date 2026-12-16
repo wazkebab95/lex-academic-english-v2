@@ -29,7 +29,7 @@ function base64url(value) {
 async function makeToken(overrides = {}) {
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "teacher-test-key" }));
-  const claimPayload = overrides === null ? null : {
+  const claimPayload = overrides === null || Array.isArray(overrides) ? overrides : {
     iss: teamOrigin, aud: [audience], email: allowedEmail,
     exp: now + 3600, nbf: now - 10, iat: now, ...overrides
   };
