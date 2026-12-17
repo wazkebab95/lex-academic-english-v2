@@ -29,7 +29,7 @@ function base64url(value) {
 async function makeToken(overrides = {}) {
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "teacher-test-key" }));
-  const claimPayload = overrides === null || Array.isArray(overrides) ? overrides : {
+  const claimPayload = overrides === null || typeof overrides !== "object" || Array.isArray(overrides) ? overrides : {
     iss: teamOrigin, aud: [audience], email: allowedEmail,
     exp: now + 3600, nbf: now - 10, iat: now, ...overrides
   };
@@ -213,3 +213,11 @@ test("rejects a signed JWT with array claims before requesting learner data", as
   assert.equal(result.status, 401);
   assert.ok(!result.calls.some(url => url.startsWith("https://script.example.test/")));
 });
+
+for (const malformedClaims of ["claims-as-string", 42, true]) {
+  test(`rejects signed JWT claims containing primitive value ${String(malformedClaims)}`, async () => {
+    const result = await invoke({ claims: malformedClaims });
+    assert.equal(result.status, 401);
+    assert.ok(!result.calls.some(url => url.startsWith("https://script.example.test/")));
+  });
+}
