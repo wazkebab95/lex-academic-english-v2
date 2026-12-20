@@ -16,7 +16,7 @@ async function invoke({token=accessToken,method="GET",payload,db=fakeDb(),origin
  const headers={};if(token)headers["X-Student-Access-Token"]=token;if(payload!==undefined)headers["Content-Type"]="application/json";if(origin)headers.Origin=origin;
  const request=new Request("https://lexacademicenglish.co.uk/students/api/progress",{method,headers,body:payload===undefined?undefined:JSON.stringify(payload)});
  const response=method==="POST"?await onRequestPost({request,env:{FEX_DB:db}}):await onRequestGet({request,env:{FEX_DB:db}});
- return {status:response.status,body:await response.json(),db};
+ return {status:response.status,body:await response.json(),headers:response.headers,db};
 }
 test("requires a personal learner link",async()=>{assert.equal((await invoke({token:null})).status,401);});
 test("loads progress for an active learner",async()=>{const r=await invoke();assert.equal(r.status,200);assert.equal(r.body.ok,true);});
@@ -51,3 +51,5 @@ test("student progress and learning-path pages use the shared access bridge",()=
  assert.match(page,/student-access\.js/);assert.match(page,/request\(["']\/students\/api\/progress/);
  assert.match(path,/student-access\.js/);assert.match(path,/saveModuleProgress\(module\)/);assert.match(path,/\/students\/api\/progress/);
 });
+
+test("progress API responses are not cacheable and prevent MIME sniffing",async()=>{\n const read=await invoke();\n assert.equal(read.status,200);\n assert.equal(read.headers.get("cache-control"),"no-store");\n assert.equal(read.headers.get("x-content-type-options"),"nosniff");\n const write=await invoke({method:"POST",payload:{action:"module_progress",moduleId:"vocabulary",choices:[0,1,1,0,0,0]}});\n assert.equal(write.status,200);\n assert.equal(write.headers.get("cache-control"),"no-store");\n assert.equal(write.headers.get("x-content-type-options"),"nosniff");\n});\n
