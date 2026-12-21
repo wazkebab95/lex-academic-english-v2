@@ -52,4 +52,13 @@ test("student progress and learning-path pages use the shared access bridge",()=
  assert.match(path,/student-access\.js/);assert.match(path,/saveModuleProgress\(module\)/);assert.match(path,/\/students\/api\/progress/);
 });
 
-test("progress API responses are not cacheable and prevent MIME sniffing",async()=>{\n const read=await invoke();\n assert.equal(read.status,200);\n assert.equal(read.headers.get("cache-control"),"no-store");\n assert.equal(read.headers.get("x-content-type-options"),"nosniff");\n const write=await invoke({method:"POST",payload:{action:"module_progress",moduleId:"vocabulary",choices:[0,1,1,0,0,0]}});\n assert.equal(write.status,200);\n assert.equal(write.headers.get("cache-control"),"no-store");\n assert.equal(write.headers.get("x-content-type-options"),"nosniff");\n});\n
+test("progress API responses are not cacheable and prevent MIME sniffing",async()=>{
+ const read=await invoke();
+ assert.equal(read.status,200);
+ assert.equal(read.headers.get("cache-control"),"no-store");
+ assert.equal(read.headers.get("x-content-type-options"),"nosniff");
+ const write=await invoke({method:"POST",payload:{action:"module_progress",moduleId:"vocabulary",choices:[0,1,1,0,0,0]}});
+ assert.equal(write.status,200);
+ assert.equal(write.headers.get("cache-control"),"no-store");
+ assert.equal(write.headers.get("x-content-type-options"),"nosniff");
+});
