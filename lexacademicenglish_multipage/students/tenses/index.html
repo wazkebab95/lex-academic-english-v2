@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="English tense systems: understand when, why and how each structure is used through guided examples, hints and practice.">
+<title>English Tenses | Fex Studio</title>
+<script src="/assets/student-access.js"></script>
+<link rel="stylesheet" href="/assets/halcyon-theme.css">
+<style>
+:root {
+  --halcyon-paper: #FAF9F6;
+  --halcyon-stone: #F3F1EC;
+  --halcyon-navy: #1B365D;
+  --halcyon-ink: #1E242B;
+  --halcyon-muted: #5A626A;
+  --halcyon-bronze: #8B5E34;
+  --halcyon-line: #E5E2DC;
+  --halcyon-slate: #E7EDF4;
+  --halcyon-ok-bg: #F0F8F3;
+  --halcyon-ok-line: #8ABCA4;
+  --halcyon-ok-ink: #17593E;
+  --halcyon-err-bg: #FFF5F3;
+  --halcyon-err-line: #D9A19B;
+  --halcyon-err-ink: #8C2D27;
+  --halcyon-serif: 'Cormorant Garamond', Georgia, serif;
+  --halcyon-sans: 'Inter', 'Plus Jakarta Sans', Arial, sans-serif;
+  --halcyon-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--halcyon-paper);
+  color: var(--halcyon-ink);
+  font: 16px/1.65 var(--halcyon-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+h1, h2, h3, p { margin-top: 0; }
+button:focus-visible, a:focus-visible {
+  outline: 3px solid #C9A77F;
+  outline-offset: 3px;
+}
+
+/* Standard Fex Studio Top Navigation */
+.fex-nav {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  background: var(--halcyon-paper);
+  border-bottom: 1px solid var(--halcyon-line);
+}
+.fex-nav__inner {
+  width: min(100% - 2.5rem, 1180px);
+  min-height: 74px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.fex-brand {
+  flex: 0 0 auto;
+  color: var(--halcyon-navy);
+  font: 600 1.65rem/1 var(--halcyon-serif);
+  letter-spacing: .02em;
+  text-decoration: none;
+}
+.fex-brand small {
+  display: block;
+  margin-top: .32rem;
+  color: var(--halcyon-bronze);
+  font: 600 .58rem/1.2 var(--halcyon-sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.fex-nav__links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(.8rem, 1.5vw, 1.45rem);
+}
+.fex-nav__links a {
+  color: var(--halcyon-ink);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fex-nav__links a:hover { color: var(--halcyon-bronze); }
+.fex-nav__links .portal-link {
+  padding: .6rem .95rem;
+  border: 1px solid var(--halcyon-navy);
+  color: var(--halcyon-navy);
+}
+.fex-nav__links .portal-link:hover {
+  background: var(--halcyon-navy);
+  color: var(--halcyon-paper);
+}
+.fex-nav__toggle {
+  display: none;
+  border: 1px solid var(--halcyon-line);
+  background: transparent;
+  color: var(--halcyon-navy);
+  padding: .45rem .7rem;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Main Container */
+.fex-shell {
+  width: min(100% - 2.5rem, 1180px);
+  margin: 0 auto;
+  padding: clamp(2.25rem, 4.5vw, 3.5rem) 0 4.5rem;
+}
+
+/* Unified Editorial Masthead & Flush Tab Rail */
+.fex-masthead {
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid var(--halcyon-line);
+}
+.fex-masthead__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 2rem;
+  align-items: end;
+  padding-bottom: 1.75rem;
+}
+.fex-eyebrow {
+  display: block;
+  margin-bottom: .5rem;
+  color: var(--halcyon-bronze);
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.fex-masthead h1 {
+  margin: 0;
+  color: var(--halcyon-navy);
+  font: 500 clamp(2.3rem, 4.2vw, 3.5rem)/1.04 var(--halcyon-serif);
+  letter-spacing: -.02em;
+}
+.fex-masthead__note {
+  margin: 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--halcyon-bronze);
+  color: var(--halcyon-muted);
+  font-size: .88rem;
+  line-height: 1.65;
+}
+.fex-masthead__note code {
+  font-family: var(--halcyon-mono);
+  font-size: .78rem;
+  color: var(--halcyon-navy);
+}
+
+.fex-tab-rail {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--halcyon-line);
+}
+.fex-tab {
+  padding: .85rem 1.25rem;
+  border: 0;
+  border-right: 1px solid var(--halcyon-line);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--halcyon-muted);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  transition: color .15s, background .15s;
+}
+.fex-tab:hover {
+  color: var(--halcyon-navy);
+  background: var(--halcyon-stone);
+}
+.fex-tab.is-active {
+  background: var(--halcyon-stone);
+  border-bottom-color: var(--halcyon-navy);
+  color: var(--halcyon-navy);
+}
+
+.view-panel[hidden] { display: none; }
+
+/* Paired 2-Column Track Sections */
+.track-section { margin-bottom: 2.75rem; }
+.track-section:last-child { margin-bottom: 0; }
+.track-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .6rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--halcyon-navy);
+}
+.track-head h2 {
+  margin: 0;
+  color: var(--halcyon-navy);
+  font: 500 1.65rem/1.1 var(--halcyon-serif);
+}
+.track-code {
+  color: var(--halcyon-bronze);
+  font: 600 .66rem/1 var(--halcyon-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.module-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+.module-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--halcyon-stone);
+  border: 1px solid var(--halcyon-line);
+  padding: 1.35rem;
+}
+.module-card.is-locked {
+  background: var(--halcyon-paper);
+}
+.module-card__body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.module-card__info {
+  min-width: 0;
+}
+.module-card__level {
+  display: block;
+  margin-bottom: .35rem;
+  color: var(--halcyon-bronze);
+  font: 600 .64rem/1 var(--halcyon-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.module-card__title {
+  margin: 0 0 .45rem;
+  color: var(--halcyon-navy);
+  font: 500 1.4rem/1.15 var(--halcyon-serif);
+}
+.module-card.is-locked .module-card__title {
+  color: var(--halcyon-muted);
+}
+.module-card__meta {
+  margin: 0;
+  color: var(--halcyon-muted);
+  font-size: .8rem;
+}
+.module-card__meta code {
+  font-family: var(--halcyon-mono);
+  font-size: .74rem;
+  color: var(--halcyon-navy);
+}
+.module-card__action {
+  flex: 0 0 auto;
+}
+
+/* Standardised Buttons */
+.btn-primary {
+  padding: .62rem 1.05rem;
+  border: 1px solid var(--halcyon-navy);
+  background: var(--halcyon-navy);
+  color: var(--halcyon-paper);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #132847;
+}
+.btn-primary:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.btn-secondary {
+  padding: .58rem .95rem;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-paper);
+  color: var(--halcyon-navy);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.btn-secondary:hover {
+  border-color: var(--halcyon-navy);
+}
+.btn-locked {
+  padding: .6rem .9rem;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-stone);
+  color: var(--halcyon-muted);
+  font: 600 .64rem/1 var(--halcyon-mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: not-allowed;
+}
+
+/* Bottom-Aligned Progress Rail */
+.progress-rail {
+  margin-top: 1.25rem;
+  height: 3px;
+  width: 100%;
+  background: var(--halcyon-line);
+}
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--halcyon-bronze);
+  transition: width .25s ease;
+}
+.progress-bar.is-passed {
+  background: var(--halcyon-navy);
+}
+
+/* Focused Study & Practice Panel */
+.study-panel {
+  background: var(--halcyon-stone);
+  border: 1px solid var(--halcyon-line);
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+}
+.study-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.25rem;
+  padding-bottom: 1.2rem;
+  margin-bottom: 1.65rem;
+  border-bottom: 1px solid var(--halcyon-line);
+  flex-wrap: wrap;
+}
+.study-head h2 {
+  margin: .15rem 0 .3rem;
+  color: var(--halcyon-navy);
+  font: 500 clamp(1.75rem, 3vw, 2.35rem)/1.1 var(--halcyon-serif);
+}
+
+/* Baseline-Locked When / Why / How Tri-Column Cards */
+.wwh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+  align-items: stretch;
+}
+.wwh-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  background: var(--halcyon-paper);
+  border: 1px solid var(--halcyon-line);
+  border-top: 2px solid var(--halcyon-navy);
+}
+.wwh-label {
+  display: block;
+  margin-bottom: .45rem;
+  color: var(--halcyon-bronze);
+  font: 600 .64rem/1 var(--halcyon-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.wwh-card h3 {
+  margin: 0 0 .5rem;
+  color: var(--halcyon-navy);
+  font: 500 1.3rem/1.15 var(--halcyon-serif);
+}
+.wwh-card p {
+  margin: 0 0 1rem;
+  color: var(--halcyon-ink);
+  font-size: .84rem;
+  line-height: 1.62;
+}
+.wwh-example-box {
+  margin-top: auto;
+  padding: .75rem .85rem;
+  background: var(--halcyon-stone);
+  border-left: 2px solid var(--halcyon-bronze);
+  color: var(--halcyon-ink);
+  font-size: .78rem;
+  line-height: 1.52;
+}
+.wwh-example-title {
+  display: block;
+  margin-bottom: .4rem;
+  color: var(--halcyon-navy);
+  font: 600 .62rem/1 var(--halcyon-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.wwh-example-list {
+  margin: 0;
+  padding-left: 1rem;
+  display: grid;
+  gap: .35rem;
+}
+.wwh-example-list li strong {
+  color: var(--halcyon-navy);
+}
+
+/* Applied Practice Zone */
+.practice-zone {
+  padding-top: 1.65rem;
+  border-top: 1px solid var(--halcyon-line);
+}
+.practice-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.practice-head h3 {
+  margin: 0;
+  color: var(--halcyon-navy);
+  font: 500 1.55rem/1.15 var(--halcyon-serif);
+}
+.practice-meta-group {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.mono-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .42rem .7rem;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-paper);
+  color: var(--halcyon-navy);
+  font: 600 .7rem/1 var(--halcyon-mono);
+}
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .42rem .7rem;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-paper);
+  color: var(--halcyon-bronze);
+  font: 600 .66rem/1 var(--halcyon-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.practice-prompt {
+  margin-bottom: .9rem;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--halcyon-ink);
+  line-height: 1.55;
+}
+
+/* Hint Bar & Circular "i" Button */
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-bottom: 1.1rem;
+}
+.info-btn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--halcyon-navy);
+  border-radius: 50%;
+  background: var(--halcyon-paper);
+  color: var(--halcyon-navy);
+  font: 700 .75rem/1 var(--halcyon-sans);
+  display: grid;
+  place-items: center;
+}
+.info-btn:hover {
+  background: var(--halcyon-navy);
+  color: var(--halcyon-paper);
+}
+.hint-drawer {
+  flex: 1;
+  padding: .65rem .85rem;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-paper);
+  color: var(--halcyon-ink);
+  font-size: .8rem;
+  line-height: 1.55;
+}
+.hint-drawer[hidden] { display: none; }
+
+/* Answer Option Cards */
+.options-stack {
+  display: grid;
+  gap: .65rem;
+}
+.option-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .75rem;
+  align-items: center;
+  padding: .9rem 1rem;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-paper);
+}
+.option-item.is-correct {
+  border-color: var(--halcyon-ok-line);
+  background: var(--halcyon-ok-bg);
+}
+.option-item.is-incorrect {
+  border-color: var(--halcyon-err-line);
+  background: var(--halcyon-err-bg);
+}
+.option-select {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--halcyon-ink);
+  text-align: left;
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.option-note {
+  grid-column: 1 / -1;
+  margin-top: .25rem;
+  padding: .75rem .85rem;
+  background: var(--halcyon-stone);
+  border-top: 1px solid var(--halcyon-line);
+  color: var(--halcyon-ink);
+  font-size: .78rem;
+  line-height: 1.55;
+}
+.option-note[hidden] { display: none; }
+.option-note strong {
+  display: block;
+  margin-bottom: .2rem;
+  color: var(--halcyon-navy);
+}
+
+/* Automated Response Banner */
+.auto-feedback {
+  margin-top: 1rem;
+  padding: .95rem 1.05rem;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-slate);
+  color: var(--halcyon-ink);
+  font-size: .85rem;
+  line-height: 1.6;
+}
+.auto-feedback[hidden] { display: none; }
+.auto-feedback.is-ok {
+  border-color: var(--halcyon-ok-line);
+  background: var(--halcyon-ok-bg);
+  color: var(--halcyon-ok-ink);
+}
+.auto-feedback.is-err {
+  border-color: var(--halcyon-err-line);
+  background: var(--halcyon-err-bg);
+  color: var(--halcyon-err-ink);
+}
+
+.practice-foot {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--halcyon-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Reference Matrix Table */
+.fex-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-paper);
+  font-size: .84rem;
+}
+.fex-table th, .fex-table td {
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--halcyon-line);
+  border-right: 1px solid var(--halcyon-line);
+  text-align: left;
+  vertical-align: top;
+}
+.fex-table th {
+  background: var(--halcyon-stone);
+  color: var(--halcyon-navy);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.table-ex-list {
+  margin: .45rem 0 0;
+  padding-left: 1rem;
+  color: var(--halcyon-muted);
+  font-size: .78rem;
+  display: grid;
+  gap: .25rem;
+}
+
+@media (max-width: 960px) {
+  .fex-masthead__grid { grid-template-columns: 1fr; gap: 1.15rem; }
+  .module-pair-grid { grid-template-columns: 1fr; }
+  .wwh-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .fex-nav__inner, .fex-shell { width: min(100% - 2rem, 1180px); }
+  .fex-nav__inner { min-height: 66px; flex-wrap: wrap; padding: .65rem 0; }
+  .fex-nav__toggle { display: block; }
+  .fex-nav__links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: .35rem 0 .7rem;
+  }
+  .fex-nav__links.is-open { display: flex; }
+  .fex-nav__links a {
+    padding: .65rem 0;
+    border-top: 1px solid var(--halcyon-line);
+  }
+  .fex-nav__links .portal-link {
+    margin-top: .45rem;
+    text-align: center;
+  }
+  .fex-tab { flex: 1 1 50%; text-align: center; border-bottom: 1px solid var(--halcyon-line); }
+  .module-card__body { flex-direction: column; align-items: stretch; }
+  .practice-foot { flex-direction: column; align-items: stretch; }
+}
+</style>
+</head>
+<body>
+
+<header class="fex-nav">
+  <div class="fex-nav__inner">
+    <a class="fex-brand" href="/">Fex Studio<small>Independent academic training</small></a>
+    <button class="fex-nav__toggle" type="button" aria-expanded="false" aria-controls="fex-navigation">Menu</button>
+    <nav class="fex-nav__links" id="fex-navigation" aria-label="Primary navigation">
+      <a href="/">Home</a>
+      <a href="/services">Services</a>
+      <a href="/ielts-preparation">IELTS Preparation</a>
+      <a href="/outcomes">Outcomes</a>
+      <a href="/about">About</a>
+      <a class="portal-link" href="/students/">Student Portal</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="fex-shell">
+  <header class="fex-masthead">
+    <div class="fex-masthead__grid">
+      <div>
+        <span class="fex-eyebrow">Student Portal · Grammar Pathway</span>
+        <h1>English Tense Systems</h1>
+      </div>
+      <p class="fex-masthead__note">Foundation units (<code>101</code>) open first. Achieve <code>70%</code> or higher across the 5 module exercises to unlock its contrast unit (<code>201</code>). Select any <code>i</code> button for structural guidance.</p>
+    </div>
+
+    <nav class="fex-tab-rail" aria-label="Grammar workspace views">
+      <button class="fex-tab is-active" type="button" data-tab="curriculum">Curriculum</button>
+      <button class="fex-tab" type="button" data-tab="reference">When · Why · How Matrix</button>
+      <button class="fex-tab" type="button" data-tab="transcript">Progress Record</button>
+      <button class="fex-tab" type="button" data-tab="drill">Mixed Tense Check</button>
+    </nav>
+  </header>
+
+  <!-- VIEW 1: CURRICULUM TRACKS -->
+  <section class="view-panel" id="tab-curriculum">
+    <div id="tracks-container"></div>
+  </section>
+
+  <!-- FOCUSED STUDY & PRACTICE WORKSPACE -->
+  <section class="view-panel" id="lyceum-workspace" hidden>
+    <div class="study-panel">
+      <div class="study-head">
+        <div>
+          <span class="fex-eyebrow" id="ws-code">PRES101</span>
+          <h2 id="ws-title">Present Simple vs Present Continuous</h2>
+          <p class="module-card__meta">Review the 15 worked examples across When, Why and How before completing the 5 exercises below.</p>
+        </div>
+        <button class="btn-secondary" id="btn-back-tracks" type="button">Back to Curriculum</button>
+      </div>
+
+      <div class="wwh-grid" id="ws-wwh-grid"></div>
+
+      <div class="practice-zone">
+        <div class="practice-head">
+          <h3>Applied Practice</h3>
+          <div class="practice-meta-group">
+            <span class="type-badge" id="drill-type">Exercise 1 · Time-Marker Selection</span>
+            <span class="mono-badge" id="drill-counter">Exercise 1 of 5</span>
+          </div>
+        </div>
+
+        <p class="practice-prompt" id="drill-prompt"></p>
+
+        <div class="hint-row">
+          <button class="info-btn" id="btn-question-hint" type="button" aria-label="Show hint for this exercise" title="Hint">i</button>
+          <div class="hint-drawer" id="question-hint-drawer" hidden></div>
+        </div>
+
+        <div class="options-stack" id="option-list"></div>
+
+        <div class="auto-feedback" id="auto-response" role="status" aria-live="polite" hidden></div>
+
+        <div class="practice-foot">
+          <span class="mono-badge" id="drill-score">Score: 0 / 5</span>
+          <button class="btn-primary" id="btn-next-q" type="button" disabled>Next Exercise</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: WHEN / WHY / HOW MATRIX -->
+  <section class="view-panel" id="tab-reference" hidden>
+    <div class="study-panel">
+      <div class="study-head">
+        <div>
+          <span class="fex-eyebrow">Reference Guide</span>
+          <h2>When, Why & How Comparison</h2>
+          <p class="module-card__meta">Side-by-side summary of time anchor, speaker intention, structure and worked examples.</p>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="fex-table">
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>When (Time Frame & Examples)</th>
+              <th>Why (Speaker Intention & Examples)</th>
+              <th>How (Form & Examples)</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: PROGRESS RECORD -->
+  <section class="view-panel" id="tab-transcript" hidden>
+    <div class="study-panel">
+      <div class="study-head">
+        <div>
+          <span class="fex-eyebrow">Browser Session Record</span>
+          <h2>Module Completion & Scores</h2>
+          <p class="module-card__meta">Scores are stored locally in your browser. A score of 70% or above unlocks the paired 201 unit.</p>
+        </div>
+        <button class="btn-secondary" id="btn-reset-progress" type="button">Reset Record</button>
+      </div>
+      <div id="transcript-list" class="module-pair-grid"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const TENSE_MODULES = [
+  {
+    id: "PRES101",
+    track: "Present Time Systems",
+    trackCode: "TRACK 01",
+    level: "Foundation · 5 exercises",
+    title: "PRES101: Present Simple vs Present Continuous",
+    unlockRequires: null,
+    wwh: [
+      {
+        label: "WHEN · TIME FRAME",
+        heading: "Permanent Facts vs Temporary Moments",
+        body: "Use Present Simple for established routines, general truths and fixed timetables. Use Present Continuous for actions in progress at the moment of speaking or temporary situations around the present.",
+        examples: [
+          "<strong>Routine:</strong> Trains depart from Paddington every twenty minutes.",
+          "<strong>General fact:</strong> Water boils at 100 degrees Celsius at sea level.",
+          "<strong>Fixed timetable:</strong> The morning lecture begins at 09:00 sharp.",
+          "<strong>Right now:</strong> The registrar is checking the attendance sheet at the desk.",
+          "<strong>Temporary period:</strong> She is staying in Oxford for this academic term."
+        ]
+      },
+      {
+        label: "WHY · SPEAKER INTENTION",
+        heading: "Stability vs Temporary Change",
+        body: "Present Simple frames a habit, role or principle as settled and long-term. Present Continuous signals that an activity is unfinished, evolving or limited to a temporary window.",
+        examples: [
+          "<strong>Settled role:</strong> He works as a senior clinical pharmacist in Leeds.",
+          "<strong>Temporary cover:</strong> He is covering a colleague's ward in York this week.",
+          "<strong>Developing trend:</strong> Renewable energy capacity is expanding rapidly across Europe.",
+          "<strong>Habitual policy:</strong> The department reviews all grant proposals every October.",
+          "<strong>Current project:</strong> We are drafting the revised ethics protocol this month."
+        ]
+      },
+      {
+        label: "HOW · STRUCTURE",
+        heading: "Base Verb (+s) vs am / is / are + -ing",
+        body: "Add -s/-es for third-person singular in Present Simple (negatives and questions use do/does + base verb). Pair am/is/are with the -ing participle for Present Continuous. Keep stative verbs in Present Simple.",
+        examples: [
+          "<strong>Third-person -s:</strong> Dr Evans publishes two clinical audits each year.",
+          "<strong>Question (Simple):</strong> Does the laboratory open on Saturday mornings?",
+          "<strong>Negative (Simple):</strong> The courier does not deliver parcels after 18:00.",
+          "<strong>Continuous form:</strong> Are the examiners reviewing the scripts in Room 3?",
+          "<strong>Stative verb:</strong> I understand the committee's concern regarding the budget."
+        ]
+      }
+    ],
+    questions: [
+      {
+        type: "Exercise 1 · Time-Marker Selection",
+        prompt: "Which sentence expresses a temporary living arrangement rather than a permanent address?",
+        hint: "Time marker: 'for the next two months'. Temporary arrangements around the present require am/is/are + -ing.",
+        correct: 1,
+        options: [
+          {
+            text: "My brother lives in a rented flat near the hospital for the next two months.",
+            rule: "Permanent vs temporary aspect",
+            note: "Present Simple ('lives') presents the arrangement as permanent, which conflicts with 'for the next two months'.",
+            feedback: "Incorrect. Present Simple ('lives') signals permanence. Because the stay is limited to two months, use Present Continuous ('is living')."
+          },
+          {
+            text: "My brother is living in a rented flat near the hospital for the next two months.",
+            rule: "Present Continuous for temporary states",
+            note: "'Is living' paired with 'for the next two months' accurately marks a temporary arrangement around now.",
+            feedback: "Correct. Present Continuous ('is living') indicates that the arrangement is temporary and currently in progress."
+          },
+          {
+            text: "My brother is live in a rented flat near the hospital for the next two months.",
+            rule: "Auxiliary + participle agreement",
+            note: "'Is' must be followed by the -ing participle ('living'), not the base infinitive.",
+            feedback: "Incorrect. Present Continuous requires am/is/are followed by the -ing form ('is living')."
+          }
+        ]
+      },
+      {
+        type: "Exercise 2 · Timetable & Schedule Usage",
+        prompt: "Select the standard British English sentence for a scheduled departure on a printed timetable.",
+        hint: "Fixed public timetables use Present Simple even when referring to tonight, because the schedule itself is permanent.",
+        correct: 0,
+        options: [
+          {
+            text: "The last coach to Heathrow departs at 22:15 tonight.",
+            rule: "Present Simple for timetables",
+            note: "Public transport and institutional schedules take Present Simple ('departs'), even with a future time reference.",
+            feedback: "Correct. Fixed timetables use Present Simple ('departs') because the schedule is an established fact."
+          },
+          {
+            text: "The last coach to Heathrow is depart at 22:15 tonight.",
+            rule: "Auxiliary verb complementation",
+            note: "'Is' cannot combine directly with the base verb 'depart'.",
+            feedback: "Incorrect. Use either Present Simple ('departs') or Present Continuous ('is departing'), never 'is depart'."
+          },
+          {
+            text: "The last coach to Heathrow is departing every night at 22:15.",
+            rule: "Habitual frequency markers",
+            note: "'Every night' indicates a regular timetable routine, which calls for Present Simple.",
+            feedback: "Incorrect. 'Every night' marks a permanent routine, so Present Simple ('departs') is required."
+          }
+        ]
+      },
+      {
+        type: "Exercise 3 · Stative vs Dynamic Verbs",
+        prompt: "Which sentence uses a stative verb accurately to express present comprehension?",
+        hint: "Verbs of cognition and state ('understand', 'know', 'belong') describe states rather than actions and do not take -ing.",
+        correct: 2,
+        options: [
+          {
+            text: "I am understanding the committee's concern now.",
+            rule: "Stative verbs",
+            note: "'Understand' describes a cognitive state and does not normally take the continuous form.",
+            feedback: "Incorrect. 'Understand' is a stative verb; even with 'now', use Present Simple ('I understand')."
+          },
+          {
+            text: "I understands the committee's concern now.",
+            rule: "Subject-verb agreement",
+            note: "First-person singular 'I' takes the base verb 'understand' without -s.",
+            feedback: "Incorrect. Only third-person singular subjects (he/she/it) add -s in Present Simple."
+          },
+          {
+            text: "I understand the committee's concern now.",
+            rule: "Stative verbs in Present Simple",
+            note: "Stative verbs use Present Simple to refer to a state true at the moment of speaking.",
+            feedback: "Correct. Stative verbs such as 'understand' take Present Simple to describe a current mental state."
+          }
+        ]
+      },
+      {
+        type: "Exercise 4 · Error Correction",
+        prompt: "Identify the grammatically accurate correction for: 'Why does she works late every Thursday?'",
+        hint: "When the auxiliary 'does' carries the third-person singular inflection, the main verb reverts to its base form.",
+        correct: 1,
+        options: [
+          {
+            text: "Why she works late every Thursday?",
+            rule: "Interrogative auxiliary inversion",
+            note: "Standard English questions require 'do/does' before the subject.",
+            feedback: "Incorrect. Include the auxiliary 'does' before 'she' in Present Simple questions."
+          },
+          {
+            text: "Why does she work late every Thursday?",
+            rule: "does + subject + base verb",
+            note: "'Does' already marks third-person singular, so 'work' takes no -s.",
+            feedback: "Correct. Once 'does' is used, the main verb remains in the bare infinitive ('work')."
+          },
+          {
+            text: "Why is she work late every Thursday?",
+            rule: "Auxiliary mismatch",
+            note: "'Is' cannot precede the bare infinitive 'work', and 'every Thursday' requires Present Simple.",
+            feedback: "Incorrect. 'Every Thursday' signals a regular habit, which takes 'does she work'."
+          }
+        ]
+      },
+      {
+        type: "Exercise 5 · Dual-Meaning Verb Contrast",
+        prompt: "Which sentence uses 'have' as a dynamic action rather than a stative possession?",
+        hint: "When 'have' means 'eat', 'experience' or 'hold a meeting', it is dynamic and can take -ing.",
+        correct: 0,
+        options: [
+          {
+            text: "The director cannot come to the phone because she is having lunch with the auditors.",
+            rule: "Dynamic use of 'have'",
+            note: "'Having lunch' describes an ongoing activity, so Present Continuous is accurate.",
+            feedback: "Correct. Here 'have' means 'eat', which is a dynamic activity in progress ('is having')."
+          },
+          {
+            text: "The university is having three campuses across the Midlands.",
+            rule: "Stative possession",
+            note: "Ownership/possession ('have three campuses') is stative and requires Present Simple ('has').",
+            feedback: "Incorrect. Possession is stative; use Present Simple ('The university has three campuses')."
+          },
+          {
+            text: "He is having a valid British passport in his briefcase.",
+            rule: "Stative possession",
+            note: "Possessing an object takes Present Simple ('has'), not Present Continuous.",
+            feedback: "Incorrect. Use Present Simple ('He has a valid British passport') for possession."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "PRES201",
+    track: "Present Time Systems",
+    trackCode: "TRACK 01 · CONTRAST",
+    level: "Intermediate · 5 exercises",
+    title: "PRES201: Present Perfect vs Past Simple",
+    unlockRequires: "PRES101",
+    wwh: [
+      {
+        label: "WHEN · TIME FRAME",
+        heading: "Unfinished Bridge vs Finished Past Anchor",
+        body: "Use Present Perfect for past actions with a direct consequence now or within an unfinished timeframe (today, this week, since 2021). Use Past Simple when the timeframe is finished (yesterday, last year, in 2023).",
+        examples: [
+          "<strong>Unfinished span:</strong> We have published three papers this academic year.",
+          "<strong>Finished span:</strong> We published two papers last academic year.",
+          "<strong>Starting point:</strong> Dr Nair has led the clinic since September 2022.",
+          "<strong>Closed date:</strong> Dr Nair joined the hospital trust in September 2020.",
+          "<strong>Duration up to now:</strong> They have audited the accounts for six weeks."
+        ]
+      },
+      {
+        label: "WHY · SPEAKER INTENTION",
+        heading: "Present Relevance vs Closed Event",
+        body: "Present Perfect keeps attention on current impact, news or cumulative experience. Past Simple places a completed event cleanly on a closed past timeline.",
+        examples: [
+          "<strong>Present result:</strong> She has lost her security pass, so she cannot enter the lab.",
+          "<strong>Closed narrative:</strong> She lost her pass yesterday morning and collected a spare at noon.",
+          "<strong>Life experience:</strong> Have you ever presented data at an international symposium?",
+          "<strong>Specific occasion:</strong> Yes, I presented my findings in Brussels two years ago.",
+          "<strong>Recent announcement:</strong> The board has approved the revised staffing budget."
+        ]
+      },
+      {
+        label: "HOW · STRUCTURE",
+        heading: "have / has + Past Participle vs Verb-ed (V2)",
+        body: "Form Present Perfect with have/has + past participle (written, seen, updated). Form Past Simple with V2 (wrote, saw, updated) and use 'did + base verb' for questions and negatives.",
+        examples: [
+          "<strong>Present Perfect (+):</strong> The registrar has updated the seminar room allocation.",
+          "<strong>Present Perfect (?):</strong> Have the external examiners returned the moderated marks?",
+          "<strong>Past Simple (+):</strong> The courier delivered the signed contracts at 14:30.",
+          "<strong>Past Simple (?):</strong> When did you submit the final ethics application?",
+          "<strong>Past Simple (-):</strong> The committee did not receive the addendum before Friday."
+        ]
+      }
