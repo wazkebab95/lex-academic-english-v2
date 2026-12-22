@@ -292,6 +292,14 @@
         var choices=[];try{choices=JSON.parse(record.choices_json||"[]");}catch{choices=[];}
         state.answers[module.id]=choices.map(function(choice,index){return choice===null?null:{choice:choice,correct:choice===module.questions[index]?.answer};});
       });
+      if(result.caseStudySubmission&&result.caseStudySubmission.response_text){
+        try{
+          var savedCase=JSON.parse(result.caseStudySubmission.response_text).caseStudy||{};
+          byId("case-priority").value=savedCase.priorities||"";
+          byId("case-supplier").value=savedCase.supplierMessage||"";
+          byId("case-internal").value=savedCase.internalUpdate||"";
+        }catch(error){byId("live-status").textContent="Your case-study progress was found, but its saved answers could not be displayed.";}
+      }
       if(state.caseReviewed)document.querySelectorAll(".case-check").forEach(function(check){check.checked=true;});
       state.remoteReady=true;
       byId("live-status").textContent="Your individual progress has been loaded. You can continue where you left off.";
