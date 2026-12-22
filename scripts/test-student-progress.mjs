@@ -20,6 +20,17 @@ async function invoke({token=accessToken,method="GET",payload,db=fakeDb(),origin
 }
 test("requires a personal learner link",async()=>{assert.equal((await invoke({token:null})).status,401);});
 test("loads progress for an active learner",async()=>{const r=await invoke();assert.equal(r.status,200);assert.equal(r.body.ok,true);});
+test("restores the latest case-study submission only for the verified learner",async()=>{
+ const db=fakeDb(),originalPrepare=db.prepare.bind(db);
+ db.prepare=function(sql){const statement=originalPrepare(sql);if(sql.includes("FROM student_submissions"))statement.first=async()=>({submission_id:"case-study-1234",title:"Retail case study",response_text:JSON.stringify({caseStudy:{priorities:"Check the order and delivery records.",supplierMessage:"Please confirm the shortfall and revised delivery date.",internalUpdate:"The team is checking the store impact."}}),submitted_at:"2026-12-22T00:00:00Z"});return statement;};
+ const r=await invoke({db});
+ assert.equal(r.status,200);
+ assert.equal(r.body.caseStudySubmission.submission_id,"case-study-1234");
+ const lookup=db.calls.find(call=>call.sql.includes("FROM student_submissions"));
+ assert.ok(lookup);
+ assert.equal(lookup.values[0],learner.learner_id);
+ assert.equal(lookup.values[1],"retail-business-english");
+});
 test("fails closed when D1 is unavailable",async()=>{const request=new Request("https://lexacademicenglish.co.uk/students/api/progress");const response=await onRequestGet({request,env:{}});assert.equal(response.status,503);});
 test("rejects cross-origin progress writes",async()=>{const r=await invoke({method:"POST",payload:{action:"module_progress",moduleId:"vocabulary",choices:[0,1,1,0,0,0]},origin:"https://attacker.example"});assert.equal(r.status,403);});
 test("rejects unsupported vocabulary ratings",async()=>{const r=await invoke({method:"POST",payload:{action:"vocabulary_review",itemId:"sku",rating:"mastered"}});assert.equal(r.status,400);});
