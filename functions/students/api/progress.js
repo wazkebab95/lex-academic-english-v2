@@ -18,14 +18,15 @@ async function ensureLearner(db,identity){
 }
 async function getProgress(db,identity){
   await ensureLearner(db,identity);
-  const [modules,vocabulary,reviews,attempts,feedback]=await Promise.all([
+  const [modules,vocabulary,reviews,attempts,feedback,caseStudySubmission]=await Promise.all([
     db.prepare("SELECT module_id,status,choices_json,correct_answers,total_questions,attempts,completed_at,updated_at FROM module_progress WHERE learner_id=? AND course_id=? ORDER BY module_id").bind(identity.learnerId,COURSE_ID).all(),
     db.prepare("SELECT item_id,term,definition,example FROM vocabulary_items WHERE course_id=? ORDER BY term").bind(COURSE_ID).all(),
     db.prepare("SELECT item_id,repetitions,interval_days,due_at,last_reviewed_at,last_rating FROM vocabulary_reviews WHERE learner_id=? AND course_id=?").bind(identity.learnerId,COURSE_ID).all(),
     db.prepare("SELECT attempt_id,assessment_id,score,total,submitted_at FROM assessment_attempts WHERE learner_id=? AND course_id=? ORDER BY submitted_at DESC LIMIT 20").bind(identity.learnerId,COURSE_ID).all(),
-    db.prepare("SELECT module_id,feedback,created_at FROM teacher_feedback WHERE learner_id=? AND course_id=? ORDER BY created_at DESC LIMIT 30").bind(identity.learnerId,COURSE_ID).all()
+    db.prepare("SELECT module_id,feedback,created_at FROM teacher_feedback WHERE learner_id=? AND course_id=? ORDER BY created_at DESC LIMIT 30").bind(identity.learnerId,COURSE_ID).all(),
+    db.prepare("SELECT submission_id,title,response_text,submitted_at FROM student_submissions WHERE learner_id=? AND course_id=? AND submission_type='assessment' AND title='Retail case study' ORDER BY submitted_at DESC LIMIT 1").bind(identity.learnerId,COURSE_ID).first()
   ]);
-  return {ok:true,courseId:COURSE_ID,modules:modules.results||[],vocabulary:vocabulary.results||[],reviews:reviews.results||[],assessmentAttempts:attempts.results||[],teacherFeedback:feedback.results||[]};
+  return {ok:true,courseId:COURSE_ID,modules:modules.results||[],vocabulary:vocabulary.results||[],reviews:reviews.results||[],assessmentAttempts:attempts.results||[],teacherFeedback:feedback.results||[],caseStudySubmission:caseStudySubmission||null};
 }
 export function validateChoices(moduleId,choices){
   const keys=MODULE_KEYS[moduleId];if(!keys||!Array.isArray(choices)||choices.length!==keys.length)throw new HttpError(400,"The module response is invalid.");
