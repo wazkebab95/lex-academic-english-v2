@@ -22,7 +22,14 @@ test("requires a personal learner link",async()=>{assert.equal((await invoke({to
 test("loads progress for an active learner",async()=>{const r=await invoke();assert.equal(r.status,200);assert.equal(r.body.ok,true);});
 test("restores the latest case-study submission only for the verified learner",async()=>{
  const db=fakeDb(),originalPrepare=db.prepare.bind(db);
- db.prepare=function(sql){const statement=originalPrepare(sql);if(sql.includes("FROM student_submissions"))statement.first=async()=>({submission_id:"case-study-1234",title:"Retail case study",response_text:JSON.stringify({caseStudy:{priorities:"Check the order and delivery records.",supplierMessage:"Please confirm the shortfall and revised delivery date.",internalUpdate:"The team is checking the store impact."}}),submitted_at:"2026-12-22T00:00:00Z"});return statement;};
+ db.prepare=function(sql){
+  const statement=originalPrepare(sql);
+  if(sql.includes("FROM student_submissions"))statement.first=async()=>{
+   db.calls.push({sql,values:statement.values});
+   return {submission_id:"case-study-1234",title:"Retail case study",response_text:JSON.stringify({caseStudy:{priorities:"Check the order and delivery records.",supplierMessage:"Please confirm the shortfall and revised delivery date.",internalUpdate:"The team is checking the store impact."}}),submitted_at:"2026-12-22T00:00:00Z"};
+  };
+  return statement;
+ };
  const r=await invoke({db});
  assert.equal(r.status,200);
  assert.equal(r.body.caseStudySubmission.submission_id,"case-study-1234");
