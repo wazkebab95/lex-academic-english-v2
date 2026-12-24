@@ -75,7 +75,7 @@ async function invoke({ token, claims, settings = {}, upstreamStatus = 200, upst
     if (identityHeader) headers["Cf-Access-Authenticated-User-Email"] = identityHeader;
     const request = new Request("https://example.test/api/teacher-data", { headers });
     const response = await onRequestGet({ request, env: { ...env, ...settings } });
-    return { status: response.status, body: await response.json(), calls };
+    return { status: response.status, headers: { cacheControl: response.headers.get("Cache-Control"), contentType: response.headers.get("Content-Type"), nosniff: response.headers.get("X-Content-Type-Options") }, body: await response.json(), calls };
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -88,6 +88,8 @@ test("rejects requests without a Cloudflare Access JWT", async () => {
     const request = new Request("https://example.test/api/teacher-data");
     const response = await onRequestGet({ request, env });
     assert.equal(response.status, 401);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -186,4 +188,20 @@ test("stops after three failed Google Sheets attempts", async () => {
   const result = await invoke({ upstreamResponses: [{ status: 503 }, { status: 503 }, { status: 503 }] });
   assert.equal(result.status, 502);
   assert.equal(result.calls.filter(url => url.startsWith("https://script.example.test/")).length, 3);
+});
+
+test("successful teacher API responses are non-cacheable and nosniff", async () => {
+  const result = await invoke({ identityHeader: allowedEmail });
+  assert.equal(result.status, 200);
+  assert.equal(result.headers.cacheControl, "no-store");
+  assert.equal(result.headers.nosniff, "nosniff");
+  assert.ok(result.headers.contentType.startsWith("application/json;"));
+  assert.match(result.headers.contentType, /charset=utf-8/i);
+});
+
+test("authorisation and upstream error responses remain non-cacheable", async () => {
+  const result = await invoke({ claims: { email: "student@example.test" } });
+  assert.equal(result.status, 403);
+  assert.equal(result.headers.cacheControl, "no-store");
+  assert.equal(result.headers.nosniff, "nosniff");
 });
