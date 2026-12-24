@@ -16,7 +16,7 @@ async function invoke({token=accessToken,method="GET",payload,db=fakeDb(),origin
  const headers={};if(token)headers["X-Student-Access-Token"]=token;if(payload!==undefined)headers["Content-Type"]="application/json";if(origin)headers.Origin=origin;
  const request=new Request("https://lexacademicenglish.co.uk/students/api/progress",{method,headers,body:payload===undefined?undefined:JSON.stringify(payload)});
  const response=method==="POST"?await onRequestPost({request,env:{FEX_DB:db}}):await onRequestGet({request,env:{FEX_DB:db}});
- return {status:response.status,body:await response.json(),db};
+ return {status:response.status,body:await response.json(),headers:response.headers,db};
 }
 test("requires a personal learner link",async()=>{assert.equal((await invoke({token:null})).status,401);});
 test("loads progress for an active learner",async()=>{const r=await invoke();assert.equal(r.status,200);assert.equal(r.body.ok,true);});
@@ -38,8 +38,27 @@ test("server scores module choices from its own answer key",()=>{
  assert.deepEqual(validateChoices("vocabulary",[0,1,null,null,null,null]),{status:"in_progress",correct:2,total:6});
  assert.throws(()=>validateChoices("vocabulary",[0,99,1,0,0,0]),/selected answers are invalid/);
 });
+test("ignores browser-supplied learner IDs when saving progress",async()=>{
+ const r=await invoke({method:"POST",payload:{action:"module_progress",moduleId:"vocabulary",choices:[0,1,1,0,0,0],learnerId:"learner-victim"}});
+ assert.equal(r.status,200);
+ const write=r.db.calls.find(call=>call.sql.includes("INSERT INTO module_progress"));
+ assert.ok(write,"module progress write should occur");
+ assert.equal(write.values[0],learner.learner_id,"the verified token identity must select the learner record");
+ assert.ok(!r.db.calls.some(call=>call.values.includes("learner-victim")),"browser-supplied learner IDs must never reach database queries");
+});
 test("student progress and learning-path pages use the shared access bridge",()=>{
  const page=readFileSync("lexacademicenglish_multipage/students/progress/index.html","utf8"),path=readFileSync("lexacademicenglish_multipage/students/retail/learning-path/index.html","utf8");
  assert.match(page,/student-access\.js/);assert.match(page,/request\(["']\/students\/api\/progress/);
  assert.match(path,/student-access\.js/);assert.match(path,/saveModuleProgress\(module\)/);assert.match(path,/\/students\/api\/progress/);
+});
+
+test("progress API responses are not cacheable and prevent MIME sniffing",async()=>{
+ const read=await invoke();
+ assert.equal(read.status,200);
+ assert.equal(read.headers.get("cache-control"),"no-store");
+ assert.equal(read.headers.get("x-content-type-options"),"nosniff");
+ const write=await invoke({method:"POST",payload:{action:"module_progress",moduleId:"vocabulary",choices:[0,1,1,0,0,0]}});
+ assert.equal(write.status,200);
+ assert.equal(write.headers.get("cache-control"),"no-store");
+ assert.equal(write.headers.get("x-content-type-options"),"nosniff");
 });
