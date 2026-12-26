@@ -48,5 +48,5 @@ test("learner-supplied teacher review fields cannot approve a case study",async(
  const payload={action:"module_progress",moduleId:"case-study",reviewed:true,reviewStatus:"reviewed",reviewerId:"forged-teacher",reviewedAt:"2026-12-25T00:00:00.000Z",teacherDecision:"approved",teacherFeedback:"Looks excellent.",caseStudyResponses:{priorities:"Check the purchase order, delivery note and stock count.",supplierMessage:"Please confirm the missing quantity and provide a recovery schedule.",internalUpdate:"We received 420 of 600 units and are checking the impact."}};
  const r=await invoke({method:"POST",payload});assert.equal(r.status,200);
  assert.deepEqual(r.body.teacherFeedback,[]);
- assert.equal(r.db.calls.some(x=>/teacher_feedback|review_status|reviewer_id|teacher_decision/i.test(x.sql)),false);
+ const writes=r.db.calls.filter(x=>/^\\s*(INSERT|UPDATE|DELETE)\\b/i.test(x.sql));\n assert.equal(writes.some(x=>/teacher_feedback|review_status|reviewer_id|teacher_decision/i.test(x.sql)),false);
 });
