@@ -1,9 +1,8 @@
--- Add an explicit teacher-review lifecycle to Retail and other written submissions.
--- Existing submissions are conservatively marked pending_review; no historical work
--- is silently treated as teacher-approved.
+-- Add an explicit teacher-review lifecycle to Retail Case Study submissions.
+-- Other assessment and writing records are not automatically placed in the review queue.
 ALTER TABLE student_submissions
-  ADD COLUMN review_status TEXT NOT NULL DEFAULT 'pending_review'
-  CHECK (review_status IN ('pending_review', 'revision_requested', 'reviewed'));
+  ADD COLUMN review_status TEXT NOT NULL DEFAULT 'not_required'
+  CHECK (review_status IN ('not_required', 'pending_review', 'revision_requested', 'reviewed'));
 
 ALTER TABLE student_submissions
   ADD COLUMN last_reviewed_by TEXT;
@@ -11,12 +10,18 @@ ALTER TABLE student_submissions
 ALTER TABLE student_submissions
   ADD COLUMN last_reviewed_at TEXT;
 
+-- Only historical Retail Case Study submissions require teacher review.
+UPDATE student_submissions
+SET review_status='pending_review'
+WHERE course_id='retail-business-english'
+  AND submission_type='assessment'
+  AND title='Retail case study';
+
 CREATE INDEX IF NOT EXISTS idx_student_submissions_review_queue
   ON student_submissions(course_id, review_status, submitted_at DESC);
 
 -- Append-only review events preserve the decision history for each submission.
--- Writes must be restricted to the authenticated teacher API; this migration
--- does not itself grant authorisation or expose a student-facing write route.
+-- Writes must be restricted to the authenticated teacher API.
 CREATE TABLE IF NOT EXISTS teacher_submission_reviews (
   review_id TEXT PRIMARY KEY,
   submission_id TEXT NOT NULL REFERENCES student_submissions(submission_id) ON DELETE CASCADE,
