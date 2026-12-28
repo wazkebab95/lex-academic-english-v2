@@ -60,6 +60,9 @@ on:
       - "lexacademicenglish_multipage/students/writing/index.html"
       - "lexacademicenglish_multipage/students/ielts/index.html"
       - "lexacademicenglish_multipage/students/ielts/assets/ielts-engine.js"
+      - "functions/api/teacher-review.js"
+      - "migrations/0009_retail_teacher_review_lifecycle.sql"
+      - "scripts/test-teacher-review-api.mjs"
       - ".github/workflows/retail-learning-path-qa.yml"
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -94,6 +97,9 @@ on:
       - "lexacademicenglish_multipage/students/writing/index.html"
       - "lexacademicenglish_multipage/students/ielts/index.html"
       - "lexacademicenglish_multipage/students/ielts/assets/ielts-engine.js"
+      - "functions/api/teacher-review.js"
+      - "migrations/0009_retail_teacher_review_lifecycle.sql"
+      - "scripts/test-teacher-review-api.mjs"
       - ".github/workflows/retail-learning-path-qa.yml"
   workflow_dispatch:
 
@@ -122,6 +128,49 @@ jobs:
         run: node --test scripts/test-student-progress.mjs
       - name: Test teacher progress and feedback management
         run: node --test scripts/test-teacher-progress.mjs
+      - name: Test authenticated Retail Case Study teacher review API
+        run: node --test scripts/test-teacher-review-api.mjs
+      - name: Validate Retail teacher-review migration against SQLite
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.executescript("""
+          CREATE TABLE student_submissions (
+            submission_id TEXT PRIMARY KEY,
+            learner_id TEXT NOT NULL,
+            course_id TEXT NOT NULL,
+            submission_type TEXT NOT NULL,
+            title TEXT NOT NULL,
+            submitted_at TEXT NOT NULL
+          );
+          INSERT INTO student_submissions VALUES
+            ('case-qa-1','learner-a','retail-business-english','assessment','Retail case study','2026-12-01'),
+            ('quiz-qa-1','learner-a','retail-business-english','assessment','Comprehensive Assessment','2026-12-02'),
+            ('ielts-qa-1','learner-b','ielts-course','ielts','IELTS Writing','2026-12-03');
+          """)
+          db.executescript(Path("migrations/0009_retail_teacher_review_lifecycle.sql").read_text())
+          statuses = dict(db.execute("SELECT submission_id,review_status FROM student_submissions"))
+          assert statuses == {
+            "case-qa-1": "pending_review",
+            "quiz-qa-1": "not_required",
+            "ielts-qa-1": "not_required"
+          }, statuses
+          db.execute(
+            "INSERT INTO teacher_submission_reviews (review_id,submission_id,reviewer_identity,decision,feedback) VALUES (?,?,?,?,?)",
+            ("review-qa-1","case-qa-1","teacher@example.test","revision_requested","Please clarify the supplier plan.")
+          )
+          try:
+            db.execute(
+              "INSERT INTO teacher_submission_reviews (review_id,submission_id,reviewer_identity,decision,feedback) VALUES (?,?,?,?,?)",
+              ("review-qa-2","case-qa-1","teacher@example.test","revision_requested","   ")
+            )
+            raise AssertionError("empty revision feedback was accepted")
+          except sqlite3.IntegrityError:
+            pass
+          print("Retail review migration passed: scoped defaults, history and feedback constraint.")
+          PY
       - name: Test direct student submission storage
         run: node --test scripts/test-student-submissions.mjs
       - name: Validate public submission rate-limit migration
