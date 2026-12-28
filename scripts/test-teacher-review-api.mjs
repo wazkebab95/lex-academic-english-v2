@@ -75,7 +75,7 @@ test("review queue returns only the Retail Case Study queue", async () => {
   assert.equal(response.status, 200);
   assert.equal(body.courseId, "retail-business-english");
   assert.equal(body.submissions.length, 1);
-  assert.match(db.calls[0].sql, /course_id=\\?/);
+  assert.match(db.calls[0].sql, /course_id=\?/);
   assert.match(db.calls[0].sql, /review_status IN/);
 });
 
