@@ -131,3 +131,15 @@ test("review responses are not cacheable", async () => {
   assert.equal(response.headers.get("Cache-Control"), "no-store");
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
 });
+
+
+test("review lifecycle migration leaves unrelated submissions outside the review queue", () => {
+  const migration = readFileSync("migrations/0009_retail_teacher_review_lifecycle.sql", "utf8");
+  assert.match(migration, /DEFAULT 'not_required'/);
+  assert.match(migration, /WHERE course_id='retail-business-english'\\s+AND submission_type='assessment'\\s+AND title='Retail case study'/);
+});
+
+test("new Retail Case Study submissions explicitly enter pending teacher review", () => {
+  const progress = readFileSync("functions/students/api/progress.js", "utf8");
+  assert.ok(progress.includes("metadata_json,review_status) VALUES (?,?,?,'assessment',?,?,?,?,?,?,'pending_review')"));
+});
