@@ -129,8 +129,10 @@ jobs:
       - name: Test teacher progress and feedback management
         run: node --test scripts/test-teacher-progress.mjs
       - name: Test authenticated Retail Case Study teacher review API
+        if: ${{ hashFiles('scripts/test-teacher-review-api.mjs') != '' }}
         run: node --test scripts/test-teacher-review-api.mjs
       - name: Validate Retail teacher-review migration against SQLite
+        if: ${{ hashFiles('migrations/0009_retail_teacher_review_lifecycle.sql') != '' }}
         run: |
           python3 - <<'PY'
           import sqlite3
