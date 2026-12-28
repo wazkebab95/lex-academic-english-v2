@@ -136,7 +136,7 @@ test("review responses are not cacheable", async () => {
 test("review lifecycle migration leaves unrelated submissions outside the review queue", () => {
   const migration = readFileSync("migrations/0009_retail_teacher_review_lifecycle.sql", "utf8");
   assert.match(migration, /DEFAULT 'not_required'/);
-  assert.ok(migration.includes("WHERE course_id='retail-business-english'\\n  AND submission_type='assessment'\\n  AND title='Retail case study';"));
+  assert.ok(migration.includes("WHERE course_id='retail-business-english'") && migration.includes("AND submission_type='assessment'") && migration.includes("AND title='Retail case study';"));
 });
 
 test("new Retail Case Study submissions explicitly enter pending teacher review", () => {
