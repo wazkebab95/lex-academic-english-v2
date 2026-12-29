@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Retail Case Study Reviews — Fex Practice</title>
+  <style>
+    :root{color-scheme:light;--bg:#f8f7f4;--paper:#fff;--ink:#202124;--muted:#687078;--line:#e4e1da;--blue:#365b8c;--soft:#edf2f8;--red:#8b302b;--green:#276744;font:15px/1.55 Inter,system-ui,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header,main{max-width:1040px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}a{color:var(--blue)}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2rem,5vw,3rem);margin:24px 0 4px}h2{font-size:1.5rem;margin:0 0 8px}.muted,.meta{color:var(--muted)}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0}.button{border:1px solid var(--ink);background:var(--ink);color:white;border-radius:3px;padding:10px 14px;font:inherit;cursor:pointer}.button.secondary{background:white;color:var(--ink);border-color:var(--line)}.button:disabled{opacity:.55;cursor:wait}.status{padding:12px 14px;border:1px solid var(--line);background:white;border-radius:4px;margin:14px 0}.status.error{border-color:#e5c4c0;color:var(--red)}.list{display:grid;gap:12px}.submission{background:var(--paper);border:1px solid var(--line);padding:18px;border-radius:4px}.submission-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pill{font-size:.75rem;background:var(--soft);color:var(--blue);padding:3px 8px;border-radius:2px}.responses{display:grid;gap:12px;margin:18px 0}.response{white-space:pre-wrap;overflow-wrap:anywhere;background:#faf9f7;border:1px solid var(--line);padding:12px;border-radius:3px}.response h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;color:var(--muted)}.review-form{border-top:1px solid var(--line);padding-top:15px;display:grid;gap:10px}.review-form label{font-weight:600}.review-form textarea{width:100%;min-height:105px;padding:11px;border:1px solid var(--line);border-radius:3px;font:inherit;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap}.empty{padding:30px;text-align:center;background:white;border:1px solid var(--line)}:focus-visible{outline:3px solid #9bb5d5;outline-offset:2px}@media(max-width:560px){header,main{padding:16px}.submission{padding:14px}}
+  </style>
+</head>
+<body>
+  <header><strong>Fex Practice · Teacher workspace</strong><a href="/teacher/">Back to dashboard</a></header>
+  <main>
+    <p class="muted">RETAIL BUSINESS ENGLISH</p>
+    <h1>Case Study reviews</h1>
+    <p class="muted">Review written submissions and record teacher feedback. Objective assessment scores are managed separately.</p>
+    <div class="toolbar"><span id="queueSummary" class="muted" role="status" aria-live="polite">Loading review queue…</span><button class="button secondary" id="refresh" type="button">Refresh queue</button></div>
+    <div id="message" class="status" role="status" aria-live="polite" hidden></div>
+    <section id="queue" class="list" aria-label="Submissions awaiting teacher review"></section>
+  </main>
+<script>
+(() => {
+  const queue = document.getElementById("queue");
+  const message = document.getElementById("message");
+  const summary = document.getElementById("queueSummary");
+  const refresh = document.getElementById("refresh");
+  const labels = {priorities:"Priorities and immediate actions",supplierMessage:"Supplier message",internalUpdate:"Internal update"};
+  let loading = false;
+
+  function showMessage(text, error=false) {
+    message.hidden = !text;
+    message.textContent = text;
+    message.className = error ? "status error" : "status";
+  }
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function responseSections(raw) {
+    let data;
+    try { data = JSON.parse(raw || ""); } catch { data = null; }
+    const caseStudy = data && data.caseStudy && typeof data.caseStudy === "object" ? data.caseStudy : null;
+    return caseStudy ? Object.entries(labels).map(([key,label]) => [label, typeof caseStudy[key] === "string" ? caseStudy[key] : "No response recorded."]) : [["Submitted response", raw || "No response recorded."]];
+  }
+  function render(items) {
+    queue.replaceChildren();
+    summary.textContent = items.length + (items.length === 1 ? " submission needs" : " submissions need") + " teacher review";
+    if (!items.length) {
+      queue.append(element("div","empty","There are no submissions awaiting review."));
+      return;
+    }
+    for (const item of items) {
+      const card = element("article","submission");
+      const head = element("div","submission-head");
+      const title = element("h2","",item.title || "Retail Case Study");
+      const badge = element("span","pill",item.review_status === "revision_requested" ? "Revision requested" : "Pending review");
+      head.append(title,badge);
+      card.append(head);
+      card.append(element("p","meta","Submitted " + (item.submitted_at || "date unavailable") + " · " + (Number(item.word_count)||0) + " words"));
+      const sections = element("div","responses");
+      for (const [label,value] of responseSections(item.response_text)) {
+        const block = element("section","response");
+        block.append(element("h3","",label),element("div","",value));
+        sections.append(block);
+      }
+      card.append(sections);
+      const form = element("form","review-form");
+      const label = element("label","", "Teacher feedback");
+      const feedback = element("textarea");
+      feedback.maxLength = 4000;
+      feedback.setAttribute("aria-label","Teacher feedback for " + (item.title || "submission"));
+      feedback.placeholder = "Add feedback. Feedback is required when requesting a revision.";
+      label.append(feedback);
+      const actions = element("div","actions");
+      const approve = element("button","button","Mark as reviewed");
+      approve.type = "submit";
+      approve.value = "reviewed";
+      const revise = element("button","button secondary","Request revision");
+      revise.type = "submit";
+      revise.value = "revision_requested";
+      actions.append(approve,revise);
+      form.append(label,actions);
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const decision = event.submitter && event.submitter.value;
+        if (!["reviewed","revision_requested"].includes(decision)) return;
+        if (decision === "revision_requested" && !feedback.value.trim()) {
+          feedback.setCustomValidity("Add feedback before requesting a revision.");
+          feedback.reportValidity();
+          feedback.addEventListener("input",()=>feedback.setCustomValidity(""),{once:true});
+          return;
+        }
+        approve.disabled = revise.disabled = true;
+        try {
+          const response = await fetch("/api/teacher-review", {
+            method:"POST", credentials:"same-origin", cache:"no-store",
+            headers:{"Content-Type":"application/json","Accept":"application/json"},
+            body:JSON.stringify({submissionId:item.submission_id,decision,feedback:feedback.value})
+          });
+          const result = await response.json().catch(()=>({}));
+          if (!response.ok || !result.ok) throw new Error(response.status === 401 || response.status === 403 ? "Teacher sign-in is required or has expired. Sign in again and refresh." : (result.error || "The review could not be saved."));
+          showMessage(decision === "reviewed" ? "Submission marked as reviewed." : "Revision requested and feedback saved.");
+          await loadQueue();
+        } catch (error) {
+          showMessage(error.message || "The review could not be saved.",true);
+          approve.disabled = revise.disabled = false;
+        }
+      });
+      card.append(form);
+      queue.append(card);
+    }
+  }
+  async function loadQueue() {
+    if (loading) return;
+    loading = true;
+    refresh.disabled = true;
+    summary.textContent = "Loading review queue…";
+    try {
+      const response = await fetch("/api/teacher-review", {credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok || !result.ok) throw new Error(response.status === 401 || response.status === 403 ? "Teacher sign-in is required or has expired. Sign in through the Teacher Dashboard." : (result.error || "The review queue could not be loaded."));
+      showMessage("");
+      render(Array.isArray(result.submissions) ? result.submissions : []);
+    } catch (error) {
+      queue.replaceChildren();
+      summary.textContent = "Review queue unavailable";
+      showMessage(error.message || "The review queue could not be loaded.",true);
+    } finally {
+      loading = false;
+      refresh.disabled = false;
+    }
+  }
+  refresh.addEventListener("click",loadQueue);
+  loadQueue();
+})();
+</script>
+</body>
+</html>
