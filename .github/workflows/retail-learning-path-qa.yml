@@ -63,6 +63,8 @@ on:
       - "functions/api/teacher-review.js"
       - "migrations/0009_retail_teacher_review_lifecycle.sql"
       - "scripts/test-teacher-review-api.mjs"
+      - "functions/students/api/review-status.js"
+      - "scripts/test-student-review-status.mjs"
       - ".github/workflows/retail-learning-path-qa.yml"
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -128,6 +130,8 @@ jobs:
         run: node --test scripts/test-student-progress.mjs
       - name: Test teacher progress and feedback management
         run: node --test scripts/test-teacher-progress.mjs
+      - name: Test learner-scoped Retail Case Study review status
+        run: node --test scripts/test-student-review-status.mjs
       - name: Test authenticated Retail Case Study teacher review API
         if: ${{ hashFiles('scripts/test-teacher-review-api.mjs') != '' }}
         run: node --test scripts/test-teacher-review-api.mjs
