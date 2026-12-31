@@ -251,7 +251,7 @@
   function renderCase(){
     showView("case-view");
     byId("case-status").textContent=state.caseReviewStatus==="reviewed"?"Teacher review completed":state.caseReviewStatus==="pending_review"?"Submitted · awaiting tutor review":state.caseReviewStatus==="revision_requested"?"Tutor feedback received · revisions requested":state.caseSubmitted?"Submitted · status unavailable":"Not yet submitted";
-    byId("case-complete").textContent=state.caseReviewStatus==="revision_requested"?"Resubmit revised case study":"Submit case study for tutor review";
+    byId("case-complete").textContent=state.caseReviewStatus==="revision_requested"?"Resubmit revised case study":state.caseReviewStatus==="pending_review"?"Awaiting tutor review":state.caseReviewStatus==="reviewed"?"Teacher review completed":"Submit case study for tutor review";
     byId("case-complete").disabled=state.caseReviewStatus==="pending_review"||state.caseReviewStatus==="reviewed"||(state.caseSubmitted&&state.caseReviewStatus==="not_submitted")||!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});
     renderCaseReviewStatus();
   }
@@ -284,7 +284,7 @@
       var result=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Progress could not be saved.");
       state.remoteReady=true;
-      if(module.type==="case"){state.caseSubmitted=true;state.caseReviewStatus="pending_review";}
+      if(module.type==="case"){state.caseSubmitted=true;state.caseReviewStatus="pending_review";state.caseReviewHistory=[];}
       byId("live-status").textContent=module.type==="case"?"Your Case Study submission is saved and awaiting tutor review.":"Your progress has been saved to your private learning record.";
       return true;
     }catch(error){
