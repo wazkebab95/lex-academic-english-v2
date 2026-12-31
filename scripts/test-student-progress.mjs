@@ -28,7 +28,7 @@ test("saves all three Retail case-study responses as a D1 submission",async()=>{
  const r=await invoke({method:"POST",payload});assert.equal(r.status,200);
  const insert=r.db.calls.find(x=>x.sql.includes("INSERT INTO student_submissions"));assert.ok(insert);assert.equal(insert.values[0],"retail-case-study-1234");assert.equal(insert.values[3],"Retail case study");
  const saved=JSON.parse(insert.values[5]);assert.equal(saved.caseStudy.priorities,payload.caseStudyResponses.priorities);
- assert.ok(r.db.calls.some(x=>x.sql.includes("INSERT INTO module_progress")));
+ const progressWrite=r.db.calls.find(x=>x.sql.includes("INSERT INTO module_progress"));assert.ok(progressWrite);assert.match(progressWrite.sql,/in_progress/);assert.match(insert.sql,/review_status/);assert.match(insert.sql,/pending_review/);assert.equal(insert.sql.split("?").length-1,insert.values.length);
 });
 test("rejects a case study with incomplete responses",async()=>{
  const r=await invoke({method:"POST",payload:{action:"module_progress",moduleId:"case-study",reviewed:true,caseStudyResponses:{priorities:"Only one answer."}}});assert.equal(r.status,400);

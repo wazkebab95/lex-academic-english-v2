@@ -67,11 +67,16 @@ check("only the authenticated personal-progress API is contacted", () => {
   assert.doesNotMatch(html, /\b(?:XMLHttpRequest|WebSocket)\b/i);
   const fetchCalls = [...html.matchAll(/fetch\(\s*["']([^"']+)["']/g)].map(match => match[1]);
   assert.ok(fetchCalls.length > 0, "personal progress API calls must be present");
-  assert.ok(fetchCalls.every(url => url === "/students/api/progress"), "only the same-origin personal progress endpoint may be called");
+  assert.ok(fetchCalls.every(url => ["/students/api/progress", "/students/api/review-status"].includes(url)), "only the approved same-origin personal progress and review-status endpoints may be called");
   assert.match(html, /credentials:\s*["']same-origin["']/);
   assert.match(html, /cache:\s*["']no-store["']/);
   assert.doesNotMatch(html, /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/i);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
+});
+check("teacher approval, not student self-review, controls Case Study completion", () => {
+  assert.match(html, /state\.caseReviewStatus===["']reviewed["']/);
+  assert.match(html, /pending_review/);
+  assert.doesNotMatch(html, /caseReviewed/);
 });
 check("progress and feedback accessibility hooks exist", () => {
   assert.match(html, /role=["']progressbar["']/i);
