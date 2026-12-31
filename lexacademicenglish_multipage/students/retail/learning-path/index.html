@@ -255,7 +255,7 @@
     byId("case-complete").disabled=state.caseReviewStatus==="pending_review"||state.caseReviewStatus==="reviewed"||!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});
     renderCaseReviewStatus();
   }
-  document.querySelectorAll(".case-check").forEach(function(check){check.addEventListener("change",function(){byId("case-complete").disabled=!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});});});
+  document.querySelectorAll(".case-check").forEach(function(check){check.addEventListener("change",function(){byId("case-complete").disabled=state.caseReviewStatus==="pending_review"||state.caseReviewStatus==="reviewed"||!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});});});
   byId("case-complete").addEventListener("click",function(){if(!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;}))return;state.caseSubmitted=true;state.caseReviewStatus="pending_review";byId("case-status").textContent="Submitted · awaiting tutor review";byId("live-status").textContent="Your written case study has been submitted. It will count as complete only after your tutor reviews it.";saveModuleProgress(modules.find(function(m){return m.id==="case-study";}));renderOverview();});
   function renderResults(){
     showView("results-view");
