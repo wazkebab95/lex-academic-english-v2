@@ -154,7 +154,7 @@
       var done=moduleComplete(module);
       top.append(node("span","status"+(done?" done":""),done?"Teacher reviewed":(module.type==="case"&&state.caseReviewStatus==="pending_review"?"Awaiting tutor":(module.type==="case"&&state.caseReviewStatus==="revision_requested"?"Revision requested":(answeredCount(module)>0?"In progress":"Not started")))));
       card.append(top,node("h3","",module.title),node("p","",module.subtitle));
-      var meta=module.type==="case"?"Applied writing · Self-review only":module.questions.length+" questions · Instant explanations";
+      var meta=module.type==="case"?"Applied writing · Tutor-reviewed":module.questions.length+" questions · Instant explanations";
       card.append(node("div","meta",meta));
       card.append(button(done?"Review module":"Start module","primary",function(){startModule(module.id);}));
       grid.append(card);
@@ -252,11 +252,11 @@
     showView("case-view");
     byId("case-status").textContent=state.caseReviewStatus==="reviewed"?"Teacher review completed":state.caseReviewStatus==="pending_review"?"Submitted · awaiting tutor review":state.caseReviewStatus==="revision_requested"?"Tutor feedback received · revisions requested":state.caseSubmitted?"Submitted · status unavailable":"Not yet submitted";
     byId("case-complete").textContent=state.caseReviewStatus==="revision_requested"?"Resubmit revised case study":"Submit case study for tutor review";
-    byId("case-complete").disabled=state.caseReviewStatus==="pending_review"||state.caseReviewStatus==="reviewed"||!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});
+    byId("case-complete").disabled=state.caseReviewStatus==="pending_review"||state.caseReviewStatus==="reviewed"||(state.caseSubmitted&&state.caseReviewStatus==="not_submitted")||!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});
     renderCaseReviewStatus();
   }
   document.querySelectorAll(".case-check").forEach(function(check){check.addEventListener("change",function(){byId("case-complete").disabled=state.caseReviewStatus==="pending_review"||state.caseReviewStatus==="reviewed"||!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});});});
-  byId("case-complete").addEventListener("click",function(){if(!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;}))return;state.caseSubmitted=true;state.caseReviewStatus="pending_review";byId("case-status").textContent="Submitted · awaiting tutor review";byId("live-status").textContent="Your written case study has been submitted. It will count as complete only after your tutor reviews it.";saveModuleProgress(modules.find(function(m){return m.id==="case-study";}));renderOverview();});
+  byId("case-complete").addEventListener("click",function(){if(!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;}))return;var previousStatus=state.caseReviewStatus;byId("case-complete").disabled=true;byId("live-status").textContent="Submitting your written Case Study for tutor review…";saveModuleProgress(modules.find(function(m){return m.id==="case-study";})).then(function(saved){if(saved){renderOverview();}else{state.caseReviewStatus=previousStatus;state.caseSubmitted=previousStatus!=="not_submitted";renderCase();}});});
   function renderResults(){
     showView("results-view");
     byId("report-date").textContent="Report generated: "+new Date().toLocaleString("en-GB");
@@ -286,8 +286,10 @@
       state.remoteReady=true;
       if(module.type==="case"){state.caseSubmitted=true;state.caseReviewStatus="pending_review";}
       byId("live-status").textContent=module.type==="case"?"Your Case Study submission is saved and awaiting tutor review.":"Your progress has been saved to your private learning record.";
+      return true;
     }catch(error){
       byId("live-status").textContent="Progress is currently saved only in this page session. "+(error.message||"The learning record is unavailable.");
+      return false;
     }
   }
   async function loadPersonalProgress(){
