@@ -98,6 +98,7 @@
         <div class="prompt-block"><label for="case-supplier">2. Supplier message</label><textarea id="case-supplier" placeholder="Draft a concise, professional message requesting the missing information and a recovery proposal."></textarea></div>
         <div class="prompt-block"><label for="case-internal">3. Internal update</label><textarea id="case-internal" placeholder="Write a short update for the relevant store or e-commerce colleagues."></textarea></div>
         <div class="case-warning">Your three written responses are submitted securely to your tutor when you complete the case study. They are saved to your private learner record.</div>
+        <section id="case-review-panel" class="case-warning" aria-live="polite">Tutor review status will appear here after your personal record loads.</section>
         <h3>Self-review checklist</h3>
         <div class="checklist">
           <label class="checkline"><input type="checkbox" class="case-check"> I used the confirmed figures and separated facts from assumptions.</label>
@@ -127,7 +128,7 @@
   "use strict";
   var curriculum = JSON.parse(document.getElementById("curriculum-data").textContent);
   var modules = curriculum.modules;
-  var state = {answers:{}, caseReviewed:false, profile:{level:"Not confirmed",role:"Not confirmed"}, activeModule:null, questionIndex:0, remoteReady:false};
+  var state = {answers:{}, caseSubmitted:false, caseReviewStatus:"not_submitted", caseReviewHistory:[], profile:{level:"Not confirmed",role:"Not confirmed"}, activeModule:null, questionIndex:0, remoteReady:false};
   var views = ["overview-view","quiz-view","case-view","results-view"];
   function byId(id){return document.getElementById(id);}
   function node(tag,className,text){var el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
@@ -135,7 +136,7 @@
   function showView(id){views.forEach(function(view){byId(view).classList.toggle("active",view===id);});window.scrollTo({top:0,behavior:"smooth"});}
   function answeredCount(module){return (state.answers[module.id]||[]).filter(function(a){return !!a;}).length;}
   function score(module){var answers=state.answers[module.id]||[];var correct=answers.filter(function(a){return a&&a.correct;}).length;return {correct:correct,attempted:answers.filter(Boolean).length,total:module.questions.length};}
-  function moduleComplete(module){return module.type==="case"?state.caseReviewed:answeredCount(module)===module.questions.length;}
+  function moduleComplete(module){return module.type==="case"?state.caseReviewStatus==="reviewed":answeredCount(module)===module.questions.length;}
   function completedCount(){return modules.filter(moduleComplete).length;}
   function updateProgress(){
     var done=completedCount(),percent=Math.round(done/modules.length*100);
@@ -151,7 +152,7 @@
       var top=node("div","module-top");
       top.append(node("span","module-number","MODULE "+module.number));
       var done=moduleComplete(module);
-      top.append(node("span","status"+(done?" done":""),done?"Complete":(answeredCount(module)>0?"In progress":"Not started")));
+      top.append(node("span","status"+(done?" done":""),done?"Teacher reviewed":(module.type==="case"&&state.caseReviewStatus==="pending_review"?"Awaiting tutor":(module.type==="case"&&state.caseReviewStatus==="revision_requested"?"Revision requested":(answeredCount(module)>0?"In progress":"Not started")))));
       card.append(top,node("h3","",module.title),node("p","",module.subtitle));
       var meta=module.type==="case"?"Applied writing · Self-review only":module.questions.length+" questions · Instant explanations";
       card.append(node("div","meta",meta));
@@ -238,14 +239,24 @@
     if(state.questionIndex<module.questions.length-1){state.questionIndex++;renderQuestion();}
     else{renderQuizComplete(module);}
   });
+  function renderCaseReviewStatus(){
+    var panel=byId("case-review-panel");if(!panel)return;panel.replaceChildren();
+    var labels={not_submitted:"Not submitted",pending_review:"Awaiting tutor review",revision_requested:"Revision requested",reviewed:"Teacher reviewed"};
+    panel.append(node("strong","", "Tutor review: "+(labels[state.caseReviewStatus]||"Status unavailable")));
+    if(state.caseReviewHistory.length){state.caseReviewHistory.forEach(function(item){var entry=node("div","", (item.decision==="reviewed"?"Reviewed":"Revision requested")+" · "+(item.createdAt||"Date unavailable"));if(item.feedback)entry.append(node("p","",item.feedback));panel.append(entry);});}
+    else if(state.caseReviewStatus==="pending_review")panel.append(node("p","","Your submission is saved and is waiting for your tutor. Written work is not automatically graded."));
+    else if(state.caseReviewStatus==="revision_requested")panel.append(node("p","","Please read the feedback above, revise your responses and submit them again."));
+    else if(state.caseReviewStatus==="reviewed")panel.append(node("p","","Your tutor has completed the review."));
+  }
   function renderCase(){
     showView("case-view");
-    byId("case-status").textContent=state.caseReviewed?"Self-review completed":"Not yet self-reviewed";
-    byId("case-complete").textContent=state.caseReviewed?"Review marked complete":"Mark case study reviewed";
-    byId("case-complete").disabled=!state.caseReviewed&&!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});
+    byId("case-status").textContent=state.caseReviewStatus==="reviewed"?"Teacher review completed":state.caseReviewStatus==="pending_review"?"Submitted · awaiting tutor review":state.caseReviewStatus==="revision_requested"?"Tutor feedback received · revisions requested":state.caseSubmitted?"Submitted · status unavailable":"Not yet submitted";
+    byId("case-complete").textContent=state.caseReviewStatus==="revision_requested"?"Resubmit revised case study":"Submit case study for tutor review";
+    byId("case-complete").disabled=state.caseReviewStatus==="pending_review"||state.caseReviewStatus==="reviewed"||!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});
+    renderCaseReviewStatus();
   }
   document.querySelectorAll(".case-check").forEach(function(check){check.addEventListener("change",function(){byId("case-complete").disabled=!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;});});});
-  byId("case-complete").addEventListener("click",function(){if(!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;}))return;state.caseReviewed=true;byId("case-status").textContent="Self-review completed";byId("live-status").textContent="Case study marked as self-reviewed. No automatic mark was assigned.";saveModuleProgress(modules.find(function(m){return m.id==="case-study";}));updateProgress();});
+  byId("case-complete").addEventListener("click",function(){if(!Array.from(document.querySelectorAll(".case-check")).every(function(c){return c.checked;}))return;state.caseSubmitted=true;state.caseReviewStatus="pending_review";byId("case-status").textContent="Submitted · awaiting tutor review";byId("live-status").textContent="Your written case study has been submitted. It will count as complete only after your tutor reviews it.";saveModuleProgress(modules.find(function(m){return m.id==="case-study";}));renderOverview();});
   function renderResults(){
     showView("results-view");
     byId("report-date").textContent="Report generated: "+new Date().toLocaleString("en-GB");
@@ -256,8 +267,8 @@
     var percent=attempted?Math.round(correct/attempted*100):0;
     [[completedCount()+"/"+modules.length,"Modules completed"],[correct+"/"+attempted,"Correct answers out of attempted questions"],[attempted+"/"+total,"Questions attempted across scored modules"],[attempted?percent+"%":"—","Current accuracy on attempted questions"]].forEach(function(item){var card=node("div","result-card");card.append(node("strong","",item[0]),node("span","",item[1]));summary.append(card);});
     var list=byId("result-list");list.replaceChildren();
-    modules.forEach(function(m){var row=node("div","result-row");var label=node("strong","",m.number+". "+m.title);var value;if(m.type==="case")value=state.caseReviewed?"Self-reviewed · not graded":"Not yet reviewed";else{var s=score(m);value=s.attempted===m.questions.length?(s.correct+"/"+s.total+" · "+Math.round(s.correct/s.total*100)+"%"):s.attempted+" of "+s.total+" answered";}row.append(label,node("span","muted",value));list.append(row);});
-    var next=doneQuiz===quizModules.length&&state.caseReviewed?"All five modules are complete. Review the questions you found difficult and discuss the written case study with your tutor.": "Continue with any unfinished module. The combined accuracy shown above uses attempted quiz questions only; the written case study is not included in the score.";
+    modules.forEach(function(m){var row=node("div","result-row");var label=node("strong","",m.number+". "+m.title);var value;if(m.type==="case")value=state.caseReviewStatus==="reviewed"?"Teacher reviewed":state.caseReviewStatus==="pending_review"?"Submitted · awaiting tutor":state.caseReviewStatus==="revision_requested"?"Revision requested":state.caseSubmitted?"Submitted · status unavailable":"Not yet submitted";else{var s=score(m);value=s.attempted===m.questions.length?(s.correct+"/"+s.total+" · "+Math.round(s.correct/s.total*100)+"%"):s.attempted+" of "+s.total+" answered";}row.append(label,node("span","muted",value));list.append(row);});
+    var next=doneQuiz===quizModules.length&&state.caseReviewStatus==="reviewed"?"All five modules are complete. Review the questions you found difficult and revisit your tutor feedback.": "Continue with any unfinished module. The Case Study remains pending until your tutor records a review; it is not included in the automatic quiz score.";
     byId("next-steps").textContent=next;
     updateProgress();
   }
@@ -273,7 +284,8 @@
       var result=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Progress could not be saved.");
       state.remoteReady=true;
-      byId("live-status").textContent="Your progress has been saved to your private learning record.";
+      if(module.type==="case"){state.caseSubmitted=true;state.caseReviewStatus="pending_review";}
+      byId("live-status").textContent=module.type==="case"?"Your Case Study submission is saved and awaiting tutor review.":"Your progress has been saved to your private learning record.";
     }catch(error){
       byId("live-status").textContent="Progress is currently saved only in this page session. "+(error.message||"The learning record is unavailable.");
     }
@@ -288,13 +300,14 @@
       (result.modules||[]).forEach(function(record){
         var module=modules.find(function(item){return item.id===record.module_id;});
         if(!module)return;
-        if(module.type==="case"){state.caseReviewed=record.status==="completed";return;}
+        if(module.type==="case"){state.caseSubmitted=record.status==="in_progress"||record.status==="completed";return;}
         var choices=[];try{choices=JSON.parse(record.choices_json||"[]");}catch{choices=[];}
         state.answers[module.id]=choices.map(function(choice,index){return choice===null?null:{choice:choice,correct:choice===module.questions[index]?.answer};});
       });
-      if(state.caseReviewed)document.querySelectorAll(".case-check").forEach(function(check){check.checked=true;});
+      if(state.caseSubmitted)document.querySelectorAll(".case-check").forEach(function(check){check.checked=true;});
+      try{var reviewResponse=await fetch("/students/api/review-status",{method:"GET",credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}});var reviewType=reviewResponse.headers.get("content-type")||"";if(reviewResponse.ok&&!reviewResponse.redirected&&reviewType.includes("application/json")){var reviewResult=await reviewResponse.json();if(reviewResult.ok&&reviewResult.caseStudyReview){state.caseReviewStatus=reviewResult.caseStudyReview.status||"not_submitted";state.caseReviewHistory=Array.isArray(reviewResult.caseStudyReview.history)?reviewResult.caseStudyReview.history:[];state.caseSubmitted=state.caseReviewStatus!=="not_submitted";}}}catch(reviewError){}
       state.remoteReady=true;
-      byId("live-status").textContent="Your individual progress has been loaded. You can continue where you left off.";
+      byId("live-status").textContent="Your individual progress and available tutor-review status have been loaded.";
       renderOverview();
     }catch(error){
       byId("live-status").textContent="Your personal progress could not be loaded. "+(error.message||"Please try again after signing in.");
@@ -302,7 +315,7 @@
   }
   function resetSession(){
     if(!window.confirm("Reset all answers and case-study completion in this page session?"))return;
-    state.answers={};state.caseReviewed=false;state.activeModule=null;state.questionIndex=0;
+    state.answers={};state.caseSubmitted=false;state.caseReviewStatus="not_submitted";state.caseReviewHistory=[];state.activeModule=null;state.questionIndex=0;
     document.querySelectorAll(".case-check").forEach(function(c){c.checked=false;});
     ["case-priority","case-supplier","case-internal"].forEach(function(id){byId(id).value="";});
     byId("live-status").textContent="This page session has been reset.";
