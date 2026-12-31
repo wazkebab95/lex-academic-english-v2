@@ -74,7 +74,7 @@ check("only the authenticated personal-progress API is contacted", () => {
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
 });
 check("teacher approval, not student self-review, controls Case Study completion", () => {
-  assert.match(html, /state\\.caseReviewStatus===["']reviewed["']/);
+  assert.match(html, /state\.caseReviewStatus===["']reviewed["']/);
   assert.match(html, /pending_review/);
   assert.doesNotMatch(html, /caseReviewed/);
 });
