@@ -48,9 +48,9 @@ async function saveModule(db,identity,payload){
     if(!/^[A-Za-z0-9_-]{8,100}$/.test(submissionId))throw new HttpError(400,"The submission reference is invalid.");
     const responseText=JSON.stringify({caseStudy:responses});
     const wordCount=fields.reduce((total,field)=>total+responses[field].trim().split(/\s+/).filter(Boolean).length,0);
-    await db.prepare("INSERT INTO student_submissions (submission_id,learner_id,course_id,submission_type,title,prompt,response_text,word_count,time_spent,metadata_json) VALUES (?,?,?,'assessment',?,?,?,?,?,?)")
+    await db.prepare("INSERT INTO student_submissions (submission_id,learner_id,course_id,submission_type,title,prompt,response_text,word_count,time_spent,metadata_json,review_status) VALUES (?,?,?,'assessment',?,?,?,?,?,?,?,'pending_review')")
       .bind(submissionId,identity.learnerId,COURSE_ID,"Retail case study","The seasonal stock shortfall",responseText,wordCount,String(payload.timeSpent||"Untimed").slice(0,80),JSON.stringify({moduleId:"case-study"})).run();
-    await db.prepare("INSERT INTO module_progress (learner_id,course_id,module_id,status,choices_json,correct_answers,total_questions,attempts,completed_at,updated_at) VALUES (?,?,?,'completed','[]',0,0,1,strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(learner_id,course_id,module_id) DO UPDATE SET status='completed',attempts=module_progress.attempts+1,completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(identity.learnerId,COURSE_ID,moduleId).run();
+    await db.prepare("INSERT INTO module_progress (learner_id,course_id,module_id,status,choices_json,correct_answers,total_questions,attempts,completed_at,updated_at) VALUES (?,?,?,'in_progress','[]',0,0,1,NULL,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(learner_id,course_id,module_id) DO UPDATE SET status='in_progress',attempts=module_progress.attempts+1,completed_at=NULL,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(identity.learnerId,COURSE_ID,moduleId).run();
     return;
   }
   const result=validateChoices(moduleId,payload.choices);
