@@ -273,6 +273,53 @@ button:focus-visible, a:focus-visible {
   flex: 0 0 auto;
 }
 
+/* Compact tense signal-word badges */
+.signal-word-block {
+  margin-top: .85rem;
+}
+.signal-word-label {
+  display: block;
+  margin-bottom: .4rem;
+  color: var(--halcyon-muted);
+  font: 600 .58rem/1.3 var(--halcyon-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.signal-word-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.signal-word-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .4rem;
+  max-width: 100%;
+  padding: .35rem .5rem;
+  border: 1px solid var(--halcyon-line);
+  background: var(--halcyon-stone);
+  color: var(--halcyon-ink);
+  font: 500 .66rem/1.5 var(--halcyon-mono);
+}
+.signal-word-group strong {
+  color: var(--halcyon-navy);
+  font-weight: 700;
+}
+.signal-word-group span { overflow-wrap: anywhere; }
+.matrix-signals {
+  min-width: 190px;
+  color: var(--halcyon-ink);
+  font: 500 .68rem/1.55 var(--halcyon-mono);
+}
+.matrix-signals strong {
+  display: block;
+  margin-bottom: .15rem;
+  color: var(--halcyon-navy);
+  font-size: .64rem;
+}
+.matrix-signals div + div { margin-top: .45rem; }
+
 /* Standardised Buttons */
 .btn-primary {
   padding: .62rem 1.05rem;
@@ -795,10 +842,10 @@ button:focus-visible, a:focus-visible {
               <th>When (Time Frame & Examples)</th>
               <th>Why (Speaker Intention & Examples)</th>
               <th>How (Form & Examples)</th>
+              <th>Key Signal Words</th>
             </tr>
           </thead>
-          <tbody id="matrix-body"></tbody>
-        </table>
+          <tbody id="matrix-body"></tbody>        </table>
       </div>
     </div>
   </section>
@@ -828,6 +875,7 @@ const TENSE_MODULES = [
     level: "Foundation · 5 exercises",
     title: "PRES101: Present Simple vs Present Continuous",
     unlockRequires: null,
+    signalWords: [["Present Simple","always, usually, often, every day/week, on Mondays, at 09:00"],["Present Continuous","now, right now, at the moment, currently, this week/term"]],
     wwh: [
       {
         label: "WHEN · TIME FRAME",
@@ -1006,6 +1054,7 @@ const TENSE_MODULES = [
     level: "Intermediate · 5 exercises",
     title: "PRES201: Present Perfect vs Past Simple",
     unlockRequires: "PRES101",
+    signalWords: [["Present Perfect","already, yet, just, ever, never, since, for, so far, recently"],["Past Simple","yesterday, last week/year, ago, in 2023, when"]],
     wwh: [
       {
         label: "WHEN · TIME FRAME",
@@ -1184,6 +1233,7 @@ const TENSE_MODULES = [
     level: "Foundation · 5 exercises",
     title: "PAST101: Past Simple vs Past Continuous",
     unlockRequires: null,
+    signalWords: [["Past Simple","yesterday, last week, ago, then, suddenly"],["Past Continuous","while, as, at 09:30 yesterday, all morning"]],
     wwh: [
       {
         label: "WHEN · TIME FRAME",
@@ -1362,6 +1412,7 @@ const TENSE_MODULES = [
     level: "Intermediate · 5 exercises",
     title: "PAST201: Past Perfect vs Past Simple",
     unlockRequires: "PAST101",
+    signalWords: [["Past Perfect","before, after, by the time, already, until, earlier"]],
     wwh: [
       {
         label: "WHEN · TIME FRAME",
@@ -1540,6 +1591,7 @@ const TENSE_MODULES = [
     level: "Foundation · 5 exercises",
     title: "FUT101: Will vs Going To vs Present Continuous",
     unlockRequires: null,
+    signalWords: [["Will","tomorrow, soon, probably, I think, I promise"],["Going to","tonight, next month, Look at... (present evidence)"],["Present Continuous (diary)","at 14:00 on Thursday, next week"]],
     wwh: [
       {
         label: "WHEN · TIME FRAME",
@@ -1597,8 +1649,7 @@ const TENSE_MODULES = [
             note: "'I'll lend' expresses a spontaneous decision made at the moment of speaking.",
             feedback: "Correct. Spontaneous offers made at the moment of speaking use 'will' ('I'll lend')."
           },
-          {
-            text: "Don't worry, I going to lend you mine.",
+          {            text: "Don't worry, I going to lend you mine.",
             rule: "Auxiliary verb omission",
             note: "'Going to' requires the auxiliary 'am' ('I am going to lend').",
             feedback: "Incorrect. Always include 'am/is/are' with 'going to', or use 'I'll lend' for a spontaneous offer."
@@ -1718,6 +1769,7 @@ const TENSE_MODULES = [
     level: "Intermediate · 5 exercises",
     title: "FUT201: Future Continuous vs Future Perfect",
     unlockRequires: "FUT101",
+    signalWords: [["Future Continuous","this time tomorrow, this time next week, at 10:30 tomorrow"],["Future Perfect","by Friday, by 17:00, by the time, by the end of the year"]],
     wwh: [
       {
         label: "WHEN · TIME FRAME",
@@ -2014,7 +2066,25 @@ function initTenseStudio() {
         meta.className = "module-card__meta";
         meta.innerHTML = `Best score: <code>${pct}%</code>`;
 
-        info.append(level, title, meta);
+        const signalBlock = document.createElement("div");
+        signalBlock.className = "signal-word-block";
+        const signalLabel = document.createElement("span");
+        signalLabel.className = "signal-word-label";
+        signalLabel.textContent = "Signal Words & Keywords";
+        const signalGroups = document.createElement("div");
+        signalGroups.className = "signal-word-groups";
+        mod.signalWords.forEach(group => {
+          const badge = document.createElement("span");
+          badge.className = "signal-word-group";
+          const tense = document.createElement("strong");
+          tense.textContent = group[0] + ":";
+          const words = document.createElement("span");
+          words.textContent = group[1];
+          badge.append(tense, words);
+          signalGroups.append(badge);
+        });
+        signalBlock.append(signalLabel, signalGroups);
+        info.append(level, title, signalBlock, meta);
 
         const action = document.createElement("div");
         action.className = "module-card__action";
@@ -2063,6 +2133,7 @@ function initTenseStudio() {
         <td>${mod.wwh[0].body}${renderExList(mod.wwh[0].examples)}</td>
         <td>${mod.wwh[1].body}${renderExList(mod.wwh[1].examples)}</td>
         <td>${mod.wwh[2].body}${renderExList(mod.wwh[2].examples)}</td>
+        <td><div class="matrix-signals">${mod.signalWords.map(group => `<div><strong>${group[0]}</strong>${group[1]}</div>`).join("")}</div></td>
       `;
       matrixBody.append(tr);
     });
