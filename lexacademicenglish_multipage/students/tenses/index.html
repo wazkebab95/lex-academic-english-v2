@@ -647,6 +647,51 @@ button:focus-visible, a:focus-visible {
   .module-card__body { flex-direction: column; align-items: stretch; }
   .practice-foot { flex-direction: column; align-items: stretch; }
 }
+
+/* Scoped viewport containment: keep the grammar workspace inside its shell. */
+.fex-shell,
+.fex-masthead,
+.fex-masthead__grid,
+.fex-masthead__note,
+.fex-tab-rail {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  min-width: 0;
+}
+.fex-shell {
+  padding-left: clamp(1.25rem, 4vw, 2.5rem);
+  padding-right: clamp(1.25rem, 4vw, 2.5rem);
+}
+.fex-masthead { margin-bottom: 2.25rem; }
+.fex-masthead__grid,
+.fex-masthead__grid > * { min-width: 0; }
+.fex-masthead__note {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.fex-tab-rail {
+  display: flex;
+  flex-wrap: wrap;
+}
+.fex-tab {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+@media (max-width: 960px) {
+  .fex-masthead__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .fex-shell {
+    padding-left: clamp(1rem, 4vw, 1.25rem);
+    padding-right: clamp(1rem, 4vw, 1.25rem);
+  }
+  .fex-tab { flex: 1 1 50%; }
+}
 </style>
 </head>
 <body>
@@ -998,3 +1043,1285 @@ const TENSE_MODULES = [
           "<strong>Past Simple (-):</strong> The committee did not receive the addendum before Friday."
         ]
       }
+    ],
+    questions: [
+      {
+        type: "Exercise 1 · Present Consequence",
+        prompt: "Which sentence connects a completed action to a present result without specifying a finished past time?",
+        hint: "There is no finished past marker such as 'yesterday'. Focus on the present consequence using have/has + past participle.",
+        correct: 0,
+        options: [
+          {
+            text: "The registrar has updated the timetable, so your morning seminar is now in Room 4.",
+            rule: "Present Perfect for present result",
+            note: "'Has updated' links a recent completed action directly to the current room change.",
+            feedback: "Correct. 'Has updated' bridges a recent action to a visible present consequence."
+          },
+          {
+            text: "The registrar has updated the timetable yesterday morning.",
+            rule: "Finished time expressions",
+            note: "'Yesterday morning' is a closed past time and cannot pair with Present Perfect.",
+            feedback: "Incorrect. A finished time marker ('yesterday morning') requires Past Simple ('updated')."
+          },
+          {
+            text: "The registrar have updated the timetable already.",
+            rule: "Auxiliary agreement",
+            note: "Singular 'The registrar' requires 'has', not 'have'.",
+            feedback: "Incorrect. Singular third-person subjects require 'has updated'."
+          }
+        ]
+      },
+      {
+        type: "Exercise 2 · Specific Past Interrogative",
+        prompt: "You want to ask a colleague for the exact date they sent an invoice. Which question is accurate?",
+        hint: "Questions beginning with 'When...?' ask for a specific finished point in time and require Past Simple.",
+        correct: 2,
+        options: [
+          {
+            text: "When have you sent the final invoice?",
+            rule: "Interrogatives with 'When'",
+            note: "'When' asks for a finished past point, which conflicts with Present Perfect.",
+            feedback: "Incorrect. Questions with 'When' anchor the event in the finished past and require Past Simple."
+          },
+          {
+            text: "When did you sent the final invoice?",
+            rule: "Past Simple question form",
+            note: "After 'did', the main verb must take its base form ('send'), not 'sent'.",
+            feedback: "Incorrect. Because 'did' marks the past tense, use the base verb 'send' ('When did you send')."
+          },
+          {
+            text: "When did you send the final invoice?",
+            rule: "did + subject + base verb",
+            note: "Standard Past Simple interrogative structure asking for a specific past time.",
+            feedback: "Correct. 'When did you send' asks for a specific finished moment in the past."
+          }
+        ]
+      },
+      {
+        type: "Exercise 3 · 'Since' + Starting Point",
+        prompt: "Which sentence expresses cumulative experience from a past starting point up to now?",
+        hint: "'Since 2021' marks an unfinished span stretching from 2021 to the present moment.",
+        correct: 1,
+        options: [
+          {
+            text: "Our department trained over four hundred candidates since 2021.",
+            rule: "Duration with 'since'",
+            note: "'Since 2021' connects the past starting point to now, requiring Present Perfect.",
+            feedback: "Incorrect. 'Since 2021' creates an unfinished timeframe up to now; use Present Perfect ('has trained')."
+          },
+          {
+            text: "Our department has trained over four hundred candidates since 2021.",
+            rule: "Present Perfect with 'since'",
+            note: "'Has trained' + 'since 2021' expresses an ongoing cumulative record up to now.",
+            feedback: "Correct. 'Since + starting point' pairs with Present Perfect ('has trained')."
+          },
+          {
+            text: "Our department is training over four hundred candidates since 2021.",
+            rule: "Continuous vs Perfect aspect",
+            note: "Present Continuous does not pair with 'since 2021' to report completed totals.",
+            feedback: "Incorrect. Use Present Perfect ('has trained') rather than Present Continuous to quantify results since 2021."
+          }
+        ]
+      },
+      {
+        type: "Exercise 4 · 'Been to' vs 'Gone to'",
+        prompt: "Your colleague is currently in Geneva at a conference and will return on Friday. Which sentence reports this accurately?",
+        hint: "'Gone to' means the person is still at the destination; 'been to' means they visited and have already returned.",
+        correct: 2,
+        options: [
+          {
+            text: "Dr Patel has been to Geneva for the symposium; she returns on Friday.",
+            rule: "been to vs gone to",
+            note: "'Has been to' implies she has already come back, which contradicts 'she returns on Friday'.",
+            feedback: "Incorrect. Because she is still in Geneva, use 'has gone to'."
+          },
+          {
+            text: "Dr Patel went to Geneva for the symposium and is still there since Monday.",
+            rule: "Unfinished state with 'since'",
+            note: "Pairing 'since Monday' with a current location calls for Present Perfect.",
+            feedback: "Incorrect. Use 'Dr Patel has gone to Geneva' to show she is currently there."
+          },
+          {
+            text: "Dr Patel has gone to Geneva for the symposium; she returns on Friday.",
+            rule: "Present Perfect with 'gone to'",
+            note: "'Has gone to' accurately expresses that she travelled there and has not yet returned.",
+            feedback: "Correct. 'Has gone to' indicates she is still in Geneva."
+          }
+        ]
+      },
+      {
+        type: "Exercise 5 · Unfinished 'This Week' vs Finished 'Last Week'",
+        prompt: "It is Wednesday morning. Which sentence accurately reports your team's progress so far this week?",
+        hint: "Because Wednesday morning is still inside 'this week', the time window is unfinished.",
+        correct: 0,
+        options: [
+          {
+            text: "We have interviewed twelve applicants so far this week.",
+            rule: "Unfinished time period ('this week')",
+            note: "'So far this week' is an open period extending to now, requiring Present Perfect.",
+            feedback: "Correct. An unfinished period ('so far this week') pairs with Present Perfect ('have interviewed')."
+          },
+          {
+            text: "We interviewed twelve applicants so far this week.",
+            rule: "Past Simple with unfinished markers",
+            note: "'So far' signals an incomplete timeframe up to the present, which does not fit Past Simple.",
+            feedback: "Incorrect. 'So far this week' is still open; use Present Perfect ('have interviewed')."
+          },
+          {
+            text: "We have interviewed twelve applicants last week.",
+            rule: "Finished time marker ('last week')",
+            note: "'Last week' is completely finished and requires Past Simple.",
+            feedback: "Incorrect. 'Last week' is a finished period; use Past Simple ('interviewed')."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "PAST101",
+    track: "Past Narrative Systems",
+    trackCode: "TRACK 02",
+    level: "Foundation · 5 exercises",
+    title: "PAST101: Past Simple vs Past Continuous",
+    unlockRequires: null,
+    wwh: [
+      {
+        label: "WHEN · TIME FRAME",
+        heading: "Completed Events vs Background Scenes",
+        body: "Use Past Simple for finished actions that advance a narrative step by step. Use Past Continuous for an action already in progress at a particular past moment or when interrupted.",
+        examples: [
+          "<strong>Sequential steps:</strong> He locked the office, walked to the station and caught the 18:10 train.",
+          "<strong>Interruption:</strong> He was locking the office when the security alarm sounded.",
+          "<strong>Exact past point:</strong> At 09:30 yesterday morning, I was chairing the admissions panel.",
+          "<strong>Parallel background:</strong> While delegates were reviewing the draft, the clerk distributed the ballot.",
+          "<strong>Closed past state:</strong> The archive remained closed throughout August."
+        ]
+      },
+      {
+        label: "WHY · SPEAKER INTENTION",
+        heading: "Decisive Action vs Scene-Setting",
+        body: "Past Continuous establishes the surrounding activity; Past Simple marks the shorter event that occurred during that activity or moved the plot forward.",
+        examples: [
+          "<strong>Scene + event:</strong> We were analysing the survey data when the server lost power.",
+          "<strong>Simultaneous activity:</strong> Two researchers were recording observations while another calibrated the sensor.",
+          "<strong>Completed outcome:</strong> The panel reached a unanimous decision after forty minutes.",
+          "<strong>Temporary past habit:</strong> That summer, she was commuting from Brighton every Tuesday.",
+          "<strong>Narrative pivot:</strong> Everyone was waiting in the foyer when the keynote speaker arrived."
+        ]
+      },
+      {
+        label: "HOW · STRUCTURE",
+        heading: "Verb-ed (V2) vs was / were + Verb-ing",
+        body: "Pair singular subjects (I, he, she, it) with 'was + -ing' and plural subjects (you, we, they) with 'were + -ing'. Keep interrupting events and stative verbs in Past Simple.",
+        examples: [
+          "<strong>Singular Continuous:</strong> She was drafting the briefing note when you telephoned.",
+          "<strong>Plural Continuous:</strong> Were the candidates waiting outside at 08:45?",
+          "<strong>Negative Continuous:</strong> They were not expecting an immediate reply.",
+          "<strong>Past Simple question:</strong> Did the courier leave the parcel at reception?",
+          "<strong>Stative past verb:</strong> I knew the answer immediately (not 'was knowing')."
+        ]
+      }
+    ],
+    questions: [
+      {
+        type: "Exercise 1 · Interrupted Background Activity",
+        prompt: "Select the sentence that shows an ongoing background activity interrupted by a sudden event.",
+        hint: "Place the longer activity in was/were + -ing and the sudden interruption in Past Simple.",
+        correct: 0,
+        options: [
+          {
+            text: "We were analysing the survey responses when the server lost power.",
+            rule: "Interrupted past action",
+            note: "'Were analysing' sets the ongoing activity; 'lost' marks the sudden interruption.",
+            feedback: "Correct. 'Were analysing' describes the activity in progress, while 'lost' marks the sudden interruption."
+          },
+          {
+            text: "We analysed the survey responses when the server was losing power.",
+            rule: "Aspect reversal",
+            note: "This makes the sudden power cut appear as a prolonged background activity.",
+            feedback: "Incorrect. Reverse the aspects: 'were analysing' was the ongoing process, and 'lost power' was the sudden event."
+          },
+          {
+            text: "We was analysing the survey responses when the server lost power.",
+            rule: "Plural auxiliary agreement",
+            note: "Plural 'We' requires 'were', not 'was'.",
+            feedback: "Incorrect. Plural subject 'We' takes 'were analysing'."
+          }
+        ]
+      },
+      {
+        type: "Exercise 2 · Consecutive Narrative Sequence",
+        prompt: "Which sentence describes two completed actions occurring consecutively in sequence?",
+        hint: "When one completed action immediately follows another (first A, then B), use Past Simple for both.",
+        correct: 2,
+        options: [
+          {
+            text: "When the bell was ringing, the candidates were opening their booklets.",
+            rule: "Sequential vs simultaneous actions",
+            note: "Past Continuous for both actions presents them as overlapping rather than consecutive.",
+            feedback: "Incorrect. Use Past Simple for two brief, consecutive actions where one triggers the next."
+          },
+          {
+            text: "When the bell rang, the candidates open their booklets.",
+            rule: "Tense consistency",
+            note: "'Open' is present tense inside a past narrative.",
+            feedback: "Incorrect. Maintain past tense consistency across both clauses ('rang' and 'opened')."
+          },
+          {
+            text: "When the bell rang, the candidates opened their booklets.",
+            rule: "Past Simple narrative sequence",
+            note: "Two Past Simple verbs express a clean chronological sequence.",
+            feedback: "Correct. Two Past Simple verbs ('rang', 'opened') show one finished event followed immediately by the next."
+          }
+        ]
+      },
+      {
+        type: "Exercise 3 · Point-in-Time Snapshot",
+        prompt: "What were you doing at 09:30 yesterday morning? Choose the accurate response.",
+        hint: "An exact clock time in the past ('at 09:30') captures an action in mid-progress: was/were + -ing.",
+        correct: 1,
+        options: [
+          {
+            text: "At 09:30 yesterday morning, I chaired the admissions panel.",
+            rule: "Point-in-time aspect",
+            note: "Past Simple implies the entire meeting began and ended at 09:30.",
+            feedback: "Incorrect. At a specific clock time ('at 09:30'), the meeting was already underway; use Past Continuous ('was chairing')."
+          },
+          {
+            text: "At 09:30 yesterday morning, I was chairing the admissions panel.",
+            rule: "Past Continuous at a specific past time",
+            note: "'Was chairing' indicates the meeting was already in progress at 09:30.",
+            feedback: "Correct. 'Was chairing' shows the action was in progress at 09:30."
+          },
+          {
+            text: "At 09:30 yesterday morning, I am chairing the admissions panel.",
+            rule: "Time-tense alignment",
+            note: "'Am chairing' refers to the present, not yesterday morning.",
+            feedback: "Incorrect. Match 'yesterday morning' with the past auxiliary 'was' ('was chairing')."
+          }
+        ]
+      },
+      {
+        type: "Exercise 4 · Simultaneous Parallel Actions",
+        prompt: "Which sentence shows two parallel activities progressing at the same time in the past?",
+        hint: "Use 'while' with Past Continuous in both clauses when two extended actions ran side by side.",
+        correct: 2,
+        options: [
+          {
+            text: "While the technician calibrated the microscope, the students wrote down their notes.",
+            rule: "Parallel ongoing actions",
+            note: "Past Simple makes both actions sound like brief completed steps rather than parallel ongoing work.",
+            feedback: "Incorrect. To highlight two ongoing activities running simultaneously, use Past Continuous for both."
+          },
+          {
+            text: "While the technician were calibrating the microscope, the students was taking notes.",
+            rule: "Singular/plural auxiliary agreement",
+            note: "'Technician' is singular ('was'); 'students' is plural ('were').",
+            feedback: "Incorrect. Match 'technician' with 'was calibrating' and 'students' with 'were taking'."
+          },
+          {
+            text: "While the technician was calibrating the microscope, the students were taking notes.",
+            rule: "Parallel Past Continuous",
+            note: "Both actions were in progress simultaneously during the same past window.",
+            feedback: "Correct. 'Was calibrating' and 'were taking' express two simultaneous ongoing past activities."
+          }
+        ]
+      },
+      {
+        type: "Exercise 5 · Stative Verb in the Past",
+        prompt: "Which sentence uses a stative verb accurately in a past context?",
+        hint: "Even when describing a situation in progress in the past, stative verbs ('recognise', 'belong', 'own') take Past Simple.",
+        correct: 0,
+        options: [
+          {
+            text: "As soon as she spoke, I recognised her voice from the Geneva conference.",
+            rule: "Stative verbs in Past Simple",
+            note: "'Recognise' expresses instant mental recognition and takes Past Simple.",
+            feedback: "Correct. Stative verbs such as 'recognise' use Past Simple rather than Past Continuous."
+          },
+          {
+            text: "As soon as she spoke, I was recognising her voice from the Geneva conference.",
+            rule: "Stative verb constraint",
+            note: "'Recognise' is a stative verb and does not take -ing.",
+            feedback: "Incorrect. Do not use Past Continuous with stative verbs like 'recognise'; use 'recognised'."
+          },
+          {
+            text: "As soon as she was speaking, I was recognising her voice.",
+            rule: "Point action + stative verb",
+            note: "Neither clause takes Past Continuous here.",
+            feedback: "Incorrect. Use Past Simple for both: 'As soon as she spoke, I recognised her voice.'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "PAST201",
+    track: "Past Narrative Systems",
+    trackCode: "TRACK 02 · CONTRAST",
+    level: "Intermediate · 5 exercises",
+    title: "PAST201: Past Perfect vs Past Simple",
+    unlockRequires: "PAST101",
+    wwh: [
+      {
+        label: "WHEN · TIME FRAME",
+        heading: "The Earlier Past Before Another Past Event",
+        body: "Use Past Perfect when looking back from an established past moment to an event that occurred even earlier.",
+        examples: [
+          "<strong>Before arrival:</strong> By the time we reached the hall, the keynote address had already begun.",
+          "<strong>Missed train:</strong> When I arrived at Platform 3, the express to Edinburgh had left five minutes earlier.",
+          "<strong>Prior completion:</strong> She had submitted every chapter before the supervisor requested a meeting.",
+          "<strong>First experience in past:</strong> Until that placement, he had never worked in an emergency ward.",
+          "<strong>Past cutoff:</strong> By 17:00 yesterday, the clerk had logged all forty applications."
+        ]
+      },
+      {
+        label: "WHY · SPEAKER INTENTION",
+        heading: "Clarifying Chronological Order & Cause",
+        body: "Past Perfect prevents ambiguity when events are mentioned out of chronological order, showing which action happened first or caused a later past result.",
+        examples: [
+          "<strong>Prior cause:</strong> She felt confident during the interview because she had studied the brief thoroughly.",
+          "<strong>Unmet expectation:</strong> We arrived at the archive, only to discover that it had closed early.",
+          "<strong>Realisation in past:</strong> Halfway to the airport, he realised he had left his passport on the desk.",
+          "<strong>Reported speech:</strong> The chair confirmed that the committee had approved the motion.",
+          "<strong>Contrast with sequence:</strong> When events are told in exact order, Past Simple suffices; use Past Perfect to look backwards."
+        ]
+      },
+      {
+        label: "HOW · STRUCTURE",
+        heading: "had + Past Participle (all subjects)",
+        body: "Combine 'had' (or 'hadn't') with the past participle (had finished, had left, had checked) for the earlier action, keeping the later past event in Past Simple.",
+        examples: [
+          "<strong>Affirmative:</strong> The team had verified the figures before they published the summary.",
+          "<strong>Negative:</strong> We could not enter because we hadn't registered in advance.",
+          "<strong>Interrogative:</strong> Had the candidates completed the consent form before the trial started?",
+          "<strong>With 'already':</strong> The courier had already departed when reception telephoned.",
+          "<strong>With 'by the time':</strong> By the time the inspector arrived, we had sealed every container."
+        ]
+      }
+    ],
+    questions: [
+      {
+        type: "Exercise 1 · Anterior Past Event",
+        prompt: "Which sentence shows that the train departed BEFORE you reached the platform?",
+        hint: "Reaching the platform is the later past point (Past Simple); the train leaving happened earlier (had + past participle).",
+        correct: 1,
+        options: [
+          {
+            text: "When I reached the platform, the express train left five minutes earlier.",
+            rule: "Marking earlier past events",
+            note: "'Five minutes earlier' requires Past Perfect to distinguish the two past times clearly.",
+            feedback: "Incorrect. Use 'had left' to mark that the departure occurred before you reached the platform."
+          },
+          {
+            text: "When I reached the platform, the express train had left five minutes earlier.",
+            rule: "Past Perfect for anterior past",
+            note: "'Had left' places the departure clearly before 'reached'.",
+            feedback: "Correct. 'Had left' marks the earlier past event prior to 'reached'."
+          },
+          {
+            text: "When I had reached the platform, the express train left five minutes earlier.",
+            rule: "Chronology reversal",
+            note: "Placing 'had' on 'reached' implies you arrived before the train left.",
+            feedback: "Incorrect. 'Had' belongs on the earlier event ('had left'), not on 'reached'."
+          }
+        ]
+      },
+      {
+        type: "Exercise 2 · Past Cause & Effect",
+        prompt: "Complete the sentence: 'She felt confident during the interview because she ______ the briefing notes thoroughly.'",
+        hint: "Her preparation occurred prior to the interview in the past.",
+        correct: 0,
+        options: [
+          {
+            text: "had studied",
+            rule: "Past Perfect for prior preparation",
+            note: "'Had studied' explains the earlier action behind her past confidence.",
+            feedback: "Correct. 'Had studied' shows the preparation was completed before the interview."
+          },
+          {
+            text: "has studied",
+            rule: "Present Perfect vs Past Perfect",
+            note: "'Has studied' anchors to the present rather than to a past interview.",
+            feedback: "Incorrect. Because 'felt' is in the past, use Past Perfect ('had studied') for the earlier action."
+          },
+          {
+            text: "was study",
+            rule: "Verb form",
+            note: "'Was' cannot precede the base form 'study'.",
+            feedback: "Incorrect. Use 'had + past participle' ('had studied')."
+          }
+        ]
+      },
+      {
+        type: "Exercise 3 · 'By the Time' Cutoff",
+        prompt: "Which sentence uses 'by the time' accurately with a past deadline?",
+        hint: "'By the time + Past Simple' sets a past cutoff; use Past Perfect for what was already finished before that cutoff.",
+        correct: 2,
+        options: [
+          {
+            text: "By the time the courier arrives, we had sealed every parcel.",
+            rule: "Clause tense agreement",
+            note: "'Arrives' is present tense, conflicting with 'had sealed'.",
+            feedback: "Incorrect. Pair 'had sealed' with a past verb ('arrived'), not present ('arrives')."
+          },
+          {
+            text: "By the time the courier arrived, we have sealed every parcel.",
+            rule: "Past vs Present Perfect",
+            note: "'Have sealed' links to now rather than to 'arrived'.",
+            feedback: "Incorrect. Use Past Perfect ('had sealed') to show completion before 'arrived'."
+          },
+          {
+            text: "By the time the courier arrived, we had sealed every parcel.",
+            rule: "By the time + Past Simple + Past Perfect",
+            note: "'Had sealed' was completed prior to the courier's arrival.",
+            feedback: "Correct. 'By the time + Past Simple' pairs with Past Perfect ('had sealed')."
+          }
+        ]
+      },
+      {
+        type: "Exercise 4 · First-Time Experience Before a Past Point",
+        prompt: "Which sentence expresses that an experience had never occurred prior to a specific past event?",
+        hint: "Pair 'never' with 'had + past participle' when looking back from a past milestone.",
+        correct: 1,
+        options: [
+          {
+            text: "Before her placement in Bristol, she never worked in a surgical theatre.",
+            rule: "Past anchor with 'before'",
+            note: "Formal British English uses Past Perfect ('had never worked') to mark cumulative experience prior to a past point.",
+            feedback: "Incorrect. Use Past Perfect ('had never worked') to measure experience up to that past placement."
+          },
+          {
+            text: "Before her placement in Bristol, she had never worked in a surgical theatre.",
+            rule: "Past Perfect with 'never'",
+            note: "'Had never worked' establishes her experience up to the moment the Bristol placement began.",
+            feedback: "Correct. 'Had never worked' accurately frames the absence of experience prior to a past milestone."
+          },
+          {
+            text: "Before her placement in Bristol, she has never worked in a surgical theatre.",
+            rule: "Present Perfect vs Past Perfect",
+            note: "'Has never worked' measures up to today rather than up to her past placement.",
+            feedback: "Incorrect. Because 'before her placement' anchors the reference in the past, use 'had never worked'."
+          }
+        ]
+      },
+      {
+        type: "Exercise 5 · Reported Speech Backshift",
+        prompt: "Original statement at 10:00: 'We sent the revised contract yesterday.' How do you report this accurately the next day?",
+        hint: "A Past Simple statement ('sent') backshifts to Past Perfect ('had sent') after a past reporting verb ('confirmed').",
+        correct: 0,
+        options: [
+          {
+            text: "The solicitor confirmed that they had sent the revised contract the previous day.",
+            rule: "Past Simple to Past Perfect backshift",
+            note: "'Sent' backshifts to 'had sent', and 'yesterday' shifts to 'the previous day'.",
+            feedback: "Correct. In reported speech after 'confirmed', Past Simple ('sent') shifts to Past Perfect ('had sent')."
+          },
+          {
+            text: "The solicitor confirmed that they have sent the revised contract the previous day.",
+            rule: "Backshift sequence of tenses",
+            note: "'Have sent' fails to backshift after 'confirmed' and clashes with 'the previous day'.",
+            feedback: "Incorrect. After a past reporting verb ('confirmed'), use 'had sent'."
+          },
+          {
+            text: "The solicitor confirmed that they had send the revised contract the previous day.",
+            rule: "Past participle form",
+            note: "The past participle of 'send' is 'sent', not 'send'.",
+            feedback: "Incorrect. Use the past participle 'sent' ('had sent')."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "FUT101",
+    track: "Future Intentions & Plans",
+    trackCode: "TRACK 03",
+    level: "Foundation · 5 exercises",
+    title: "FUT101: Will vs Going To vs Present Continuous",
+    unlockRequires: null,
+    wwh: [
+      {
+        label: "WHEN · TIME FRAME",
+        heading: "Instant Decisions vs Prior Intentions vs Fixed Arrangements",
+        body: "Use 'will' for spontaneous decisions made at the moment of speaking. Use 'going to' for intentions decided before speaking. Use Present Continuous for confirmed diary arrangements with a set time or place.",
+        examples: [
+          "<strong>Instant decision:</strong> The telephone is ringing — I'll answer it.",
+          "<strong>Prior intention:</strong> We're going to reorganise the archive next month.",
+          "<strong>Confirmed diary:</strong> I'm meeting Dr Patel at 14:00 on Thursday in Room 2.",
+          "<strong>Time clause rule:</strong> I'll email you as soon as the results arrive (not 'will arrive').",
+          "<strong>Scheduled departure:</strong> Remember that the coach leaves at 07:30 tomorrow."
+        ]
+      },
+      {
+        label: "WHY · SPEAKER INTENTION",
+        heading: "Spontaneity vs Evidence & Commitment",
+        body: "'Going to' signals a pre-existing plan or visible present evidence; 'will' expresses spontaneous offers, promises, refusals or reasoned predictions without immediate physical proof.",
+        examples: [
+          "<strong>Spontaneous offer:</strong> You've forgotten your charger — I'll lend you mine.",
+          "<strong>Formal promise:</strong> We will notify all applicants within five working days.",
+          "<strong>Visible evidence:</strong> Look at that queue at customs — we're going to miss our connection.",
+          "<strong>General forecast:</strong> I think the panel will request further statistical evidence.",
+          "<strong>Refusal ('won't'):</strong> The printer won't connect to the network."
+        ]
+      },
+      {
+        label: "HOW · STRUCTURE",
+        heading: "will + Base Verb vs am / is / are going to + Base Verb",
+        body: "Follow 'will' (or 'won't') directly with the bare infinitive without 'to'. Always include am/is/are before 'going to + base verb', or am/is/are + -ing for diary arrangements.",
+        examples: [
+          "<strong>Will + bare verb:</strong> The registrar will issue your transcript tomorrow morning.",
+          "<strong>Won't negative:</strong> They won't announce the shortlist until Friday.",
+          "<strong>Going to form:</strong> Are you going to submit your abstract before the deadline?",
+          "<strong>Diary arrangement:</strong> The external examiner is arriving from Manchester at 11:15.",
+          "<strong>Future time clause:</strong> We will begin once everyone takes their seat."
+        ]
+      }
+    ],
+    questions: [
+      {
+        type: "Exercise 1 · Spontaneous Offer",
+        prompt: "A colleague says, 'I've left my charger at home.' Which reply expresses a spontaneous offer made right now?",
+        hint: "Offers and decisions made at the exact moment of speaking take 'will' ('I'll').",
+        correct: 1,
+        options: [
+          {
+            text: "Don't worry, I am lending you mine.",
+            rule: "Spontaneous offers",
+            note: "Present Continuous implies a pre-arranged diary event rather than an instant offer.",
+            feedback: "Incorrect. For an instant offer made on the spot, use 'will' ('I'll lend')."
+          },
+          {
+            text: "Don't worry, I'll lend you mine.",
+            rule: "will for spontaneous offers",
+            note: "'I'll lend' expresses a spontaneous decision made at the moment of speaking.",
+            feedback: "Correct. Spontaneous offers made at the moment of speaking use 'will' ('I'll lend')."
+          },
+          {
+            text: "Don't worry, I going to lend you mine.",
+            rule: "Auxiliary verb omission",
+            note: "'Going to' requires the auxiliary 'am' ('I am going to lend').",
+            feedback: "Incorrect. Always include 'am/is/are' with 'going to', or use 'I'll lend' for a spontaneous offer."
+          }
+        ]
+      },
+      {
+        type: "Exercise 2 · Evidence-Based Prediction",
+        prompt: "You see a stack of 90 unmarked essays on your desk at 17:45. Which prediction is grounded in visible present evidence?",
+        hint: "Predictions based on clear physical proof visible right now use 'be going to'.",
+        correct: 0,
+        options: [
+          {
+            text: "Look at that pile — it's going to be a very late evening.",
+            rule: "be going to for present evidence",
+            note: "Visible physical evidence ('Look at that pile') calls for 'is going to be'.",
+            feedback: "Correct. Predictions grounded in visible present evidence use 'be going to'."
+          },
+          {
+            text: "Look at that pile — it is being a very late evening.",
+            rule: "Present Continuous constraints",
+            note: "Present Continuous is used for fixed social arrangements, not inanimate predictions.",
+            feedback: "Incorrect. Use 'it's going to be' rather than 'it is being' when predicting from visible evidence."
+          },
+          {
+            text: "Look at that pile — it going to be a very late evening.",
+            rule: "Auxiliary 'is' required",
+            note: "Missing auxiliary 'is' before 'going to'.",
+            feedback: "Incorrect. Include the auxiliary verb: 'it is ('s) going to be'."
+          }
+        ]
+      },
+      {
+        type: "Exercise 3 · Confirmed Diary Appointment",
+        prompt: "Which sentence expresses a confirmed diary appointment with another person?",
+        hint: "Confirmed arrangements involving a set time and another party use Present Continuous.",
+        correct: 2,
+        options: [
+          {
+            text: "I will have lunch with the external examiner at 13:00 on Thursday — it's in both our diaries.",
+            rule: "Pre-arranged diary events",
+            note: "'Will' implies a decision just made now, conflicting with 'it's in both our diaries'.",
+            feedback: "Incorrect. When an appointment is already confirmed in the diary, Present Continuous ('I'm having') is standard."
+          },
+          {
+            text: "I have lunch with the external examiner at 13:00 this Thursday.",
+            rule: "Personal arrangements vs timetables",
+            note: "Present Simple is reserved for impersonal timetables, not personal appointments.",
+            feedback: "Incorrect. Use Present Continuous ('I'm having') for personal diary arrangements."
+          },
+          {
+            text: "I'm having lunch with the external examiner at 13:00 on Thursday.",
+            rule: "Present Continuous for diary arrangements",
+            note: "'I'm having' expresses a confirmed calendar arrangement with a set time.",
+            feedback: "Correct. Confirmed calendar arrangements with a set time use Present Continuous."
+          }
+        ]
+      },
+      {
+        type: "Exercise 4 · Future Time Clauses ('when' / 'as soon as')",
+        prompt: "Select the grammatically accurate sentence for a future condition after 'as soon as'.",
+        hint: "In English, future time clauses introduced by 'when', 'as soon as', 'until' or 'before' use Present Simple, never 'will'.",
+        correct: 1,
+        options: [
+          {
+            text: "I will forward the signed agreement as soon as the director will return.",
+            rule: "No 'will' in future time clauses",
+            note: "Do not use 'will' after 'as soon as'; use Present Simple ('returns').",
+            feedback: "Incorrect. After 'as soon as', use Present Simple ('returns'), not 'will return'."
+          },
+          {
+            text: "I will forward the signed agreement as soon as the director returns.",
+            rule: "Present Simple in future time clauses",
+            note: "Main clause takes 'will forward'; the time clause after 'as soon as' takes Present Simple ('returns').",
+            feedback: "Correct. Use 'will' in the main clause and Present Simple ('returns') after 'as soon as'."
+          },
+          {
+            text: "I forward the signed agreement as soon as the director will return.",
+            rule: "Main vs subordinate clause tense",
+            note: "The clauses are reversed: 'will' belongs in the main clause, not after 'as soon as'.",
+            feedback: "Incorrect. Place 'will' in the main clause ('I will forward') and Present Simple in the time clause ('returns')."
+          }
+        ]
+      },
+      {
+        type: "Exercise 5 · Pre-Decided Intention vs Instant Choice",
+        prompt: "You bought paint yesterday because you already decided to redecorate your study this weekend. How do you state this plan?",
+        hint: "An intention decided before the moment of speaking is expressed with 'am/is/are going to'.",
+        correct: 0,
+        options: [
+          {
+            text: "I've bought the paint already — I'm going to redecorate my study this weekend.",
+            rule: "be going to for prior intentions",
+            note: "Buying the paint beforehand proves the intention was formed prior to speaking.",
+            feedback: "Correct. 'I'm going to redecorate' expresses a plan already decided before the moment of speaking."
+          },
+          {
+            text: "I've bought the paint already — I'll redecorate my study this weekend.",
+            rule: "will vs going to for prior plans",
+            note: "'I'll' sounds as if the decision was just made right now, which conflicts with already having bought the paint.",
+            feedback: "Incorrect. Because you already decided and bought the paint, use 'I'm going to redecorate'."
+          },
+          {
+            text: "I've bought the paint already — I redecorate my study this weekend.",
+            rule: "Present Simple constraints",
+            note: "Present Simple is not used for one-off personal weekend plans.",
+            feedback: "Incorrect. Use 'I'm going to redecorate' for a prior personal intention."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "FUT201",
+    track: "Future Intentions & Plans",
+    trackCode: "TRACK 03 · CONTRAST",
+    level: "Intermediate · 5 exercises",
+    title: "FUT201: Future Continuous vs Future Perfect",
+    unlockRequires: "FUT101",
+    wwh: [
+      {
+        label: "WHEN · TIME FRAME",
+        heading: "In Progress at a Future Point vs Completed Before It",
+        body: "Use Future Continuous for an action that will be in mid-progress at a stated future time. Use Future Perfect for an action that will already be finished by a stated future deadline.",
+        examples: [
+          "<strong>In progress at time:</strong> At 10:30 tomorrow, we will be interviewing the shortlisted candidates.",
+          "<strong>Completed by deadline:</strong> By 17:00 tomorrow, we will have interviewed all twelve candidates.",
+          "<strong>In flight snapshot:</strong> This time next week, she will be flying over the North Sea.",
+          "<strong>By arrival:</strong> By the time you land in London, the driver will have arrived at Terminal 5.",
+          "<strong>Duration up to future point:</strong> Next June, Professor Clark will have taught here for thirty years."
+        ]
+      },
+      {
+        label: "WHY · SPEAKER INTENTION",
+        heading: "Mid-Action Scene vs Deadline Accountability",
+        body: "Future Continuous projects a scene in motion or makes a polite enquiry about someone's plans without pressuring them. Future Perfect measures completion and cumulative milestones against a deadline.",
+        examples: [
+          "<strong>Polite enquiry:</strong> Will you be using the seminar room after 15:00 today?",
+          "<strong>Routine future event:</strong> The committee will be reviewing all applications next Tuesday as usual.",
+          "<strong>Project milestone:</strong> By the end of Q3, our team will have migrated every legacy record.",
+          "<strong>Audit readiness:</strong> We will have verified all invoices before the external auditor arrives.",
+          "<strong>Cumulative output:</strong> By graduation, he will have completed four clinical rotations."
+        ]
+      },
+      {
+        label: "HOW · STRUCTURE",
+        heading: "will be + Verb-ing vs will have + Past Participle",
+        body: "Form Future Continuous with 'will be + -ing'. Form Future Perfect with 'will have + past participle' (all subjects take 'will have', never 'will has').",
+        examples: [
+          "<strong>Future Continuous (+):</strong> At noon on Friday, I will be presenting the quarterly audit.",
+          "<strong>Future Continuous (?):</strong> Will Dr Singh be attending the morning briefing?",
+          "<strong>Future Perfect (+):</strong> She will have submitted her thesis before the August cutoff.",
+          "<strong>Future Perfect (-):</strong> They won't have finished the refurbishment by Monday morning.",
+          "<strong>Future Perfect (?):</strong> Will you have marked all thirty scripts by Thursday afternoon?"
+        ]
+      }
+    ],
+    questions: [
+      {
+        type: "Exercise 1 · Action in Mid-Progress ('This time next week')",
+        prompt: "Which sentence describes an action that will be in progress at a specific future moment?",
+        hint: "'This time tomorrow' places you inside the middle of the activity: will be + -ing.",
+        correct: 1,
+        options: [
+          {
+            text: "This time tomorrow, we will have sat in the main lecture theatre for the opening address.",
+            rule: "In-progress vs completed aspect",
+            note: "'Will have sat' implies the action is already finished before that time.",
+            feedback: "Incorrect. At 'this time tomorrow', the session will be underway; use Future Continuous ('will be sitting')."
+          },
+          {
+            text: "This time tomorrow, we will be sitting in the main lecture theatre for the opening address.",
+            rule: "Future Continuous for future point in time",
+            note: "'Will be sitting' accurately shows the action in mid-progress at that exact future moment.",
+            feedback: "Correct. Future Continuous ('will be sitting') captures an activity in progress at a specific future time."
+          },
+          {
+            text: "This time tomorrow, we will sitting in the main lecture theatre for the opening address.",
+            rule: "Auxiliary 'be' required",
+            note: "Future Continuous requires 'will be + -ing', not 'will + -ing'.",
+            feedback: "Incorrect. Include 'be' after 'will': 'will be sitting'."
+          }
+        ]
+      },
+      {
+        type: "Exercise 2 · Completion Before a Deadline ('By Friday')",
+        prompt: "Select the sentence showing that the report will be finished BEFORE Friday at 17:00.",
+        hint: "'By + future deadline' measures completion prior to that cutoff: will have + past participle.",
+        correct: 0,
+        options: [
+          {
+            text: "By 17:00 on Friday, the analyst will have compiled the full dataset.",
+            rule: "Future Perfect with 'by + deadline'",
+            note: "'Will have compiled' shows the task will be complete at or before 17:00 on Friday.",
+            feedback: "Correct. 'By + deadline' pairs with Future Perfect ('will have compiled')."
+          },
+          {
+            text: "By 17:00 on Friday, the analyst will has compiled the full dataset.",
+            rule: "Modal + bare 'have'",
+            note: "After the modal 'will', always use the bare infinitive 'have', never 'has'.",
+            feedback: "Incorrect. Even with a singular subject ('the analyst'), use 'will have compiled', never 'will has'."
+          },
+          {
+            text: "By 17:00 on Friday, the analyst will be compile the full dataset.",
+            rule: "Verb form error",
+            note: "'Will be' cannot precede the bare infinitive 'compile'.",
+            feedback: "Incorrect. Use Future Perfect ('will have compiled') to express completion by a deadline."
+          }
+        ]
+      },
+      {
+        type: "Exercise 3 · Polite Enquiry About Plans",
+        prompt: "You want to ask a colleague politely whether they plan to use the conference room later, without sounding pushy. Which form is standard?",
+        hint: "Future Continuous ('Will you be using...?') is the standard British English form for polite, non-intrusive enquiries about plans.",
+        correct: 2,
+        options: [
+          {
+            text: "Will you have used the conference room after 15:00 today?",
+            rule: "Future Perfect vs polite Future Continuous",
+            note: "Future Perfect asks whether they will already be finished, rather than enquiring about their schedule.",
+            feedback: "Incorrect. To ask politely about someone's scheduled plans, use Future Continuous ('Will you be using...?')."
+          },
+          {
+            text: "Will you be use the conference room after 15:00 today?",
+            rule: "Participle agreement",
+            note: "'Will be' requires the -ing participle ('using'), not the base verb.",
+            feedback: "Incorrect. Use the -ing form: 'Will you be using...?'"
+          },
+          {
+            text: "Will you be using the conference room after 15:00 today?",
+            rule: "Future Continuous for polite enquiries",
+            note: "'Will you be using' enquires tactfully about existing plans.",
+            feedback: "Correct. Future Continuous ('Will you be using...?') is the standard polite way to ask about someone's plans."
+          }
+        ]
+      },
+      {
+        type: "Exercise 4 · Cumulative Duration Up to a Future Milestone",
+        prompt: "Complete the sentence: 'Next September, Dr Evans ______ at this university for twenty-five years.'",
+        hint: "'For twenty-five years' measured up to a future milestone ('Next September') requires Future Perfect.",
+        correct: 1,
+        options: [
+          {
+            text: "will be lecturing",
+            rule: "Duration up to a future point",
+            note: "Future Continuous shows an action in progress, whereas 'for twenty-five years' measures cumulative duration up to a milestone.",
+            feedback: "Incorrect. Measuring a 25-year span up to next September requires Future Perfect ('will have lectured' / 'will have been lecturing')."
+          },
+          {
+            text: "will have lectured",
+            rule: "Future Perfect for duration to a future point",
+            note: "'Will have lectured' measures the full 25-year milestone completed by next September.",
+            feedback: "Correct. Use Future Perfect ('will have lectured') to measure cumulative duration up to a future date."
+          },
+          {
+            text: "has lectured",
+            rule: "Present Perfect vs Future Perfect",
+            note: "'Has lectured' measures up to today rather than up to next September.",
+            feedback: "Incorrect. Because the milestone is 'Next September', use Future Perfect ('will have lectured')."
+          }
+        ]
+      },
+      {
+        type: "Exercise 5 · Contrasting Snapshot vs Deadline in One Context",
+        prompt: "Which sentence contrasts an ongoing activity at 14:00 with completion by 16:00 accurately?",
+        hint: "Use 'will be + -ing' for what is happening at 14:00, and 'will have + past participle' for what is finished by 16:00.",
+        correct: 0,
+        options: [
+          {
+            text: "At 14:00 we will be moderating the scripts, and by 16:00 we will have uploaded all grades.",
+            rule: "Future Continuous vs Future Perfect contrast",
+            note: "'Will be moderating' marks the 14:00 activity; 'will have uploaded' marks completion by 16:00.",
+            feedback: "Correct. 'Will be moderating' captures the 14:00 process, while 'will have uploaded' marks completion by 16:00."
+          },
+          {
+            text: "At 14:00 we will have moderated the scripts, and by 16:00 we will be upload all grades.",
+            rule: "Aspect reversal & verb form",
+            note: "The aspects are reversed and 'will be upload' is ungrammatical.",
+            feedback: "Incorrect. Reverse the two aspects: 'will be moderating' at 14:00, and 'will have uploaded' by 16:00."
+          },
+          {
+            text: "At 14:00 we will moderating the scripts, and by 16:00 we will uploaded all grades.",
+            rule: "Missing auxiliaries ('be' and 'have')",
+            note: "Both Future Continuous and Future Perfect require their auxiliaries ('be' and 'have').",
+            feedback: "Incorrect. Include both auxiliaries: 'will be moderating' and 'will have uploaded'."
+          }
+        ]
+      }
+    ]
+  }
+];
+
+function initTenseStudio() {
+  const STORAGE_KEY = "fex_tenses_progress_v2";
+  let progressState = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  })();
+
+  let activeModule = null;
+  let qIndex = 0;
+  let currentScore = 0;
+  let questionAnswered = false;
+  let drillFinished = false;
+
+  const tracksContainer = document.getElementById("tracks-container");
+  const matrixBody = document.getElementById("matrix-body");
+  const transcriptList = document.getElementById("transcript-list");
+  const hintBtn = document.getElementById("btn-question-hint");
+  const hintDrawer = document.getElementById("question-hint-drawer");
+  const nextBtn = document.getElementById("btn-next-q");
+  const backBtn = document.getElementById("btn-back-tracks");
+  const resetBtn = document.getElementById("btn-reset-progress");
+
+  const requiredElements = {
+    "tracks-container": tracksContainer,
+    "matrix-body": matrixBody,
+    "transcript-list": transcriptList,
+    "btn-question-hint": hintBtn,
+    "question-hint-drawer": hintDrawer,
+    "btn-next-q": nextBtn,
+    "btn-back-tracks": backBtn,
+    "btn-reset-progress": resetBtn,
+    "ws-code": document.getElementById("ws-code"),
+    "ws-title": document.getElementById("ws-title"),
+    "ws-wwh-grid": document.getElementById("ws-wwh-grid"),
+    "drill-type": document.getElementById("drill-type"),
+    "drill-counter": document.getElementById("drill-counter"),
+    "drill-prompt": document.getElementById("drill-prompt"),
+    "drill-score": document.getElementById("drill-score"),
+    "auto-response": document.getElementById("auto-response"),
+    "option-list": document.getElementById("option-list")
+  };
+  const missingElements = Object.entries(requiredElements)
+    .filter(([, element]) => !element)
+    .map(([id]) => id);
+  if (missingElements.length) {
+    const message = "Tense Studio initialisation failed. Missing required elements: " + missingElements.join(", ") + ".";
+    console.error(message);
+    throw new Error(message);
+  }
+  if (!Array.isArray(TENSE_MODULES) || TENSE_MODULES.length !== 6) {
+    throw new Error("Tense Studio data is incomplete: expected all six tense modules.");
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progressState));
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
+  function getModulePercent(id) {
+    return typeof progressState[id] === "number" ? progressState[id] : 0;
+  }
+
+  function isModuleUnlocked(mod) {
+    if (!mod.unlockRequires) return true;
+    return getModulePercent(mod.unlockRequires) >= 70;
+  }
+
+  function renderCurriculum() {
+    tracksContainer.replaceChildren();
+
+    const grouped = {};
+    TENSE_MODULES.forEach(mod => {
+      if (!grouped[mod.track]) grouped[mod.track] = [];
+      grouped[mod.track].push(mod);
+    });
+
+    Object.entries(grouped).forEach(([trackName, modules]) => {
+      const section = document.createElement("section");
+      section.className = "track-section";
+
+      const header = document.createElement("div");
+      header.className = "track-head";
+      const h2 = document.createElement("h2");
+      h2.textContent = trackName;
+      const code = document.createElement("span");
+      code.className = "track-code";
+      code.textContent = modules[0].trackCode.split("·")[0].trim();
+      header.append(h2, code);
+
+      const grid = document.createElement("div");
+      grid.className = "module-pair-grid";
+
+      modules.forEach(mod => {
+        const unlocked = isModuleUnlocked(mod);
+        const pct = getModulePercent(mod.id);
+
+        const card = document.createElement("article");
+        card.className = "module-card" + (unlocked ? "" : " is-locked");
+
+        const body = document.createElement("div");
+        body.className = "module-card__body";
+
+        const info = document.createElement("div");
+        info.className = "module-card__info";
+
+        const level = document.createElement("span");
+        level.className = "module-card__level";
+        level.textContent = `${mod.level} · 15 examples`;
+
+        const title = document.createElement("h3");
+        title.className = "module-card__title";
+        title.textContent = mod.title;
+
+        const meta = document.createElement("p");
+        meta.className = "module-card__meta";
+        meta.innerHTML = `Best score: <code>${pct}%</code>`;
+
+        info.append(level, title, meta);
+
+        const action = document.createElement("div");
+        action.className = "module-card__action";
+
+        if (unlocked) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-primary";
+          btn.textContent = pct > 0 ? "Review" : "Enter";
+          btn.addEventListener("click", () => openWorkspace(mod.id));
+          action.append(btn);
+        } else {
+          const lockBtn = document.createElement("button");
+          lockBtn.type = "button";
+          lockBtn.className = "btn-locked";
+          lockBtn.disabled = true;
+          lockBtn.textContent = `${mod.unlockRequires} 70%+`;
+          action.append(lockBtn);
+        }
+
+        body.append(info, action);
+
+        const rail = document.createElement("div");
+        rail.className = "progress-rail";
+        const bar = document.createElement("div");
+        bar.className = "progress-bar" + (pct >= 70 ? " is-passed" : "");
+        bar.style.width = pct + "%";
+        rail.append(bar);
+
+        card.append(body, rail);
+        grid.append(card);
+      });
+
+      section.append(header, grid);
+      tracksContainer.append(section);
+    });
+  }
+
+  function renderMatrix() {
+    matrixBody.replaceChildren();
+    TENSE_MODULES.forEach(mod => {
+      const tr = document.createElement("tr");
+      const renderExList = arr => `<ul class="table-ex-list">${arr.map(item => `<li>${item}</li>`).join("")}</ul>`;
+      tr.innerHTML = `
+        <td><strong>${mod.title}</strong></td>
+        <td>${mod.wwh[0].body}${renderExList(mod.wwh[0].examples)}</td>
+        <td>${mod.wwh[1].body}${renderExList(mod.wwh[1].examples)}</td>
+        <td>${mod.wwh[2].body}${renderExList(mod.wwh[2].examples)}</td>
+      `;
+      matrixBody.append(tr);
+    });
+  }
+
+  function renderTranscript() {
+    transcriptList.replaceChildren();
+    TENSE_MODULES.forEach(mod => {
+      const pct = getModulePercent(mod.id);
+      const unlocked = isModuleUnlocked(mod);
+      const card = document.createElement("div");
+      card.className = "module-card";
+      card.innerHTML = `
+        <div class="module-card__body">
+          <div class="module-card__info">
+            <span class="module-card__level">${mod.track} · 5 exercises</span>
+            <h3 class="module-card__title">${mod.title}</h3>
+            <p class="module-card__meta">Status: <code>${!unlocked ? "Locked" : pct >= 70 ? "Passed (70%+)" : pct > 0 ? "In progress" : "Not started"}</code> · Best Score: <code>${pct}%</code></p>
+          </div>
+        </div>
+        <div class="progress-rail"><div class="progress-bar ${pct >= 70 ? "is-passed" : ""}" style="width:${pct}%"></div></div>
+      `;
+      transcriptList.append(card);
+    });
+  }
+
+  function switchView(targetId) {
+    document.querySelectorAll(".view-panel").forEach(panel => {
+      panel.hidden = panel.id !== targetId;
+    });
+  }
+
+  function openWorkspace(moduleId) {
+    activeModule = TENSE_MODULES.find(m => m.id === moduleId);
+    if (!activeModule) return;
+    qIndex = 0;
+    currentScore = 0;
+    drillFinished = false;
+
+    document.getElementById("ws-code").textContent = `${activeModule.id} · ${activeModule.track}`;
+    document.getElementById("ws-title").textContent = activeModule.title;
+
+    const wwhGrid = document.getElementById("ws-wwh-grid");
+    wwhGrid.replaceChildren();
+    activeModule.wwh.forEach(cardData => {
+      const card = document.createElement("article");
+      card.className = "wwh-card";
+      const examplesHtml = cardData.examples.map(ex => `<li>${ex}</li>`).join("");
+      card.innerHTML = `
+        <span class="wwh-label">${cardData.label}</span>
+        <h3>${cardData.heading}</h3>
+        <p>${cardData.body}</p>
+        <div class="wwh-example-box">
+          <span class="wwh-example-title">Worked Examples (5)</span>
+          <ul class="wwh-example-list">${examplesHtml}</ul>
+        </div>
+      `;
+      wwhGrid.append(card);
+    });
+
+    switchView("lyceum-workspace");
+    renderDrillQuestion();
+  }
+
+  function renderDrillQuestion() {
+    const total = activeModule.questions.length;
+    const item = activeModule.questions[qIndex];
+    questionAnswered = false;
+    drillFinished = false;
+
+    document.getElementById("drill-type").textContent = item.type;
+    document.getElementById("drill-counter").textContent = `Exercise ${qIndex + 1} of ${total}`;
+    document.getElementById("drill-prompt").textContent = item.prompt;
+    document.getElementById("drill-score").textContent = `Score: ${currentScore} / ${total}`;
+
+    hintBtn.setAttribute("aria-expanded", "false");
+    hintDrawer.hidden = true;
+    hintDrawer.textContent = item.hint;
+
+    const autoResp = document.getElementById("auto-response");
+    autoResp.hidden = true;
+    autoResp.className = "auto-feedback";
+    autoResp.textContent = "";
+
+    nextBtn.disabled = true;
+    nextBtn.textContent = qIndex === total - 1 ? "Complete Module" : "Next Exercise";
+
+    const optionList = document.getElementById("option-list");
+    optionList.replaceChildren();
+
+    item.options.forEach((opt, idx) => {
+      const row = document.createElement("div");
+      row.className = "option-item";
+
+      const selectBtn = document.createElement("button");
+      selectBtn.type = "button";
+      selectBtn.className = "option-select";
+      selectBtn.textContent = `${String.fromCharCode(65 + idx)}. ${opt.text}`;
+      selectBtn.addEventListener("click", () => handleAnswer(idx));
+
+      const infoBtn = document.createElement("button");
+      infoBtn.type = "button";
+      infoBtn.className = "info-btn";
+      infoBtn.textContent = "i";
+      infoBtn.setAttribute("aria-expanded", "false");
+      infoBtn.setAttribute("aria-label", `Grammar note for option ${String.fromCharCode(65 + idx)}`);
+
+      const note = document.createElement("div");
+      note.className = "option-note";
+      note.hidden = true;
+      const strong = document.createElement("strong");
+      strong.textContent = opt.rule;
+      const p = document.createElement("span");
+      p.textContent = opt.note;
+      note.append(strong, p);
+
+      infoBtn.addEventListener("click", () => {
+        const opening = note.hidden;
+        note.hidden = !opening;
+        infoBtn.setAttribute("aria-expanded", String(opening));
+      });
+
+      row.append(selectBtn, infoBtn, note);
+      optionList.append(row);
+    });
+  }
+
+  function handleAnswer(chosenIdx) {
+    if (questionAnswered) return;
+    questionAnswered = true;
+
+    const total = activeModule.questions.length;
+    const item = activeModule.questions[qIndex];
+    const isRight = chosenIdx === item.correct;
+    if (isRight) currentScore++;
+
+    const rows = [...document.getElementById("option-list").children];
+    rows.forEach((row, idx) => {
+      row.querySelector(".option-select").disabled = true;
+      if (idx === item.correct) row.classList.add("is-correct");
+      else if (idx === chosenIdx) row.classList.add("is-incorrect");
+    });
+
+    const autoResp = document.getElementById("auto-response");
+    autoResp.hidden = false;
+    if (isRight) {
+      autoResp.className = "auto-feedback is-ok";
+      autoResp.textContent = item.options[chosenIdx].feedback;
+    } else {
+      autoResp.className = "auto-feedback is-err";
+      autoResp.textContent = `${item.options[chosenIdx].feedback} Standard form: "${item.options[item.correct].text}"`;
+    }
+
+    document.getElementById("drill-score").textContent = `Score: ${currentScore} / ${total}`;
+    nextBtn.disabled = false;
+  }
+
+  hintBtn.addEventListener("click", () => {
+    const opening = hintDrawer.hidden;
+    hintDrawer.hidden = !opening;
+    hintBtn.setAttribute("aria-expanded", String(opening));
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (drillFinished) {
+      qIndex = 0;
+      currentScore = 0;
+      renderDrillQuestion();
+      return;
+    }
+    if (!questionAnswered) return;
+
+    const total = activeModule.questions.length;
+    if (qIndex < total - 1) {
+      qIndex++;
+      renderDrillQuestion();
+      return;
+    }
+
+    drillFinished = true;
+    const pct = Math.round((currentScore / total) * 100);
+    const prevBest = getModulePercent(activeModule.id);
+    if (pct > prevBest) {
+      progressState[activeModule.id] = pct;
+      saveProgress();
+    }
+
+    document.getElementById("drill-type").textContent = "Summary";
+    document.getElementById("drill-counter").textContent = "Module Complete";
+    document.getElementById("drill-prompt").textContent = `Result: ${currentScore} out of ${total} (${pct}%).`;
+    document.getElementById("option-list").replaceChildren();
+    hintDrawer.hidden = true;
+    hintBtn.setAttribute("aria-expanded", "false");
+
+    const autoResp = document.getElementById("auto-response");
+    autoResp.hidden = false;
+    if (pct >= 70) {
+      autoResp.className = "auto-feedback is-ok";
+      autoResp.textContent = "Threshold met (70%+). Any paired 201 contrast module is now unlocked on the Curriculum screen.";
+    } else {
+      autoResp.className = "auto-feedback is-err";
+      autoResp.textContent = "Score below 70% (minimum 4 out of 5 required). Review the When, Why and How examples above and repeat the module to unlock the next unit.";
+    }
+
+    nextBtn.textContent = "Repeat Module";
+    renderCurriculum();
+    renderTranscript();
+  });
+
+  document.querySelectorAll(".fex-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".fex-tab").forEach(t => t.classList.remove("is-active"));
+      tab.classList.add("is-active");
+      const key = tab.dataset.tab;
+      if (key === "curriculum") switchView("tab-curriculum");
+      else if (key === "reference") switchView("tab-reference");
+      else if (key === "transcript") switchView("tab-transcript");
+      else if (key === "drill") {
+        const unlockedMods = TENSE_MODULES.filter(isModuleUnlocked);
+        const pick = unlockedMods[Math.floor(Math.random() * unlockedMods.length)];
+        openWorkspace(pick.id);
+      }
+    });
+  });
+
+  backBtn.addEventListener("click", () => {
+    document.querySelectorAll(".fex-tab").forEach(t => t.classList.remove("is-active"));
+    const curTab = document.querySelector('.fex-tab[data-tab="curriculum"]');
+    if (curTab) curTab.classList.add("is-active");
+    switchView("tab-curriculum");
+  });
+
+  resetBtn.addEventListener("click", () => {
+    progressState = {};
+    saveProgress();
+    renderCurriculum();
+    renderTranscript();
+  });
+
+  const toggle = document.querySelector(".fex-nav__toggle");
+  const nav = document.getElementById("fex-navigation");
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+      nav.classList.toggle("is-open", !open);
+    });
+  }
+
+  renderCurriculum();
+  renderMatrix();
+  renderTranscript();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initTenseStudio, { once: true });
+} else {
+  initTenseStudio();
+}
+</script>
+</body>
+</html>
