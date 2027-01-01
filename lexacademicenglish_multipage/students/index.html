@@ -226,11 +226,19 @@
       document.getElementById('studio-drawer')?.classList.toggle('hidden');
     });
 
+    // Storage access is optional: private browsing and restrictive policies may disable it.
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (error) { return null; }
+    }
+    function safeStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (error) { /* Storage unavailable. */ }
+    }
+
     // Hydrate Local Session Progress
     function renderSessionProgress() {
-      const savedScore = localStorage.getItem('lex_ielts_last_score');
-      const savedDate = localStorage.getItem('lex_ielts_last_date');
-      const savedName = localStorage.getItem('lex_student_name');
+      const savedScore = safeStorageGet('lex_ielts_last_score');
+      const savedDate = safeStorageGet('lex_ielts_last_date');
+      const savedName = safeStorageGet('lex_student_name');
       const summaryEl = document.getElementById('session-summary');
       const badgeEl = document.getElementById('session-score-badge');
 
@@ -246,8 +254,8 @@
     }
 
     document.getElementById('reset-session-btn')?.addEventListener('click', () => {
-      localStorage.removeItem('lex_ielts_last_score');
-      localStorage.removeItem('lex_ielts_last_date');
+      safeStorageRemove('lex_ielts_last_score');
+      safeStorageRemove('lex_ielts_last_date');
       document.getElementById('session-score-badge').textContent = 'Latest Diagnostic: —';
       document.getElementById('session-summary').textContent = 'Local progress cleared.';
     });
@@ -446,6 +454,33 @@
           }
         ]
       ];
+      // Batch A: 26 new three-tier sets. Each tier is sliced to its required count.
+      const b1Entries = [["achieve","verb","To succeed in reaching a goal through effort or skill.","She achieved the required score after months of focused practice.","achieve a goal"],["adapt","verb","To change your behaviour or approach to suit new conditions.","The team adapted its teaching materials for remote learners.","adapt to change"],["advise","verb","To recommend a course of action based on knowledge or judgement.","The tutor advised candidates to plan each paragraph before writing.","advise someone to do something"],["afford","verb","To have enough money, time or opportunity for something.","Small firms cannot always afford to replace equipment immediately.","afford to do something"],["arrange","verb","To organise something so that it happens in a planned way.","The coordinator arranged an additional session before the assessment.","arrange a meeting"],["assess","verb","To judge the quality, value or importance of something.","The examiner assessed each response against the published criteria.","assess performance"],["avoid","verb","To keep away from something or prevent it from happening.","Clear instructions help learners avoid common grammatical errors.","avoid a mistake"],["benefit","verb","To gain an advantage or improvement from something.","Students benefit from reviewing feedback soon after each lesson.","benefit from experience"],["borrow","verb","To take and use something belonging to someone else, intending to return it.","He borrowed a reference book from the university library.","borrow a book"],["calculate","verb","To work out an amount or answer using numbers.","The analyst calculated the average cost per delivery.","calculate the total"],["celebrate","verb","To show that an event or achievement is important and worth enjoying.","The department celebrated the students’ successful examination results.","celebrate an achievement"],["challenge","noun","A difficult task or situation that requires effort to deal with.","Managing several deadlines was the main challenge of the project.","face a challenge"],["charge","verb","To ask someone to pay a particular amount for a service or product.","The repair shop charged a reasonable fee for the replacement part.","charge a fee"],["communicate","verb","To share information, ideas or feelings with other people.","Staff must communicate any changes to the schedule promptly.","communicate clearly"],["compare","verb","To examine two or more things to identify similarities and differences.","The report compares public and private transport costs.","compare the results"],["complain","verb","To say that something is wrong or unsatisfactory.","Several customers complained about the delayed deliveries.","complain about a service"],["complete","verb","To finish doing or making something.","All applicants must complete the online registration form.","complete a task"],["concentrate","verb","To give all your attention to a particular activity or subject.","She finds it easier to concentrate in a quiet study room.","concentrate on work"],["confirm","verb","To state or show that something is definitely true or arranged.","Please confirm your attendance by Thursday afternoon.","confirm an appointment"],["connect","verb","To join things together or establish a relationship between them.","The new railway line connects the town with the regional airport.","connect two systems"],["consider","verb","To think carefully about something before making a decision.","The committee will consider every application individually.","consider an option"],["contain","verb","To have something inside or include it as a part.","The package contains the documents required for enrolment.","contain information"],["continue","verb","To keep doing something without stopping.","The researchers continued their work throughout the summer.","continue working"],["control","verb","To direct or manage the behaviour or operation of something.","The device controls the temperature in each room.","control spending"],["convince","verb","To make someone believe that something is true or worthwhile.","The evidence convinced the panel that the proposal was practical.","convince someone that"],["create","verb","To make something new or cause it to exist.","The teacher created a short exercise to reinforce the new vocabulary.","create an opportunity"]];
+      const b2c1Entries = [["accommodate","verb","To provide enough space or make adjustments for a person or requirement.","The revised timetable accommodates learners who work shifts.","accommodate different needs"],["accumulate","verb","To collect or increase gradually over a period of time.","Unpaid invoices began to accumulate during the transition.","accumulate evidence"],["acknowledge","verb","To accept or recognise that something is true or exists.","The director acknowledged the delays and outlined corrective measures.","acknowledge a mistake"],["acquire","verb","To gain or obtain something through effort, purchase or experience.","New staff acquire practical skills during supervised training.","acquire knowledge"],["advocate","verb","To publicly support or recommend a particular idea or action.","The report advocates greater investment in public transport.","advocate reform"],["anticipate","verb","To expect something and prepare for it in advance.","The organisers anticipated a rise in attendance this year.","anticipate demand"],["apparent","adjective","Easy to notice or understand, although not always explicitly stated.","The apparent improvement disappeared when the figures were checked.","apparent difference"],["approach","noun","A way of dealing with a task, problem or situation.","A collaborative approach improved communication across the department.","adopt an approach"],["appropriate","adjective","Suitable or right for a particular purpose, person or situation.","Formal language is appropriate in a university application.","appropriate response"],["aspect","noun","One particular part or feature of a situation or subject.","Cost is only one aspect of the wider decision.","key aspect"],["assume","verb","To accept something as true without having proof.","We should not assume that every applicant has the same experience.","assume responsibility"],["attain","verb","To succeed in reaching a particular level, standard or goal.","Few candidates attain fluency without sustained practice.","attain a standard"],["attribute","verb","To regard something as being caused by a particular factor.","Researchers attribute the decline partly to reduced investment.","attribute something to"],["authority","noun","The power or right to make decisions and give instructions.","The local authority approved the redevelopment plan.","competent authority"],["capacity","noun","The ability or available space to do, hold or produce something.","The clinic increased its capacity to treat more patients.","production capacity"],["coherent","adjective","Logical, clear and connected in a way that is easy to understand.","Her essay presented a coherent argument from beginning to end.","coherent argument"],["coincide","verb","To happen at the same time or correspond closely.","The launch will coincide with the annual industry conference.","coincide with"],["collapse","verb","To fail suddenly or fall down because of weakness or pressure.","The agreement collapsed after negotiations reached a deadlock.","collapse under pressure"],["compensate","verb","To provide something that balances or makes up for a loss or disadvantage.","The supplier offered a credit note to compensate for the delay.","compensate for a loss"],["compile","verb","To collect information from different sources and arrange it systematically.","The researcher compiled the survey responses into a single dataset.","compile a report"],["comprehensive","adjective","Including all or nearly all relevant details or elements.","The handbook provides a comprehensive guide to the application process.","comprehensive review"],["comprise","verb","To consist of particular parts or members.","The course comprises six units and a final assessment.","comprise several elements"],["conceive","verb","To form an idea, plan or understanding in the mind.","The architect conceived a design that maximised natural light.","conceive an idea"],["conduct","verb","To organise and carry out a particular activity or investigation.","The university conducted interviews with prospective students.","conduct research"],["confer","verb","To discuss something formally or grant a title, honour or benefit.","The panel will confer before announcing its decision.","confer with colleagues"],["consequent","adjective","Happening as a result of something else.","The closure caused delays and consequent financial losses.","consequent effects"]];
+      const c2Entries = [["aberration","noun","A departure from what is typical, expected or accepted.","The unusually high reading proved to be an aberration rather than a trend.","statistical aberration"],["abeyance","noun","A temporary state in which an activity or rule is suspended.","The proposed merger remained in abeyance pending regulatory approval.","remain in abeyance"],["abhor","verb","To regard something with intense dislike or disgust.","The organisation publicly abhors discrimination in every form.","abhor violence"],["abrogate","verb","To formally abolish or repeal a law, agreement or established practice.","The legislature voted to abrogate the outdated provision.","abrogate an agreement"],["abscond","verb","To leave secretly and hurriedly, especially to avoid responsibility or arrest.","The treasurer absconded with funds that had been entrusted to the association.","abscond with funds"],["abstruse","adjective","Difficult to understand because the subject is complex or obscure.","The article’s abstruse terminology obscured an otherwise valuable argument.","abstruse theory"],["accede","verb","To agree to a request, proposal or demand, often formally.","The board acceded to the request for an independent review.","accede to a request"],["accolade","noun","An award, expression of praise or public recognition for an achievement.","The researcher received an international accolade for her work on language acquisition.","receive an accolade"],["acrimony","noun","Anger and bitterness expressed in speech or behaviour.","The negotiations ended in acrimony after months of disagreement.","considerable acrimony"],["acquiesce","verb","To accept something reluctantly without protesting or resisting.","The committee refused to acquiesce in the proposed reduction in standards.","acquiesce to demands"],["adroit","adjective","Clever and skilful, particularly in handling difficult situations.","Her adroit negotiation secured a workable compromise for both parties.","adroit handling"],["alacrity","noun","Cheerful readiness and promptness in responding or acting.","The volunteers accepted the additional responsibilities with alacrity.","respond with alacrity"],["altruistic","adjective","Showing concern for others’ welfare without seeking personal advantage.","The foundation’s altruistic mission directs its resources towards disadvantaged communities.","altruistic motives"],["ambivalent","adjective","Having mixed or conflicting feelings about a person, decision or situation.","Voters remained ambivalent about the proposed constitutional changes.","ambivalent attitude"],["anachronistic","adjective","Belonging to a different historical period and therefore seeming out of place.","The rule appeared anachronistic in a workplace shaped by digital communication.","anachronistic practice"],["anomalous","adjective","Different from what is usual or expected, often requiring explanation.","Investigators examined the anomalous result before drawing conclusions.","anomalous finding"],["antithetical","adjective","Directly opposed or fundamentally incompatible with something.","The policy is antithetical to the institution’s stated commitment to equality.","antithetical to"],["apocryphal","adjective","Widely repeated but of doubtful authenticity or truth.","The anecdote is appealing, although its historical basis is apocryphal.","apocryphal story"],["appease","verb","To calm someone or satisfy demands in order to prevent further conflict.","The concessions failed to appease critics of the proposed reforms.","appease critics"],["arbitrary","adjective","Based on personal preference or chance rather than a consistent reason.","The selection criteria must be transparent rather than arbitrary.","arbitrary decision"],["arduous","adjective","Requiring considerable effort, stamina or perseverance.","Completing the fieldwork in remote conditions was an arduous undertaking.","arduous task"],["assiduous","adjective","Showing persistent care, attention and effort in carrying out a task.","Her assiduous preparation was evident in the quality of the final submission.","assiduous attention"],["austere","adjective","Severely simple, restrained or lacking comfort and decoration.","The archive’s austere reading room encouraged quiet concentration.","austere environment"],["avarice","noun","An excessive desire to acquire and keep wealth.","The novel portrays avarice as a force that corrodes personal relationships.","unbridled avarice"],["banal","adjective","So ordinary or predictable that it is uninteresting or lacking originality.","The speaker relied on banal observations instead of engaging with the evidence.","banal remarks"],["bellicose","adjective","Aggressively hostile and inclined to provoke confrontation.","The minister’s bellicose rhetoric heightened tensions between the neighbouring states.","bellicose rhetoric"]];
+      const batchA = Array.from({ length: 26 }, (_, index) => [
+        ...b1Entries.slice(0, 26).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "B1 · Intermediate", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation })),
+        ...b2c1Entries.slice(0, 26).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "B2–C1 · Upper-Intermediate", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation })),
+        ...c2Entries.slice(0, 26).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "C2 · Advanced", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation }))
+      ]);
+      const b1B = [["decade","noun","A period of ten years.","The department has expanded steadily over the past decade.","over the past decade"],["declare","verb","To state something clearly or officially.","Applicants must declare any relevant professional qualifications.","declare an interest"],["decrease","verb","To become or make something smaller in amount, size or number.","The revised process helped decrease waiting times.","decrease the risk"],["deliver","verb","To provide or complete something that has been promised or planned.","The project team delivered the training programme on schedule.","deliver a service"],["demand","noun","The need or desire for a product or service among people.","Demand for specialist language courses has increased.","meet demand"],["depend","verb","To be affected or determined by something else.","The final timetable will depend on room availability.","depend on evidence"],["describe","verb","To give an account of something using words.","The report describes the main findings of the survey.","describe a process"],["design","verb","To plan and create something for a particular purpose.","Engineers designed a safer system for handling chemical waste.","design a framework"],["develop","verb","To grow, improve or create something over time.","The course helps learners develop confident presentation skills.","develop expertise"],["discuss","verb","To talk or write about a subject in detail.","The seminar will discuss ethical questions in medical research.","discuss an issue"],["divide","verb","To separate something into parts or groups.","The lecturer divided the class into small research teams.","divide into groups"],["earn","verb","To receive money in return for work or a service.","Graduates can earn valuable experience through placements.","earn a salary"],["educate","verb","To give someone knowledge or skills through teaching.","The campaign aims to educate consumers about energy use.","educate the public"],["encourage","verb","To give someone confidence or support to do something.","Supervisors encourage staff to report safety concerns.","encourage participation"],["establish","verb","To create an organisation, system or fact on a firm basis.","The university established a scholarship for overseas researchers.","establish a policy"],["estimate","verb","To make a judgement about an amount or value using available information.","The consultant estimated the cost of the refurbishment.","estimate the cost"],["examine","verb","To inspect or study something carefully.","The committee examined the evidence before reaching a decision.","examine the evidence"],["exist","verb","To be real or present.","Several barriers to equal access still exist.","exist in practice"],["expand","verb","To become larger or make something cover a wider area.","The company plans to expand its services across the region.","expand operations"],["expect","verb","To believe that something is likely to happen.","The institute expects applications to rise next year.","expect a response"],["experience","noun","Knowledge or skill gained by doing or observing something.","Previous experience in customer service is desirable.","gain experience"],["explain","verb","To make an idea or situation clear by giving details.","The tutor explained why the conclusion needed stronger evidence.","explain a concept"],["explore","verb","To examine or investigate a subject in order to learn more.","The study explores the relationship between sleep and memory.","explore a possibility"],["express","verb","To communicate a thought, feeling or opinion.","Participants were invited to express their views anonymously.","express concern"],["fail","verb","To be unsuccessful in achieving an intended result.","The first trial failed to produce reliable measurements.","fail to meet"],["feature","noun","An important or noticeable part or quality of something.","Accessibility is a central feature of the new platform.","key feature"],["focus","verb","To give particular attention to one subject or activity.","The workshop focuses on accurate academic referencing.","focus on"],["form","verb","To create or develop something with a particular structure.","The partners formed a working group to review the proposal.","form a partnership"],["function","verb","To work or operate in the intended way.","The backup system functions independently of the main network.","function effectively"],["generate","verb","To produce or create something, especially a result or response.","The survey generated useful feedback from international students.","generate revenue"]];
+      const b2B = [["constrain","verb","To limit what can be done by imposing restrictions.","Limited staffing constrained the clinic’s opening hours.","constrain growth"],["consult","verb","To seek information or advice from a knowledgeable person.","The project lead consulted legal advisers before signing the contract.","consult an expert"],["consume","verb","To use a resource, especially fuel, energy or time.","Older appliances consume considerably more electricity.","consume resources"],["context","noun","The circumstances or background that help explain an event or statement.","The quotation should be interpreted in its historical context.","in this context"],["contribute","verb","To give something, such as effort, money or ideas, to a shared result.","Several factors contributed to the decline in attendance.","contribute to"],["controversy","noun","Public disagreement about an issue that causes strong opposing opinions.","The proposed changes generated controversy among local residents.","spark controversy"],["conventional","adjective","Following methods or beliefs that are generally accepted or traditional.","The study challenges conventional explanations of language development.","conventional wisdom"],["convert","verb","To change something into a different form or use.","The team converted the unused office into a training room.","convert into"],["criteria","noun","Standards used to judge or decide whether something is suitable.","All submissions are assessed against the same criteria.","meet the criteria"],["crucial","adjective","Extremely important to the success or outcome of something.","Accurate record-keeping is crucial to the investigation.","crucial factor"],["currency","noun","The system or type of money used in a particular country.","The invoice must state the payment currency clearly.","foreign currency"],["decline","verb","To become smaller, weaker or less frequent; or politely refuse.","Enrolment began to decline after the fee increase.","a gradual decline"],["deduce","verb","To reach a conclusion by reasoning from available facts.","Researchers deduced the likely cause from the pattern of results.","deduce from evidence"],["demonstrate","verb","To show clearly that something is true or how something works.","The trial demonstrated the value of early intervention.","demonstrate effectiveness"],["denote","verb","To represent or indicate a particular meaning.","In the chart, shaded columns denote incomplete records.","denote a category"],["derive","verb","To obtain something from a particular source or origin.","The estimates derive from interviews with local employers.","derive benefit from"],["detect","verb","To discover or notice something that is not immediately obvious.","The screening process can detect small changes in pressure.","detect a pattern"],["device","noun","A piece of equipment designed for a particular purpose.","The device records temperature at regular intervals.","portable device"],["dimension","noun","A measurable or important aspect of a situation or problem.","The analysis adds a social dimension to the debate.","a further dimension"],["discrete","adjective","Separate and distinct rather than forming one continuous whole.","The dataset was divided into three discrete categories.","discrete stages"],["display","verb","To show information or an object so that it can be seen.","The dashboard displays current figures for each region.","display information"],["distinguish","verb","To recognise or show the difference between two or more things.","The assessment distinguishes factual accuracy from stylistic range.","distinguish between"],["domestic","adjective","Relating to a country’s own affairs rather than foreign matters.","Domestic demand remained stable despite international uncertainty.","domestic market"],["dominant","adjective","More powerful, common or influential than others.","Digital services are now the dominant source of customer enquiries.","dominant position"],["draft","noun","An early version of a document that may be changed.","The supervisor returned the draft with detailed comments.","initial draft"],["duration","noun","The length of time that something continues.","The duration of the placement is twelve weeks.","for the duration"],["dynamic","adjective","Continuously changing or developing.","The researchers examined how the dynamic market affected prices.","dynamic environment"],["eliminate","verb","To remove or get rid of something completely.","The revised checks should eliminate avoidable data-entry errors.","eliminate waste"],["emerge","verb","To become known, visible or important.","A consistent pattern emerged from the interview transcripts.","emerge from"],["emphasis","noun","Special importance or attention given to something.","The revised syllabus places greater emphasis on critical reading.","place emphasis on"]];
+      const c2B = [["capricious","adjective","Changing suddenly and unpredictably, often without a clear reason.","The capricious allocation of grants undermined confidence in the scheme.","capricious decision"],["castigate","verb","To criticise someone or something severely.","The audit committee castigated the department for inadequate oversight.","castigate publicly"],["catharsis","noun","The release of strong emotions that brings psychological relief.","The memoir presents writing as a form of catharsis after bereavement.","emotional catharsis"],["caustic","adjective","Bitingly sarcastic or capable of causing corrosion.","Her caustic remarks distracted from the substance of the discussion.","caustic criticism"],["censure","noun","Formal and strong criticism of a person or action.","The regulator issued a formal censure following the inquiry.","face censure"],["circumspect","adjective","Careful to consider possible risks before acting or speaking.","The chair remained circumspect when asked to predict the outcome.","circumspect approach"],["circumvent","verb","To find a way around a rule or obstacle, often cleverly.","The revised controls prevent suppliers from circumventing the approval process.","circumvent restrictions"],["clairvoyant","adjective","Claiming to perceive events or information beyond ordinary senses.","The character’s supposed clairvoyant abilities drive the central conflict.","clairvoyant insight"],["clandestine","adjective","Kept secret, especially because it is unlawful or disapproved of.","The inquiry uncovered clandestine payments to intermediaries.","clandestine operation"],["coalesce","verb","To come together to form one group, idea or whole.","Separate proposals began to coalesce into a coherent strategy.","coalesce into"],["cogent","adjective","Clear, logical and convincing.","The submission offered a cogent explanation of the unexpected findings.","cogent argument"],["desuetude","noun","A state of disuse resulting from neglect or the passage of time.","The obsolete regulation had fallen into desuetude despite remaining formally in force.","fall into desuetude"],["compendium","noun","A concise collection of information on a particular subject.","The handbook is a compendium of current regulatory guidance.","compendium of evidence"],["concomitant","adjective","Naturally accompanying or occurring alongside something else.","The expansion brought concomitant demands on infrastructure.","concomitant increase"],["conflagration","noun","A large and destructive fire; figuratively, a violent conflict.","A local dispute threatened to become a regional conflagration.","political conflagration"],["conjecture","noun","An opinion or explanation formed without sufficient evidence.","The claim remains conjecture until further data become available.","mere conjecture"],["connivance","noun","Secret cooperation in wrongdoing or in allowing it to happen.","The investigation considered whether senior staff had acted with connivance.","tacit connivance"],["consummate","adjective","Showing the highest degree of skill or completeness.","The negotiator handled the difficult exchange with consummate tact.","consummate skill"],["contentious","adjective","Likely to cause disagreement or argument.","The committee postponed discussion of the contentious clause.","contentious issue"],["contumacious","adjective","Deliberately disobedient to authority or a legal order.","The court treated the repeated refusal as contumacious conduct.","contumacious behaviour"],["corporeal","adjective","Relating to the physical body rather than the mind or spirit.","The exhibition explores the corporeal dimensions of performance.","corporeal experience"],["credulous","adjective","Too ready to believe something without sufficient evidence.","A credulous audience may accept the fabricated account as fact.","credulous reader"],["cupidity","noun","An excessive desire for wealth or possessions.","The novel depicts cupidity as the source of the family’s downfall.","commercial cupidity"],["dearth","noun","A serious lack or shortage of something.","A dearth of reliable data limited the scope of the review.","dearth of evidence"],["debilitate","verb","To make someone or something weak and less effective.","Prolonged uncertainty can debilitate even well-resourced organisations.","debilitating effect"],["decadence","noun","A state of moral or cultural decline, often involving excessive luxury.","The essay questions whether the period’s celebrated opulence concealed decadence.","cultural decadence"],["decipher","verb","To work out the meaning of something difficult to read or understand.","Analysts struggled to decipher the fragmented archival notes.","decipher a message"],["decorum","noun","Behaviour that is correct, polite and appropriate to a formal situation.","The chair reminded delegates to maintain decorum during the hearing.","observe decorum"],["deference","noun","Respectful submission to another person’s judgement or authority.","The junior researcher showed deference to the panel without suppressing her findings.","show deference"],["deleterious","adjective","Causing harm or damage, especially over time.","The report identifies the deleterious effects of prolonged noise exposure.","deleterious impact"]];
+      const batchB = Array.from({ length: 30 }, (_, index) => [
+        ...b1B.slice(0, 30).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "B1 · Intermediate", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation })),
+        ...b2B.slice(0, 30).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "B2–C1 · Upper-Intermediate", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation })),
+        ...c2B.slice(0, 30).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "C2 · Advanced", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation }))
+      ]);
+      const b1C = [["gather","verb","To bring people or things together in one place.","The researcher gathered responses from five regional colleges.","gather information"],["handle","verb","To deal with a situation, task or person.","The support team handles enquiries from prospective students.","handle a complaint"],["identify","verb","To recognise or establish exactly what someone or something is.","The review identified several gaps in the current procedure.","identify a problem"],["improve","verb","To make or become better in quality or condition.","Regular feedback can improve the clarity of academic writing.","improve performance"],["include","verb","To make someone or something part of a group or whole.","The final report will include recommendations for further study.","include an example"],["increase","verb","To become or make something greater in amount or degree.","The university plans to increase the number of placement opportunities.","increase the number"],["indicate","verb","To show or suggest that something is likely or true.","The latest figures indicate a modest recovery in demand.","indicate a trend"],["influence","verb","To affect the way someone thinks, behaves or makes a decision.","Peer discussion can influence learners’ choice of research topic.","influence a decision"],["inform","verb","To give someone facts or details about a subject or event.","The office will inform applicants of the outcome by email.","inform the public"],["introduce","verb","To bring something new into use or make it known.","The college introduced a mentoring scheme for first-year students.","introduce a policy"],["involve","verb","To include someone or something as a necessary part of an activity.","The role involves regular contact with international clients.","involve participants"],["issue","noun","An important subject or problem that people are discussing.","Data privacy remains a central issue for the organisation.","address an issue"],["maintain","verb","To keep something at the same level or in good condition.","The team maintains accurate records of all transactions.","maintain standards"],["manage","verb","To control or organise people, time or resources successfully.","She manages a team responsible for regional operations.","manage a project"],["measure","verb","To find the size, amount or degree of something.","The study measures changes in reading speed over time.","measure progress"],["mention","verb","To refer to something briefly without discussing it in detail.","The applicant mentioned her research experience in the interview.","mention a detail"],["notice","verb","To become aware of something by seeing or hearing it.","Staff noticed a rise in requests for evening classes.","notice a change"],["obtain","verb","To get something, especially through effort or a formal process.","Researchers obtained consent before collecting personal data.","obtain permission"],["occur","verb","To happen, especially as an event or situation.","Errors may occur when records are transferred manually.","occur frequently"],["offer","verb","To make something available or present it for someone to accept.","The programme offers practical support to new entrepreneurs.","offer assistance"],["operate","verb","To work or control a machine, system or organisation.","Only trained staff may operate the laboratory equipment.","operate machinery"],["organise","verb","To arrange people or things so that an activity works effectively.","The department organised a conference on sustainable development.","organise an event"],["participate","verb","To take part in an activity or event.","Students are encouraged to participate in group discussions.","participate in research"],["perform","verb","To carry out a task or achieve a particular result.","The new system performs reliably under heavy demand.","perform a task"],["permit","verb","To allow something to happen or someone to do something.","The regulations permit limited access outside normal hours.","permit access"],["prepare","verb","To make arrangements or get something ready in advance.","Candidates should prepare examples before the interview.","prepare a report"],["prevent","verb","To stop something from happening or someone from doing something.","Routine checks prevent avoidable equipment failures.","prevent an error"],["provide","verb","To give or make something available for use.","The centre provides guidance on postgraduate applications.","provide support"],["recognise","verb","To know who or what someone or something is, or accept its importance.","The panel recognised the value of the candidate’s practical experience.","recognise an achievement"],["reduce","verb","To make something smaller in amount, size or degree.","The revised workflow reduced the time needed for approval.","reduce costs"]];
+      const b2C = [["equivalent","adjective","Equal in value, function or meaning to something else.","The qualification is considered equivalent to the local degree.","equivalent qualification"],["evaluate","verb","To judge the quality, value or effectiveness of something.","The external team evaluated the programme after its first year.","evaluate effectiveness"],["evident","adjective","Clear or easily noticed from the available facts.","The benefits were evident in the follow-up assessment.","become evident"],["exclude","verb","To leave someone or something out of a group or consideration.","The analysis excluded responses that were incomplete.","exclude a variable"],["explicit","adjective","Stated clearly and directly, leaving little room for doubt.","The contract contains explicit instructions on data retention.","explicit consent"],["facilitate","verb","To make an action or process easier to achieve.","The online portal facilitates communication between tutors and learners.","facilitate access"],["factor","noun","One of the circumstances or elements that influence a result.","Cost was a decisive factor in the supplier’s selection.","contributing factor"],["framework","noun","A basic structure of ideas, rules or principles used to organise something.","The researchers developed a framework for evaluating learner progress.","conceptual framework"],["fundamental","adjective","Forming an essential or basic part of something.","Trust is fundamental to effective professional relationships.","fundamental principle"],["furthermore","adverb","Used to add information that supports or strengthens a previous point.","Furthermore, the revised method requires fewer resources.","furthermore, evidence suggests"],["gender","noun","The social or cultural categories associated with being male, female or another identity.","The study considers how gender may affect access to employment.","gender inequality"],["guideline","noun","Advice or instructions explaining how something should be done.","The department issued new guidelines for handling complaints.","follow guidelines"],["highlight","verb","To draw attention to an important fact or feature.","The findings highlight the need for better staff training.","highlight a concern"],["hypothesis","noun","An idea or explanation that can be tested through research.","The team tested the hypothesis using a controlled experiment.","test a hypothesis"],["illustrate","verb","To explain or make something clear by giving an example or showing evidence.","The lecturer used a case study to illustrate the principle.","illustrate a point"],["impact","noun","A strong effect or influence that something has on a situation.","The policy had a measurable impact on regional employment.","significant impact"],["implement","verb","To put a plan, decision or system into practical use.","The council will implement the changes in stages.","implement a strategy"],["imply","verb","To suggest that something is true without stating it directly.","The results imply a link between workload and staff turnover.","imply a connection"],["incentive","noun","Something that encourages a person to act in a particular way.","The employer introduced an incentive for staff who completed training.","financial incentive"],["incidence","noun","The rate or frequency with which something occurs.","The report records a lower incidence of workplace injuries.","incidence of disease"],["incorporate","verb","To include something as part of a larger whole.","The revised course incorporates more practical assessment.","incorporate feedback"],["inevitable","adjective","Certain to happen and impossible to avoid.","Some disruption was inevitable during the building work.","inevitable consequence"],["initial","adjective","Happening or existing at the beginning of a process.","The initial assessment identified three areas for improvement.","initial findings"],["innovate","verb","To introduce new ideas, methods or products.","Small firms must innovate to remain competitive.","innovate in a field"],["insight","noun","A clear and deep understanding of a complicated subject.","The interviews offered insight into the challenges faced by new teachers.","valuable insight"],["integrate","verb","To combine parts so that they work together as a whole.","The platform integrates attendance data with assessment records.","integrate into a system"],["interpret","verb","To explain the meaning of information, actions or events.","Readers may interpret the findings in different ways.","interpret the results"],["intervene","verb","To become involved in a situation to improve or change it.","The mediator intervened when discussions became unproductive.","intervene early"],["justify","verb","To give good reasons for a decision, action or belief.","The applicant must justify the proposed research methods.","justify a decision"],["label","verb","To describe or classify someone or something, sometimes unfairly.","Researchers should avoid labelling participants on the basis of limited evidence.","label a category"]];
+      const c2C = [["debilitating","adjective","Making someone or something so weak that normal activity becomes difficult.","The report describes the debilitating effects of prolonged occupational stress.","debilitating condition"],["decimate","verb","To destroy or drastically reduce a large proportion of something.","The funding cuts threatened to decimate the regional arts programme.","decimate a population"],["decry","verb","To publicly express strong disapproval of something.","Several professional bodies decried the proposed restrictions on access.","decry a policy"],["defunct","adjective","No longer existing, operating or being used.","The archive contains records from several defunct institutions.","defunct organisation"],["demagogue","noun","A political leader who gains support by exploiting popular fears and prejudices.","The historian examines how the demagogue mobilised public resentment.","political demagogue"],["demur","verb","To raise an objection or express reluctance.","The reviewer did not demur when the authors requested a short extension.","demur at a proposal"],["denigrate","verb","To unfairly criticise or damage the reputation of someone or something.","The debate should assess the evidence rather than denigrate opposing researchers.","denigrate a colleague"],["deride","verb","To ridicule or treat someone or something as unworthy of respect.","Early critics derided the proposal before its practical value was established.","deride an idea"],["desiccate","verb","To remove moisture from something or make it extremely dry.","The samples were desiccated before being weighed in the laboratory.","desiccate a sample"],["desultory","adjective","Lacking a clear plan, purpose or consistent effort.","The committee’s desultory discussion produced no actionable recommendations.","desultory conversation"],["diatribe","noun","A long, angry speech or piece of writing that strongly attacks something.","The editorial became a diatribe against public-sector reform.","launch a diatribe"],["didactic","adjective","Intended to teach, sometimes in a way that seems overly instructive.","The novel’s didactic tone weakened its more subtle social observations.","didactic approach"],["diffident","adjective","Shy and lacking confidence in expressing one’s abilities or opinions.","Despite her expertise, the witness appeared diffident during questioning.","diffident manner"],["dilatory","adjective","Slow to act or respond, often in a way that causes delay.","The contractor’s dilatory approach jeopardised the completion date.","dilatory tactics"],["dilettante","noun","A person who takes an interest in an activity without serious commitment or expertise.","The review distinguishes the committed scholar from the casual dilettante.","mere dilettante"],["disabuse","verb","To persuade someone that a belief or impression is mistaken.","The evidence should disabuse managers of the notion that the process is cost-free.","disabuse someone of"],["disparate","adjective","Consisting of elements that are very different from one another.","The report brings together disparate sources of evidence.","disparate groups"],["dispassionate","adjective","Not influenced by strong feelings; calm and impartial.","A dispassionate assessment is essential when reviewing allegations.","dispassionate analysis"],["dissemble","verb","To conceal one’s true motives, feelings or beliefs.","The witness appeared to dissemble when questioned about the missing records.","dissemble about motives"],["dissonance","noun","A lack of agreement or harmony between ideas, beliefs or sounds.","The study explores the dissonance between institutional policy and daily practice.","cognitive dissonance"],["dissident","noun","A person who publicly disagrees with an established authority or policy.","The dissident published a detailed critique of the government’s decision.","political dissident"],["dissonant","adjective","Lacking harmony or agreement; producing an unsettling combination.","The findings were dissonant with the assumptions underpinning the model.","dissonant evidence"],["dogmatic","adjective","Expressing opinions as unquestionably correct and refusing to consider alternatives.","A dogmatic approach can prevent meaningful academic debate.","dogmatic position"],["duplicity","noun","Dishonest behaviour involving the deliberate concealment of the truth.","The inquiry exposed duplicity in the negotiation process.","political duplicity"],["ebullient","adjective","Cheerful, energetic and enthusiastic.","The team’s ebullient response reflected confidence in the new direction.","ebullient personality"],["eclectic","adjective","Drawing ideas, styles or methods from a wide range of sources.","The course adopts an eclectic approach to language teaching.","eclectic collection"],["effrontery","noun","Behaviour that is shamelessly rude or disrespectful.","The manager was astonished by the supplier’s effrontery during the meeting.","sheer effrontery"],["egregious","adjective","Extremely bad or shocking, especially in a way that is obvious.","The audit identified egregious breaches of the procurement rules.","egregious misconduct"],["elucidate","verb","To make an idea or situation clearer by explaining it carefully.","The appendix elucidates the statistical method used in the study.","elucidate a concept"],["emollient","adjective","Having a soothing or softening effect; also used of substances that soften skin.","The chair adopted an emollient tone to ease tensions between the parties.","emollient language"]];
+      const batchC = Array.from({ length: 30 }, (_, index) => [
+        ...b1C.slice(0, 30).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "B1 · Intermediate", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation })),
+        ...b2C.slice(0, 30).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "B2–C1 · Upper-Intermediate", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation })),
+        ...c2C.slice(0, 30).slice(index, index + 1).map(([word, pos, definition, example, collocation]) => ({ level: "C2 · Advanced", word, ipa: "", pos, options: [definition, "A different meaning that does not fit this context.", "An unrelated alternative interpretation."], correct: 0, definition, example, collocation }))
+      ]);
+      const vocabBank = FEX_DAILY_SETS.concat(batchA, batchB, batchC);
+
 
      function playUkPronunciation(word) {
         if ("speechSynthesis" in window) {
@@ -470,134 +505,149 @@
       const mount = document.getElementById("fex-daily-word-card");
       if (!mount) return;
 
-      const dayIndex = Math.floor(Date.now() / 86400000) % FEX_DAILY_SETS.length;
-      const todayWords = FEX_DAILY_SETS[dayIndex];
-      const todayLabel = new Date().toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
-
-      let solvedCount = 0;
-
-      mount.innerHTML = `
-        <div class="bg-white border border-black/10 rounded-2xl p-6 sm:p-8">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-black/10">
-            <div>
-              <span class="text-[11px] uppercase tracking-[0.18em] text-[#5E5D5A] font-semibold block">
-                Daily Vocabulary Challenge · ${todayLabel}
-              </span>
-              <h2 class="font-editorial text-2xl sm:text-3xl font-medium text-[#1C1C1C]">
-                Today’s 3-Tier Lexicon (B1 → C2)
-              </h2>
-            </div>
-            <span id="fex-lexicon-score" class="px-3.5 py-1 rounded-full bg-[#E2E1DF] text-xs font-semibold text-[#1C1C1C]">
-              0 / 3 Revealed
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            ${todayWords
-              .map(
-                (item, idx) => `
-                <div id="lex-card-${idx}" class="rounded-xl bg-[#FAF9F6] border border-black/10 p-5 flex flex-col justify-between">
-                  <div>
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                      <span class="px-2.5 py-0.5 rounded-full bg-[#E2E1DF] text-[10px] uppercase tracking-wider font-bold text-[#1C1C1C]">
-                        ${item.level}
-                      </span>
-                      <button type="button" data-audio-word="${item.word}" class="text-[11px] font-semibold underline text-[#1C1C1C] hover:opacity-70">
-                        Listen ▶
-                      </button>
-                    </div>
-
-                    <div class="mb-4">
-                      <h3 class="font-editorial text-2xl sm:text-3xl font-medium text-[#1C1C1C]">
-                        ${item.word}
-                      </h3>
-                      <p class="text-xs text-[#5E5D5A] font-mono mt-0.5">
-                        ${item.ipa} · <span class="italic font-sans">${item.pos}</span>
-                      </p>
-                    </div>
-
-                    <p class="text-[11px] uppercase tracking-wider font-semibold text-[#5E5D5A] mb-2">
-                      Select the accurate meaning:
-                    </p>
-                    <div class="space-y-2" id="lex-options-${idx}">
-                      ${item.options
-                        .map(
-                          (opt, oIdx) => `
-                          <button
-                            type="button"
-                            data-word-idx="${idx}"
-                            data-opt-idx="${oIdx}"
-                            class="lex-choice-btn w-full text-left text-xs sm:text-[13px] leading-snug p-3 rounded-lg bg-white border border-black/10 hover:border-[#1C1C1C] transition"
-                          >
-                            ${opt}
-                          </button>`
-                        )
-                        .join("")}
-                    </div>
-                  </div>
-
-                  <div id="lex-meaning-${idx}" class="hidden mt-4 pt-4 border-t border-black/10 text-xs space-y-1.5">
-                    <p id="lex-verdict-${idx}" class="font-bold uppercase tracking-wider"></p>
-                    <p class="text-[#1C1C1C] leading-relaxed"><strong>Meaning:</strong> ${item.definition}</p>
-                    <p class="text-[#1C1C1C] leading-relaxed"><strong>Example:</strong> “${item.example}”</p>
-                    <p class="text-[#5E5D5A]"><strong>Collocations:</strong> ${item.collocation}</p>
-                  </div>
-                </div>`
-              )
-              .join("")}
-          </div>
-        </div>
-      `;
-
-      mount.querySelectorAll("[data-audio-word]").forEach((btn) => {
-        btn.addEventListener("click", () => playUkPronunciation(btn.getAttribute("data-audio-word")));
-      });
-
-      mount.querySelectorAll(".lex-choice-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const wIdx = Number(btn.getAttribute("data-word-idx"));
-          const oIdx = Number(btn.getAttribute("data-opt-idx"));
-          const wordObj = todayWords[wIdx];
-          const optionsBox = document.getElementById(`lex-options-${wIdx}`);
-          const meaningBox = document.getElementById(`lex-meaning-${wIdx}`);
-          const verdictEl = document.getElementById(`lex-verdict-${wIdx}`);
-
-          if (optionsBox.getAttribute("data-answered") === "true") return;
-          optionsBox.setAttribute("data-answered", "true");
-          solvedCount++;
-
-          const isCorrect = oIdx === wordObj.correct;
-          verdictEl.textContent = isCorrect ? "Correct \u00b7 Meaning Unlocked" : "Review Meaning Below";
-          verdictEl.className = isCorrect
-            ? "font-bold uppercase tracking-wider text-emerald-700"
-            : "font-bold uppercase tracking-wider text-amber-700";
-
-          optionsBox.querySelectorAll("button").forEach((optBtn, idx) => {
-            optBtn.disabled = true;
-            if (idx === wordObj.correct) {
-              optBtn.classList.remove("bg-white", "border-black/10");
-              optBtn.classList.add("bg-emerald-50", "border-emerald-600", "font-semibold");
-            } else if (idx === oIdx && !isCorrect) {
-              optBtn.classList.remove("bg-white", "border-black/10");
-              optBtn.classList.add("bg-red-50", "border-red-400", "opacity-80");
-            } else {
-              optBtn.classList.add("opacity-50");
-            }
-          });
-
-          meaningBox.classList.remove("hidden");
-          document.getElementById("fex-lexicon-score").textContent = `${solvedCount} / 3 Revealed`;
+      function renderVocabularySlot(slotIndex) {
+        const todayWords = vocabBank[slotIndex];
+        const todayLabel = new Date().toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
         });
-      });
+  
+        let solvedCount = 0;
+  
+        mount.innerHTML = `
+          <div class="bg-white border border-black/10 rounded-2xl p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-black/10">
+              <div>
+                <span class="text-[11px] uppercase tracking-[0.18em] text-[#5E5D5A] font-semibold block">
+                  Daily Vocabulary Challenge · ${todayLabel}
+                </span>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-medium text-[#1C1C1C]">
+                  Today’s 3-Tier Lexicon (B1 → C2)
+                </h2>
+              </div>
+              <span id="fex-lexicon-score" class="px-3.5 py-1 rounded-full bg-[#E2E1DF] text-xs font-semibold text-[#1C1C1C]">
+                0 / 3 Revealed
+              </span>
+            </div>
+  
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              ${todayWords
+                .map(
+                  (item, idx) => `
+                  <div id="lex-card-${idx}" class="rounded-xl bg-[#FAF9F6] border border-black/10 p-5 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#E2E1DF] text-[10px] uppercase tracking-wider font-bold text-[#1C1C1C]">
+                          ${item.level}
+                        </span>
+                        <button type="button" data-audio-word="${item.word}" class="text-[11px] font-semibold underline text-[#1C1C1C] hover:opacity-70">
+                          Listen ▶
+                        </button>
+                      </div>
+  
+                      <div class="mb-4">
+                        <h3 class="font-editorial text-2xl sm:text-3xl font-medium text-[#1C1C1C]">
+                          ${item.word}
+                        </h3>
+                        <p class="text-xs text-[#5E5D5A] font-mono mt-0.5">
+                          ${item.ipa} · <span class="italic font-sans">${item.pos}</span>
+                        </p>
+                      </div>
+  
+                      <p class="text-[11px] uppercase tracking-wider font-semibold text-[#5E5D5A] mb-2">
+                        Select the accurate meaning:
+                      </p>
+                      <div class="space-y-2" id="lex-options-${idx}">
+                        ${item.options
+                          .map(
+                            (opt, oIdx) => `
+                            <button
+                              type="button"
+                              data-word-idx="${idx}"
+                              data-opt-idx="${oIdx}"
+                              class="lex-choice-btn w-full text-left text-xs sm:text-[13px] leading-snug p-3 rounded-lg bg-white border border-black/10 hover:border-[#1C1C1C] transition"
+                            >
+                              ${opt}
+                            </button>`
+                          )
+                          .join("")}
+                      </div>
+                    </div>
+  
+                    <div id="lex-meaning-${idx}" class="hidden mt-4 pt-4 border-t border-black/10 text-xs space-y-1.5">
+                      <p id="lex-verdict-${idx}" class="font-bold uppercase tracking-wider"></p>
+                      <p class="text-[#1C1C1C] leading-relaxed"><strong>Meaning:</strong> ${item.definition}</p>
+                      <p class="text-[#1C1C1C] leading-relaxed"><strong>Example:</strong> “${item.example}”</p>
+                      <p class="text-[#5E5D5A]"><strong>Collocations:</strong> ${item.collocation}</p>
+                    </div>
+                  </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+  
+        mount.querySelectorAll("[data-audio-word]").forEach((btn) => {
+          btn.addEventListener("click", () => playUkPronunciation(btn.getAttribute("data-audio-word")));
+        });
+  
+        mount.querySelectorAll(".lex-choice-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const wIdx = Number(btn.getAttribute("data-word-idx"));
+            const oIdx = Number(btn.getAttribute("data-opt-idx"));
+            const wordObj = todayWords[wIdx];
+            const optionsBox = document.getElementById(`lex-options-${wIdx}`);
+            const meaningBox = document.getElementById(`lex-meaning-${wIdx}`);
+            const verdictEl = document.getElementById(`lex-verdict-${wIdx}`);
+  
+            if (optionsBox.getAttribute("data-answered") === "true") return;
+            optionsBox.setAttribute("data-answered", "true");
+            solvedCount++;
+  
+            const isCorrect = oIdx === wordObj.correct;
+            verdictEl.textContent = isCorrect ? "Correct \u00b7 Meaning Unlocked" : "Review Meaning Below";
+            verdictEl.className = isCorrect
+              ? "font-bold uppercase tracking-wider text-emerald-700"
+              : "font-bold uppercase tracking-wider text-amber-700";
+  
+            optionsBox.querySelectorAll("button").forEach((optBtn, idx) => {
+              optBtn.disabled = true;
+              if (idx === wordObj.correct) {
+                optBtn.classList.remove("bg-white", "border-black/10");
+                optBtn.classList.add("bg-emerald-50", "border-emerald-600", "font-semibold");
+              } else if (idx === oIdx && !isCorrect) {
+                optBtn.classList.remove("bg-white", "border-black/10");
+                optBtn.classList.add("bg-red-50", "border-red-400", "opacity-80");
+              } else {
+                optBtn.classList.add("opacity-50");
+              }
+            });
+  
+            meaningBox.classList.remove("hidden");
+            document.getElementById("fex-lexicon-score").textContent = `${solvedCount} / 3 Revealed`;
+          });
+        });
+  
+      }
+
+      let renderedSlot = Math.floor(Date.now() / (3 * 3600 * 1000)) % vocabBank.length;
+      renderVocabularySlot(renderedSlot);
+
+      function syncVocabularySlot() {
+        const currentSlot = Math.floor(Date.now() / (3 * 3600 * 1000)) % vocabBank.length;
+        if (currentSlot === renderedSlot) return;
+        renderedSlot = currentSlot;
+        renderVocabularySlot(renderedSlot);
+      }
+
+      window.setInterval(syncVocabularySlot, 60000);
+      document.addEventListener("visibilitychange", syncVocabularySlot);
     })();
     (function initUnifiedProgressBar() {
-    const retailScore = localStorage.getItem("lex_retail_ch2_score");
-    const engScore = localStorage.getItem("lex_eng_ch1_score");
-    const ieltsDiag = localStorage.getItem("lex_ielts_diagnostic") || localStorage.getItem("fex_ielts_score");
+    const retailScore = safeStorageGet("lex_retail_ch2_score");
+    const engScore = safeStorageGet("lex_eng_ch1_score");
+    const ieltsDiag = safeStorageGet("lex_ielts_diagnostic") || safeStorageGet("fex_ielts_score");
 
     const retailEl = document.getElementById("pill-retail-ch2");
     const engEl = document.getElementById("pill-eng-ch1");
@@ -619,8 +669,8 @@
     const copyBtn = document.getElementById("copy-portal-report-btn");
     if (copyBtn) {
       copyBtn.addEventListener("click", async () => {
-        const retailWriting = JSON.parse(localStorage.getItem("lex_retail_ch2_writing") || "{}");
-        const engWriting = JSON.parse(localStorage.getItem("lex_eng_ch1_writing") || "{}");
+        const retailWriting = JSON.parse(safeStorageGet("lex_retail_ch2_writing") || "{}");
+        const engWriting = JSON.parse(safeStorageGet("lex_eng_ch1_writing") || "{}");
         const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
         const lines = [
@@ -656,12 +706,12 @@
     const resetBtn = document.getElementById("reset-session-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        localStorage.removeItem("lex_retail_ch2_score");
-        localStorage.removeItem("lex_retail_ch2_writing");
-        localStorage.removeItem("lex_eng_ch1_score");
-        localStorage.removeItem("lex_eng_ch1_writing");
-        localStorage.removeItem("lex_ielts_diagnostic");
-        localStorage.removeItem("fex_ielts_score");
+        safeStorageRemove("lex_retail_ch2_score");
+        safeStorageRemove("lex_retail_ch2_writing");
+        safeStorageRemove("lex_eng_ch1_score");
+        safeStorageRemove("lex_eng_ch1_writing");
+        safeStorageRemove("lex_ielts_diagnostic");
+        safeStorageRemove("fex_ielts_score");
         window.location.reload();
       });
     }
