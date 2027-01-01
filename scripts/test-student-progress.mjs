@@ -10,7 +10,7 @@ const {onRequestGet,onRequestPost,validateChoices}=await import("data:text/javas
 const accessToken="a".repeat(64), learner={learner_id:"learner-1",email:"learner@example.test",course_id:"retail-business-english"};
 function fakeDb(){
  const calls=[];
- return {calls,prepare(sql){return {sql,values:[],bind(...values){this.values=values;return this;},async run(){calls.push({sql,values:this.values});return {success:true};},async first(){calls.push({sql,values:this.values});if(sql.includes("student_access_tokens")){const requestedCourseId=this.values[1];return !requestedCourseId||requestedCourseId===learner.course_id?learner:null;}if(sql.includes("FROM vocabulary_items"))return {item_id:"sku"};return null;},async all(){calls.push({sql,values:this.values});return {results:[]};}};}};
+ return {calls,batch(statements){calls.push({type:"batch",count:statements.length});return Promise.all(statements.map(statement=>statement.run()));},prepare(sql){return {sql,values:[],bind(...values){this.values=values;return this;},async run(){calls.push({sql,values:this.values});return {success:true};},async first(){calls.push({sql,values:this.values});if(sql.includes("student_access_tokens")){const requestedCourseId=this.values[1];return !requestedCourseId||requestedCourseId===learner.course_id?learner:null;}if(sql.includes("FROM vocabulary_items"))return {item_id:"sku"};return null;},async all(){calls.push({sql,values:this.values});return {results:[]};}};}};
 }
 async function invoke({token=accessToken,method="GET",payload,db=fakeDb(),origin="https://lexacademicenglish.co.uk"}={}){
  const headers={};if(token)headers["X-Student-Access-Token"]=token;if(payload!==undefined)headers["Content-Type"]="application/json";if(origin)headers.Origin=origin;
@@ -28,7 +28,7 @@ test("saves all three Retail case-study responses as a D1 submission",async()=>{
  const r=await invoke({method:"POST",payload});assert.equal(r.status,200);
  const insert=r.db.calls.find(x=>x.sql.includes("INSERT INTO student_submissions"));assert.ok(insert);assert.equal(insert.values[0],"retail-case-study-1234");assert.equal(insert.values[3],"Retail case study");
  const saved=JSON.parse(insert.values[5]);assert.equal(saved.caseStudy.priorities,payload.caseStudyResponses.priorities);
- const progressWrite=r.db.calls.find(x=>x.sql.includes("INSERT INTO module_progress"));assert.ok(progressWrite);assert.match(progressWrite.sql,/in_progress/);assert.match(insert.sql,/review_status/);assert.match(insert.sql,/pending_review/);assert.equal(insert.sql.split("?").length-1,insert.values.length);
+ const progressWrite=r.db.calls.find(x=>x.sql.includes("INSERT INTO module_progress"));assert.ok(progressWrite);assert.match(progressWrite.sql,/in_progress/);assert.match(insert.sql,/review_status/);assert.match(insert.sql,/pending_review/);assert.equal(insert.sql.split("?").length-1,insert.values.length);const batch=r.db.calls.find(x=>x.type==="batch");assert.deepEqual(batch,{type:"batch",count:2},"submission and module progress must be committed in one D1 batch");
 });
 test("rejects a case study with incomplete responses",async()=>{
  const r=await invoke({method:"POST",payload:{action:"module_progress",moduleId:"case-study",reviewed:true,caseStudyResponses:{priorities:"Only one answer."}}});assert.equal(r.status,400);
