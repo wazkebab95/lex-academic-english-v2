@@ -482,24 +482,68 @@
       const vocabBank = FEX_DAILY_SETS.concat(batchA, batchB, batchC);
 
 
-     function playUkPronunciation(word) {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(word);
-          utter.lang = "en-GB";
-          utter.rate = 0.92;
-          const voices = window.speechSynthesis.getVoices();
-          const ukVoice =
-            voices.find((v) => v.lang === "en-GB" && /daniel|serena|kate|oliver|arthur|martha/i.test(v.name)) ||
-            voices.find((v) => v.lang === "en-GB" || v.lang === "en_GB");
-          if (ukVoice) utter.voice = ukVoice;
-          window.speechSynthesis.speak(utter);
+      // Prefer a natural-sounding British English voice when the learner's device provides one.
+      // Voice inventories differ by browser and operating system, so keep a reliable en-GB fallback.
+      const speechVoicePreferences = {
+        preferredNames: /sonia|libby|ryan|daniel|serena|kate|oliver|arthur|martha/i,
+        naturalNames: /natural|neural|online|premium|enhanced/i,
+        lowQualityNames: /compact|legacy|e.?speak|festival/i
+      };
+
+      function getPreferredBritishVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return null;
+
+        const britishVoices = voices.filter((voice) =>
+          /^en[-_]gb$/i.test(voice.lang || "")
+        );
+        const candidates = britishVoices.length
+          ? britishVoices
+          : voices.filter((voice) => /^en[-_]([a-z]{2})$/i.test(voice.lang || ""));
+
+        if (!candidates.length) return null;
+
+        const scoreVoice = (voice) => {
+          const name = voice.name || "";
+          let score = 0;
+          if (/^en[-_]gb$/i.test(voice.lang || "")) score += 100;
+          if (speechVoicePreferences.naturalNames.test(name)) score += 45;
+          if (speechVoicePreferences.preferredNames.test(name)) score += 20;
+          if (voice.localService === false) score += 5;
+          if (speechVoicePreferences.lowQualityNames.test(name)) score -= 50;
+          return score;
+        };
+
+        return candidates.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+      }
+
+      function playUkPronunciation(word) {
+        if (!("speechSynthesis" in window) || !word) return;
+
+        const synth = window.speechSynthesis;
+        synth.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(String(word).trim());
+        utterance.lang = "en-GB";
+        // A slightly measured pace gives learners time to hear the word without sounding robotic.
+        utterance.rate = 0.88;
+        utterance.pitch = 1.02;
+        utterance.volume = 1;
+
+        const voice = getPreferredBritishVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || "en-GB";
         }
+
+        synth.speak(utterance);
       }
 
       if ("speechSynthesis" in window) {
+        // Some browsers populate their voice list asynchronously.
         window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        window.speechSynthesis.addEventListener?.("voiceschanged", getPreferredBritishVoice);
       }
 
       const mount = document.getElementById("fex-daily-word-card");
