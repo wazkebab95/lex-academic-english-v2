@@ -46,6 +46,9 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Workers AI is not available. The AI binding must be added to this Pages project." }, 503);
   }
 
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > MAX_AUDIO_BYTES + 1024 * 1024) return json({ error: "The recording exceeds the upload limit. Keep it under 60 seconds and 12 MB." }, 413);
+
   let form;
   try {
     const contentType = request.headers.get("content-type") || "";
@@ -69,7 +72,7 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "The audio file is empty or exceeds the 12 MB recording limit. Keep recordings to 60 seconds or less." }, 413);
   }
   const mime = (audio.type || "").toLowerCase();
-  if (mime && !mime.includes("webm") && !mime.includes("mp4") && !mime.includes("ogg")) {
+  if (!mime.includes("webm") && !mime.includes("mp4")) {
     return json({ error: "Use a WebM or MP4 audio recording." }, 415);
   }
 
