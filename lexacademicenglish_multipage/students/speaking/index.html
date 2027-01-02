@@ -70,7 +70,7 @@ function getBritishRpVoice(){
  if(!('speechSynthesis' in window))return null;
  const voices=window.speechSynthesis.getVoices()||[];
  const ranked=voices.map(v=>{const name=(v.name||'').toLowerCase(),lang=(v.lang||'').toLowerCase();let score=0;if(lang==='en-gb')score+=100;if(lang.startsWith('en-gb'))score+=35;if(/daniel|kate|serena/.test(name))score+=30;if(/google uk english/.test(name))score+=35;if(/english.*(united kingdom|britain|uk)/.test(name))score+=20;if(/en-us|united states|american/.test(lang+' '+name))score-=100;return {voice:v,score};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
- return ranked.length?ranked[0].voice:(voices.find(v=>(v.lang||'').toLowerCase().startsWith('en'))||null);
+ return ranked.length?ranked[0].voice:null;
 }
 function speakBritish(text){if(!('speechSynthesis'in window)){setStatus('Speech playback is not supported by this browser.');return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-GB';const voice=getBritishRpVoice();if(voice)utterance.voice=voice;utterance.rate=.94;utterance.pitch=1;window.speechSynthesis.speak(utterance);}
 function setStatus(text){const el=$('record-status');if(el)el.textContent=text;}
@@ -101,14 +101,15 @@ async function startRecording(){
  catch(error){setStatus('Microphone access was not granted or is unavailable. Use the timer and self-audit instead.');}
 }
 function stopRecording(){if(recordTimer)clearTimeout(recordTimer);recordTimer=null;if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.stop();$('record-start').disabled=false;$('record-stop').disabled=true;}}
+function bind(id,event,handler){const el=$(id);if(el)el.addEventListener(event,handler);return el;}
 function init(){
  const toggle=$('nav-toggle'),nav=$('fex-navigation');if(toggle&&nav)toggle.addEventListener('click',()=>{const open=nav.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));});
  initTabs();renderClause();renderProsody();renderLexicon();renderCue();updateQuota();
- $('new-clause').addEventListener('click',()=>{clauseIndex++;renderClause();});$('reveal-clause').addEventListener('click',()=>{const model=$('clause-model');model.hidden=!model.hidden;$('reveal-clause').setAttribute('aria-expanded',String(!model.hidden));});
- $('new-prosody').addEventListener('click',()=>{prosodyIndex++;renderProsody();});$('play-prosody').addEventListener('click',()=>speakBritish(prosody[prosodyIndex%prosody.length].replace('|',',')));
- $('lexicon-start').addEventListener('click',()=>startClock('lexicon',60,'lexicon-timer'));$('lexicon-reset').addEventListener('click',()=>{stopClock();showTime('lexicon-timer',60);});
- $('cue-start').addEventListener('click',()=>startClock('cue',Number($('cue-duration').value),'cue-timer'));$('cue-reset').addEventListener('click',()=>{stopClock();showTime('cue-timer',Number($('cue-duration').value));});$('cue-duration').addEventListener('change',()=>{stopClock();showTime('cue-timer',Number($('cue-duration').value));});$('cue-new').addEventListener('click',()=>{cueIndex++;renderCue();});
- $('record-start').addEventListener('click',startRecording);$('record-stop').addEventListener('click',stopRecording);
+ bind('new-clause','click',()=>{clauseIndex++;renderClause();});bind('reveal-clause','click',()=>{const model=$('clause-model'),button=$('reveal-clause');if(model&&button){model.hidden=!model.hidden;button.setAttribute('aria-expanded',String(!model.hidden));}});
+ bind('new-prosody','click',()=>{prosodyIndex++;renderProsody();});bind('play-prosody','click',()=>speakBritish(prosody[prosodyIndex%prosody.length].replace('|',',')));
+ bind('lexicon-start','click',()=>startClock('lexicon',60,'lexicon-timer'));bind('lexicon-reset','click',()=>{stopClock();showTime('lexicon-timer',60);});
+ bind('cue-start','click',()=>{const duration=$('cue-duration');if(duration)startClock('cue',Number(duration.value),'cue-timer');});bind('cue-reset','click',()=>{stopClock();const duration=$('cue-duration');if(duration)showTime('cue-timer',Number(duration.value));});bind('cue-duration','change',()=>{stopClock();const duration=$('cue-duration');if(duration)showTime('cue-timer',Number(duration.value));});bind('cue-new','click',()=>{cueIndex++;renderCue();});
+ bind('record-start','click',startRecording);bind('record-stop','click',stopRecording);
  if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=()=>getBritishRpVoice();
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init,{once:true});}else{init();}
